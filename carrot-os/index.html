@@ -586,6 +586,42 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .upd-hero.failed .upd-title,.upd-hero.failed .upd-ver{display:none}
 .upd-hero.failed{justify-content:center}
 @media(max-width:420px){.upd-failmsg{font-size:20px}}
+/* 2.1.1: up-to-date choreography — spinning arc closes into a calm ring,
+   drifting leaf rises and settles as a green ✓ draws inside the ring */
+.upd-done{opacity:0}
+.upd-art.done .upd-done{opacity:1}
+.upd-art.done .upd-loading{animation:updLoadOut .34s cubic-bezier(.4,0,.7,.2) forwards}
+.upd-done-ring{stroke-dasharray:100 100;stroke-dashoffset:100}
+.upd-art.done .upd-done-ring{animation:updRingDraw .52s cubic-bezier(.33,1,.68,1) .06s forwards,updRingPulse 1s ease-out .78s 1}
+@keyframes updRingDraw{0%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}
+@keyframes updRingPulse{0%{stroke-width:13}35%{stroke-width:18}100%{stroke-width:13}}
+.upd-done-glow{transform-origin:100px 100px;transform-box:view-box;opacity:0}
+.upd-art.done .upd-done-glow{animation:updGlowPulse 1.05s ease-out .52s 1 forwards}
+@keyframes updGlowPulse{0%{opacity:0;transform:scale(.86)}32%{opacity:.2;transform:scale(1)}100%{opacity:0;transform:scale(1.16)}}
+.upd-check{stroke-dasharray:100 100;stroke-dashoffset:100}
+.upd-art.done .upd-check{animation:updCheckDraw .66s cubic-bezier(.33,.75,.5,1) .62s forwards}
+@keyframes updCheckDraw{0%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}
+.upd-dleaf{opacity:0;transform-origin:100px 70px;transform-box:view-box}
+.upd-art.done .upd-dleaf{animation:updDLeafSwoop 1s cubic-bezier(.4,0,.35,1) .44s forwards}
+/* 잎이 ✓(V) 자취를 따라 내려갔다 올라가며 초록 체크를 그린다 — 시작 (74,103) → 꼭짓점 (92,120) → 끝 (127,81) */
+@keyframes updDLeafSwoop{
+  0%{opacity:0;transform:translate(-26px,136px) rotate(152deg) scale(.5)}
+  10%{opacity:1}
+  20%{opacity:1;transform:translate(-26px,34px) rotate(133deg) scale(.56)}
+  44%{opacity:1;transform:translate(-8px,51px) rotate(133deg) scale(.5)}
+  86%{opacity:1;transform:translate(27px,12px) rotate(42deg) scale(.44)}
+  93%{opacity:1;transform:translate(28px,11px) rotate(40deg) scale(.42)}
+  100%{opacity:0;transform:translate(29px,9px) rotate(34deg) scale(.34)}
+}
+.upd-dleaf-sway{transform-origin:100px 70px;transform-box:view-box}
+.upd-art.done .upd-dleaf-sway{animation:updDLeafSway .34s ease-in-out .06s 1 alternate}
+@keyframes updDLeafSway{from{transform:translateX(-3px) rotate(-4deg)}to{transform:translateX(3px) rotate(4deg)}}
+.upd-donemsg{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.35;text-align:center;color:var(--text);opacity:0;transform:translateY(10px);margin-top:-2px}
+.upd-art.done ~ .upd-donemsg{animation:updFailMsgIn .42s var(--ease-active) 1.24s forwards}
+.upd-hero.done ~ .upd-result .ucard{opacity:0;animation:updFailMsgIn .42s var(--ease-active) 1.24s forwards}
+.upd-hero.done .upd-title,.upd-hero.done .upd-ver{display:none}
+.upd-hero.done{justify-content:center}
+@media(max-width:420px){.upd-donemsg{font-size:20px}}
 
 /* ============ 2.1: phone ============ */
 .ph{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -665,6 +701,41 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .fld span{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:5px}
 .fld .inp{height:44px}
 .fld textarea.inp{height:96px;padding:10px 14px;resize:none;line-height:1.55;user-select:text;-webkit-user-select:text}
+
+/* ============ 2.1.1: files — USB 내 파일 ============ */
+.fx-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;margin-bottom:10px}
+.fx-tab{height:34px;border-radius:999px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;white-space:nowrap}
+.fx-tab svg{width:14px;height:14px;flex:none}
+.fx-tab.on{background:var(--accent);color:#fff}
+.fx-tool[hidden]{display:none}
+.fx-group{display:flex;align-items:center;gap:6px;padding:10px 10px 4px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.01em;white-space:nowrap;overflow:hidden}
+.fx-group span{overflow:hidden;text-overflow:ellipsis}
+.fx-group em{margin-left:auto;font-style:normal;font-weight:600;font-size:11px;background:var(--surface2);color:var(--text2);border-radius:999px;padding:1px 8px;flex:none}
+.fx-group:first-child{padding-top:4px}
+.fx-gempty{font-size:12.5px;color:var(--muted);padding:4px 10px 10px}
+.fitem .fmeta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.fitem .fmeta .fname{flex:none;max-width:100%}
+.fitem .fsub{font-size:11.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-usbnote{display:flex;gap:8px;align-items:flex-start;font-size:11.5px;line-height:1.55;color:var(--muted);padding:12px 10px 4px}
+.fx-usbnote svg{width:14px;height:14px;flex:none;margin-top:1px}
+.fx-usbcard{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 14px 22px;gap:8px}
+.fx-empty-ico{width:60px;height:60px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:4px}
+.fx-empty-t{font-size:15.5px;font-weight:700;color:var(--text)}
+.fx-empty-d{font-size:13px;line-height:1.6;color:var(--text2);max-width:280px}
+.fx-empty-n{font-size:11.5px;color:var(--muted)}
+.fx-usbcard .pill{margin-top:6px}
+.fx-ro{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.55;color:var(--text2);background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.fx-ro svg{width:15px;height:15px;flex:none;margin-top:1px;color:var(--accent)}
+.fx-meta{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 4px}
+.fx-meta-ico{width:64px;height:64px;border-radius:18px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.fx-meta-name{font-size:15px;font-weight:700;color:var(--text);word-break:break-all;text-align:center}
+.fx-meta-tag{font-size:11.5px;font-weight:650;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+.fx-kv{width:100%;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;padding:12px 14px;background:var(--surface);border:1px solid var(--line2);border-radius:14px;font-size:12.5px}
+.fx-kv dt{color:var(--muted);font-weight:600}
+.fx-kv dd{margin:0;color:var(--text);font-weight:550;text-align:right;word-break:break-all}
+.fx-meta-note{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.6;color:var(--muted);margin-top:14px}
+.fx-meta-note svg{width:15px;height:15px;flex:none;margin-top:1px}
+.fx-meta-img{display:block;margin:14px auto 0;width:min(100%,300px);border-radius:14px;border:1px solid var(--line2)}
 </style>
 </head>
 <body data-theme="orange" class="dark">
@@ -783,9 +854,9 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.1.0
+   Carrot OS 2.1.1
    ============================================================ */
-var APP_VERSION='2.1.0';
+var APP_VERSION='2.1.1';
 var APP_BUILD='2026-12-30';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 var LS_PREFIX='carrotOS.v1.';
@@ -1040,6 +1111,8 @@ var Usb={
   write:function(name, text){ if(!this.linked()) return false; try{ return String(CarrotNative.writeFile(name, text)).indexOf('ok')===0; }catch(e){ return false; } },
   read:function(name){ if(!this.linked()) return ''; try{ return String(CarrotNative.readFile(name)||''); }catch(e){ return ''; } },
   list:function(){ if(!this.linked()) return []; try{ var a=JSON.parse(CarrotNative.listFiles()||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } },
+  listUser:function(){ if(!this.linked() || !this.hasFn('listUserFiles')) return []; try{ var a=JSON.parse(CarrotNative.listUserFiles()||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } },
+  readUser:function(name){ if(!this.linked() || !this.hasFn('readUserFile')) return ''; try{ return String(CarrotNative.readUserFile(name)||''); }catch(e){ return ''; } },
   launcherVisible:function(){ if(!this.has()) return false; try{ return !!CarrotNative.isLauncherVisible(); }catch(e){ return false; } },
   setLauncherVisible:function(v){ if(!this.has()) return; try{ CarrotNative.setLauncherVisible(!!v); }catch(e){} },
   pushDiarySoon:function(){ if(!this.linked()) return; var s=this; clearTimeout(this._pt); this._pt=setTimeout(function(){ s.pushDiary(); }, 600); },
@@ -1085,6 +1158,112 @@ window.__carrotFolder=function(name, reason){
   else if(reason==='nokey'){ toast('USB 열쇠 파일이 없습니다'); }
   else { toast('연결이 취소되었습니다'); }
   if(SettingsApp.isOpen()) SettingsApp.rerender();
+  try{ if(typeof wins!=='undefined' && wins.files && wins.files.appState && wins.files.appState.refresh) wins.files.appState.refresh(); }catch(e){}
+};
+
+/* ---------------- 2.1.1: real USB folder files (내 파일) ----------------
+   v2.1.0 앱 브리지 그대로 동작: listFiles/readFile/writeFile(폴더 최상위)
+   + listUserFiles/readUserFile/writeUserFile/deleteUserFile(CarrotFiles/).
+   브리지에 없는 기능(폴더 삭제·이름 변경·크기)은 가능한 범위에서 대신하고,
+   안 되면 솔직하게 안내한다. */
+var USB_TEXT_RE=/\.(txt|text|md|markdown|json|log|csv|tsv|html?|css|js|mjs|xml|ini|cfg|conf|ya?ml|key|bat|cmd|sh|py|ts|svg|nfo|srt|me)$/i;
+var USB_IMG_RE=/\.(png|jpe?g|gif|webp|bmp|heic|heif|avif)$/i;
+var USB_AUD_RE=/\.(mp3|wav|m4a|ogg|flac|opus|aac)$/i;
+var USB_VID_RE=/\.(mp4|mkv|mov|webm|avi|3gp)$/i;
+var USB_SYS_NAMES={'carrot-world.key':1,'diary.json':1,'settings.json':1};
+var UsbFs={
+  caps:function(){
+    return {
+      linked:Usb.linked(),
+      rootList:Usb.hasFn('listFiles'),
+      userList:Usb.hasFn('listUserFiles'),
+      userDelete:Usb.hasFn('deleteUserFile'),
+      rootDelete:Usb.hasFn('deleteFile'),
+      rootRename:Usb.hasFn('renameFile'),
+      mkdir:Usb.hasFn('makeFolder'),
+      stat:Usb.hasFn('statFile'),
+      dirs:Usb.hasFn('listDirFiles'),
+      b64:Usb.hasFn('readFileBase64')
+    };
+  },
+  ext:function(name){ var m=/\.([^.\/]+)$/.exec(String(name||'')); return m?m[1].toLowerCase():''; },
+  kind:function(name){
+    var n=String(name||'');
+    if(/^carrot-world\.key$/i.test(n)) return 'key';
+    if(USB_IMG_RE.test(n)) return 'image';
+    if(USB_AUD_RE.test(n)) return 'audio';
+    if(USB_VID_RE.test(n)) return 'video';
+    if(/\.apk$/i.test(n)) return 'apk';
+    if(/\.pdf$/i.test(n)) return 'pdf';
+    if(/\.(zip|7z|rar|tar|gz)$/i.test(n)) return 'archive';
+    if(USB_TEXT_RE.test(n)) return 'text';
+    return 'other';
+  },
+  kindLabel:function(k){ return ({text:'텍스트',image:'사진',audio:'음악',video:'동영상',apk:'앱 설치 파일',pdf:'PDF 문서',archive:'압축 파일',key:'USB 열쇠 파일',other:'파일'})[k]||'파일'; },
+  kindIcon:function(k){ return ({text:'doc',image:'image',audio:'music',video:'play',apk:'download',pdf:'doc',archive:'storage',key:'lock',other:'doc'})[k]||'doc'; },
+  protectedName:function(name){ return !!USB_SYS_NAMES[String(name||'').toLowerCase()]; },
+  describe:function(loc, name){
+    var k=this.kind(name), low=String(name||'').toLowerCase();
+    return { loc:loc, name:name, kind:k, label:this.kindLabel(k), icon:this.kindIcon(k),
+      text:(k==='text'||k==='key'), system:!!USB_SYS_NAMES[low], protected:!!USB_SYS_NAMES[low],
+      size:null, mtime:null, textVal:null };
+  },
+  readText:function(loc, name){
+    if(!Usb.linked()) return '';
+    return loc==='user' ? Usb.readUser(name) : Usb.read(name);
+  },
+  writeText:function(loc, name, text){
+    if(!Usb.linked()) return false;
+    return loc==='user' ? Usb.writeUserFile(name, text) : Usb.write(name, text);
+  },
+  remove:function(loc, name){
+    if(!Usb.linked()) return 'fail';
+    try{
+      if(loc==='user'){
+        if(!Usb.hasFn('deleteUserFile')) return 'unsupported';
+        return String(CarrotNative.deleteUserFile(name)).indexOf('ok')===0 ? 'ok' : 'fail';
+      }
+      if(Usb.hasFn('deleteFile')){
+        return String(CarrotNative.deleteFile(name)).indexOf('ok')===0 ? 'ok' : 'fail';
+      }
+    }catch(e){ return 'fail'; }
+    return 'unsupported';
+  },
+  /* 반환: ok(이동 완료) · copied(새 이름으로 저장, 원본 남음) · partial(새 이름으로 저장, 원본 삭제 실패) · fail */
+  rename:function(loc, oldName, newName, text){
+    if(!Usb.linked()) return 'fail';
+    if(loc==='user'){
+      if(!Usb.writeUserFile(newName, text==null?'':text)) return 'fail';
+      return this.remove('user', oldName)==='ok' ? 'ok' : 'partial';
+    }
+    if(Usb.hasFn('renameFile')){
+      try{ if(String(CarrotNative.renameFile(oldName, newName)).indexOf('ok')===0) return 'ok'; }catch(e){}
+    }
+    if(!Usb.write(newName, text==null?'':text)) return 'fail';
+    if(Usb.hasFn('deleteFile')) return this.remove('root', oldName)==='ok' ? 'ok' : 'partial';
+    return 'copied';
+  },
+  mkdir:function(loc, name){
+    if(!Usb.linked() || !Usb.hasFn('makeFolder')) return 'unsupported';
+    try{ var r=String(CarrotNative.makeFolder(loc==='user'?('CarrotFiles/'+name):name)); return r.indexOf('ok')===0 ? 'ok' : 'fail'; }catch(e){ return 'fail'; }
+  },
+  stat:function(loc, name){
+    if(!Usb.hasFn('statFile')) return null;
+    try{ var j=JSON.parse(CarrotNative.statFile(loc==='user'?('CarrotFiles/'+name):name)||'null'); return (j && typeof j==='object')?j:null; }catch(e){ return null; }
+  },
+  mimeOf:function(name){
+    var e=this.ext(name);
+    return ({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',svg:'image/svg+xml',heic:'image/heic',heif:'image/heif',avif:'image/avif'})[e]||'application/octet-stream';
+  },
+  imageDataUrl:function(loc, name){
+    if(!Usb.hasFn('readFileBase64')) return '';
+    try{
+      var r=String(CarrotNative.readFileBase64(loc==='user'?('CarrotFiles/'+name):name)||'');
+      if(!r) return '';
+      if(r.indexOf('data:')===0) return r;
+      return 'data:'+this.mimeOf(name)+';base64,'+r;
+    }catch(e){ return ''; }
+  }
 };
 window.__carrotFile=function(name, text){
   if(!text){ toast('파일을 불러오지 못했습니다'); return; }
@@ -2107,7 +2286,7 @@ function getArt(i){
 var FS_DATA={
   '문서':[
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.1 — 사용설명서\n\n'+
+'Carrot OS 2.1.1 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -2117,6 +2296,7 @@ var FS_DATA={
 '7. 테마 · 배경 · PIN · 업데이트는 [설정]에서 변경합니다.\n'+
 '8. [파일 → 새 파일 / 새 폴더]로 직접 파일을 만들고 고칩니다.\n'+
 '9. 전화 · 메시지 앱은 기기의 전화 · 문자 앱으로 연결합니다.\n\n'+
+'10. [파일 → 내 파일 (USB)]에서 USB 저장장치의 내 파일을 직접 보고 고칩니다.\n\n'+
 '— Carrot OS · 송근'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
@@ -2220,18 +2400,25 @@ function mountFiles(body, w){
   var BUILTIN=['문서','음악','사진','비밀'];
   FilesStore.load();
   var cur='문서';
+  var mode='app';   // 'app' = 앱 파일 · 'usb' = 내 파일 (USB)
   body.innerHTML=
     '<div class="app files"><div class="scroll">'+
+      '<div class="fx-tabs" role="tablist" aria-label="파일 위치">'+
+        '<button type="button" class="fx-tab pressable on" role="tab" aria-selected="true" data-fmode="app">'+ico('files',14)+'앱 파일</button>'+
+        '<button type="button" class="fx-tab pressable" role="tab" aria-selected="false" data-fmode="usb">'+ico('usb',14)+'내 파일 (USB)</button>'+
+      '</div>'+
       '<div class="fx-crumbs"><span>Carrot OS</span><span>/</span><b id="fxCur">문서</b><span class="fx-src" id="fxSrc" style="margin-left:auto"></span></div>'+
       '<div class="fx-toolbar">'+
         '<button type="button" class="fx-tool accent pressable" id="fxNewFile">'+ico('plus',15)+'새 파일</button>'+
         '<button type="button" class="fx-tool pressable" id="fxNewFolder">'+ico('folder',15)+'새 폴더</button>'+
+        '<button type="button" class="fx-tool pressable" id="fxUsbRefresh" hidden>'+ico('update',15)+'새로고침</button>'+
         '<span id="fxFolderActs" style="display:inline-flex;gap:6px"></span>'+
       '</div>'+
       '<div class="fx-chips" id="fxChips"></div>'+
       '<div class="fx-list card" id="fxList"></div>'+
     '</div></div>';
   var side=$('#fxChips',body), files=$('#fxList',body), curEl=$('#fxCur',body), app=$('.files',body), acts=$('#fxFolderActs',body);
+  var tabs=$$('.fx-tab', body);
   function isBuiltin(f){ return BUILTIN.indexOf(f)>=0; }
   function updateSrc(){
     var el=$('#fxSrc', body); if(!el) return;
@@ -2440,10 +2627,250 @@ function mountFiles(body, w){
       else if(it.act==='diary-import'){ openApp('diary'); if(Diary.inst) Diary.inst.importNow(); }
     }
   }
-  $('#fxNewFile', body).addEventListener('click', newFileFlow);
-  $('#fxNewFolder', body).addEventListener('click', newFolderFlow);
+  /* ---------------- 2.1.1: 내 파일 (USB) ---------------- */
+  function sizeText(b){
+    b=Number(b); if(!isFinite(b)||b<0) return '';
+    if(b<1024) return b+' B';
+    if(b<1048576) return (b/1024).toFixed(1)+' KB';
+    return (b/1048576).toFixed(1)+' MB';
+  }
+  function usbConnectCard(){
+    var inApp=Usb.has();
+    var desc=inApp
+      ? 'USB 저장장치에 열쇠 파일(carrot-world.key)이 있는 폴더를 연결하면 그 안의 내 파일을 여기에서 바로 보고, 고치고, 새 파일도 만들 수 있어요.'
+      : 'Carrot OS 앱(안드로이드)에서 열면 연결해 둔 USB 저장장치의 내 파일을 여기에서 바로 보고, 고치고, 새 파일도 만들 수 있어요.';
+    files.innerHTML='<div class="fx-usbcard">'+
+      '<div class="fx-empty-ico">'+ico('usb',28)+'</div>'+
+      '<div class="fx-empty-t">USB 폴더 연결</div>'+
+      '<div class="fx-empty-d">'+esc(desc)+'</div>'+
+      '<button type="button" class="pill accent pressable" id="fxUsbConnect">'+ico('usb',16)+'USB 폴더 연결</button>'+
+      '<div class="fx-empty-n">'+esc(inApp?'USB 열쇠가 들어 있는 폴더를 골라 주세요.':'지금은 브라우저 미리보기라 USB 폴더를 열 수 없어요.')+'</div>'+
+    '</div>';
+    var b=$('#fxUsbConnect', files);
+    if(b) b.addEventListener('click', function(){
+      Sfx.play('tap');
+      if(Usb.has()) Usb.pickFolder();
+      else toast('Carrot OS 앱에서 열면 USB 폴더를 연결할 수 있어요');
+    });
+  }
+  function renderUsb(keepView){
+    if(!keepView) closeView(true);
+    var caps=UsbFs.caps();
+    var src=$('#fxSrc', body);
+    if(src){ src.className='fx-src'+(Usb.linked()?'':' off'); src.innerHTML='<i></i>'+esc(Usb.linked()?'USB 연결됨':'USB 연결 안 됨'); }
+    curEl.textContent='USB · '+(Usb.linked()?(Usb.folder()||'저장장치'):'연결 안 됨');
+    if(!Usb.has() || !Usb.linked()){ usbConnectCard(); return; }
+    var folder=Usb.folder()||'USB';
+    var root=Usb.list().map(function(n){ return UsbFs.describe('root', String(n)); });
+    var user=Usb.listUser().map(function(n){ return UsbFs.describe('user', String(n)); });
+    root.sort(function(a,b){ if(a.system!==b.system) return a.system?1:-1; return a.name.localeCompare(b.name,'ko'); });
+    user.sort(function(a,b){ return a.name.localeCompare(b.name,'ko'); });
+    if(caps.stat){
+      root.concat(user).forEach(function(it){ var st=UsbFs.stat(it.loc, it.name); if(st){ if(typeof st.size==='number') it.size=st.size; if(st.mtime) it.mtime=st.mtime; } });
+    }
+    files.innerHTML='';
+    function addGroup(title, items, loc){
+      var g=document.createElement('div'); g.className='fx-group';
+      g.innerHTML='<span>'+esc(title)+'</span><em>'+items.length+'</em>';
+      files.appendChild(g);
+      if(!items.length){
+        var e=document.createElement('div'); e.className='fx-gempty';
+        e.textContent=loc==='user'?'CarrotFiles에는 앱에서 만든 파일이 아직 없어요.':'USB 폴더 최상위에 파일이 없어요.';
+        files.appendChild(e); return;
+      }
+      items.forEach(function(it){ files.appendChild(fileRow(it)); });
+    }
+    function fileRow(it){
+      var b=document.createElement('button'); b.type='button'; b.className='fitem pressable';
+      b.setAttribute('data-usb-file', it.name); b.setAttribute('data-usb-loc', it.loc);
+      var icon=it.icon;
+      if(it.system) icon=(it.kind==='key')?'lock':(it.name.toLowerCase()==='settings.json'?'settings':'doc');
+      var bits=[it.label];
+      if(it.system) bits.push('Carrot OS');
+      else if(it.protected) bits.push('읽기 전용');
+      if(it.size!=null) bits.push(sizeText(it.size));
+      if(it.mtime) bits.push(String(it.mtime).slice(0,10));
+      b.innerHTML='<span class="fic">'+ico(icon,18)+'</span>'+
+        '<span class="fmeta"><span class="fname">'+esc(it.name)+'</span><span class="fsub">'+esc(bits.join(' · '))+'</span></span>'+
+        ico('chev',16,'fchev');
+      b.addEventListener('click', function(){ Sfx.play('tap'); openUsbFile(it); });
+      return b;
+    }
+    addGroup(folder+'/ · USB 폴더', root, 'root');
+    addGroup('CarrotFiles/ · 앱이 만든 파일', user, 'user');
+    var note=document.createElement('div'); note.className='fx-usbnote';
+    var noteTxt=caps.dirs
+      ? 'USB 폴더와 하위 폴더의 파일을 보여 줍니다.'
+      : 'USB 폴더 최상위 파일과 CarrotFiles/ 파일을 실시간으로 보여 줘요. 하위 폴더(music 등)는 기기의 파일 앱에서 볼 수 있어요.';
+    if(!caps.stat) noteTxt+=' 파일 크기·수정 시간·폴더 만들기는 이 앱 버전의 USB 연결에서 지원하지 않아요.';
+    note.innerHTML=ico('info',14)+'<span>'+esc(noteTxt)+'</span>';
+    files.appendChild(note);
+  }
+  function renderBinaryMeta(it, bodyEl){
+    var folder=Usb.folder()||'USB';
+    var ext=UsbFs.ext(it.name);
+    var imgUrl=it.kind==='image' ? UsbFs.imageDataUrl(it.loc, it.name) : '';
+    var note='이 형식은 글자로 열 수 없어 앱 안에서 편집하지 않아요. USB를 PC나 기기의 파일 앱에서 열어 확인해 주세요.';
+    if(it.kind==='image' && !imgUrl) note='이 버전 앱은 USB 사진 미리보기를 지원하지 않아요. 기기의 파일 앱이나 PC에서 열어 보세요.';
+    if(it.size==null) note+=' 파일 크기와 수정한 때도 이 앱 버전에서는 읽지 못해요.';
+    bodyEl.innerHTML='<div class="fx-meta">'+
+      '<div class="fx-meta-ico">'+ico(it.icon,30)+'</div>'+
+      '<div class="fx-meta-name">'+esc(it.name)+'</div>'+
+      '<div class="fx-meta-tag">'+esc(it.label)+'</div>'+
+      (imgUrl?('<img class="fx-meta-img" alt="" src="'+esc(imgUrl)+'">'):'')+
+      '<dl class="fx-kv">'+
+        '<dt>이름</dt><dd>'+esc(it.name)+'</dd>'+
+        '<dt>종류</dt><dd>'+esc(it.label)+(ext?(' · '+esc(ext.toUpperCase())):'')+'</dd>'+
+        '<dt>위치</dt><dd>'+esc(folder+'/'+(it.loc==='user'?'CarrotFiles/':''))+'</dd>'+
+        '<dt>크기</dt><dd>'+(it.size!=null?esc(sizeText(it.size)):'알 수 없음')+'</dd>'+
+        '<dt>수정한 때</dt><dd>'+(it.mtime?esc(String(it.mtime).replace('T',' ').slice(0,16)):'알 수 없음')+'</dd>'+
+      '</dl>'+
+      '<div class="fx-meta-note">'+ico('info',15)+'<span>'+esc(note)+'</span></div>'+
+    '</div>';
+  }
+  function openUsbFile(it){
+    closeView(true);
+    var v=document.createElement('div'); v.className='fx-view'; v.setAttribute('data-view','usbfile');
+    v.setAttribute('data-usb-name', it.name); v.setAttribute('data-usb-loc', it.loc);
+    var canEdit=!!it.text && !it.protected;
+    var actsHtml=canEdit
+      ? '<button type="button" class="fx-tool accent pressable" data-uact="edit">'+ico('pen',15)+'편집</button>'+
+        '<button type="button" class="fx-tool pressable" data-uact="rename">이름 변경</button>'+
+        '<button type="button" class="fx-tool danger pressable" data-uact="delete">삭제</button>'
+      : '';
+    v.innerHTML='<div class="fxv-head"><button type="button" class="mh-back pressable fxv-close" aria-label="닫기">'+ico('back',20)+'</button><span class="fxv-title"></span></div>'+
+      (actsHtml?('<div class="fxv-acts">'+actsHtml+'</div>'):'')+
+      '<div class="fxv-body"></div>';
+    var titleEl=$('.fxv-title', v), bodyEl=$('.fxv-body', v), actsEl=$('.fxv-acts', v);
+    titleEl.textContent=it.name;
+    $('.fxv-close', v).addEventListener('click', function(){ Sfx.play('tap'); closeView(); });
+    if(!it.text){ renderBinaryMeta(it, bodyEl); openAnimated(v); return; }
+    var roMsg='';
+    if(it.protected){
+      if(it.kind==='key') roMsg='USB 열쇠 파일이에요. 이 파일을 고치거나 지우면 Carrot OS를 열 수 없어요.';
+      else if(it.name.toLowerCase()==='diary.json') roMsg='Carrot OS가 자동으로 저장하는 일기 파일이에요. 앱에서는 읽기만 할 수 있어요.';
+      else if(it.name.toLowerCase()==='settings.json') roMsg='Carrot OS가 자동으로 저장하는 설정 파일이에요. 앱에서는 읽기만 할 수 있어요.';
+      else roMsg='Carrot OS가 관리하는 파일이에요. 앱에서는 읽기만 할 수 있어요.';
+    }
+    var pre=document.createElement('pre');
+    function paint(){
+      if(it.textVal==null) it.textVal=UsbFs.readText(it.loc, it.name);
+      bodyEl.innerHTML='';
+      if(roMsg){ var ro=document.createElement('div'); ro.className='fx-ro'; ro.innerHTML=ico('lock',15)+'<span>'+esc(roMsg)+'</span>'; bodyEl.appendChild(ro); }
+      bodyEl.appendChild(pre);
+      pre.textContent=it.textVal || (it.protected?'':'(빈 파일)');
+    }
+    paint();
+    if(actsEl) v.addEventListener('click', function(e){
+      var b=e.target.closest('[data-uact]'); if(!b) return;
+      var act=b.getAttribute('data-uact');
+      if(act==='edit'){
+        Sfx.play('tap');
+        var ta=document.createElement('textarea'); ta.className='fxv-edit'; ta.value=it.textVal||''; ta.setAttribute('aria-label','파일 내용');
+        bodyEl.innerHTML=''; bodyEl.appendChild(ta);
+        actsEl.innerHTML='<button type="button" class="fx-tool accent pressable" data-uact="save">저장</button><button type="button" class="fx-tool pressable" data-uact="cancel">취소</button>';
+        try{ ta.focus(); }catch(err){}
+      } else if(act==='save'){
+        var ta2=$('.fxv-edit', v); var val=ta2?ta2.value:'';
+        if(!UsbFs.writeText(it.loc, it.name, val)){ Sfx.play('err'); toast('USB에 저장하지 못했습니다'); return; }
+        it.textVal=val; Sfx.play('ok'); toast('USB에 저장했습니다: '+it.name);
+        actsEl.innerHTML=actsHtml; paint(); renderUsb(true);
+      } else if(act==='cancel'){
+        Sfx.play('tap'); actsEl.innerHTML=actsHtml; paint();
+      } else if(act==='rename'){
+        renameUsbFile(it, function(newName){ it.name=newName; titleEl.textContent=newName; v.setAttribute('data-usb-name', newName); });
+      } else if(act==='delete'){
+        deleteUsbFile(it);
+      }
+    });
+    openAnimated(v);
+  }
+  function renameUsbFile(it, after){
+    askForm({ title:'이름 변경', ok:'저장', cancel:'취소', fields:[{ id:'name', label:'새 이름', value:it.name }] }).then(function(v){
+      if(!v) return;
+      var name=safeFileName(v.name); if(!name){ toast('이름을 입력해 주세요'); return; }
+      var dot=it.name.lastIndexOf('.'); if(dot>0 && name.lastIndexOf('.')<0) name+=it.name.slice(dot);
+      if(name===it.name) return;
+      var existing=(it.loc==='user'?Usb.listUser():Usb.list()).some(function(n){ return String(n)===name; });
+      if(existing){ toast('같은 이름의 파일이 이미 있습니다'); return; }
+      var text=it.textVal!=null?it.textVal:UsbFs.readText(it.loc, it.name);
+      var r=UsbFs.rename(it.loc, it.name, name, text);
+      if(r==='ok'){ Sfx.play('ok'); toast('이름을 바꿨습니다: '+name); if(after) after(name); renderUsb(true); }
+      else if(r==='copied'){ Sfx.play('ok'); toast('새 이름으로 저장했어요 · 원본은 기기의 파일 앱에서 지워 주세요'); if(after) after(name); renderUsb(true); }
+      else if(r==='partial'){ Sfx.play('ok'); toast('새 이름으로 저장했어요 · 원본은 지우지 못했어요'); if(after) after(name); renderUsb(true); }
+      else { Sfx.play('err'); toast('이름을 바꾸지 못했습니다'); }
+    });
+  }
+  function deleteUsbFile(it){
+    askDialog({ title:'파일 삭제', message:'"'+it.name+'" 파일을 USB에서 삭제하시겠습니까?\n삭제한 파일은 되돌릴 수 없어요.', ok:'삭제', cancel:'취소', danger:true }).then(function(yes){
+      if(!yes) return;
+      var r=UsbFs.remove(it.loc, it.name);
+      if(r==='ok'){ Sfx.play('ok'); toast('USB에서 삭제했습니다'); closeView(); renderUsb(); }
+      else if(r==='unsupported'){ askDialog({ title:'삭제할 수 없어요', message:'이 버전 앱의 USB 연결로는 폴더 최상위 파일을 지울 수 없어요.\n기기의 파일 앱에서 지워 주세요.', ok:'확인', cancel:false }); }
+      else { Sfx.play('err'); toast('삭제하지 못했습니다'); }
+    });
+  }
+  function newUsbFileFlow(){
+    Sfx.play('tap');
+    if(!Usb.linked()){ toast('먼저 USB 폴더를 연결해 주세요'); return; }
+    askForm({ title:'새 파일 만들기 (USB)', ok:'만들기', cancel:'취소', fields:[
+      { id:'name', label:'파일 이름', placeholder:'예: 메모.txt  (.txt, .md)' },
+      { id:'text', label:'내용 (선택)', type:'textarea', placeholder:'파일 내용을 입력하세요' }
+    ]}).then(function(v){
+      if(!v) return;
+      var name=safeFileName(v.name); if(!name) name='제목 없음';
+      if(name.lastIndexOf('.')<0) name+='.txt';
+      if(UsbFs.protectedName(name)){ toast('그 이름은 사용할 수 없어요'); return; }
+      function go(){
+        var ok=UsbFs.writeText('root', name, String(v.text||''));
+        if(!ok){ Sfx.play('err'); toast('USB에 파일을 만들지 못했습니다'); return; }
+        Sfx.play('ok'); toast('USB에 파일을 만들었습니다: '+name);
+        renderUsb();
+        var it=UsbFs.describe('root', name); it.textVal=String(v.text||'');
+        openUsbFile(it);
+      }
+      var exists=Usb.list().some(function(n){ return String(n)===name; });
+      if(exists){
+        askDialog({ title:'같은 이름의 파일', message:'"'+name+'" 파일이 이미 있습니다.\n내용을 덮어쓸까요?', ok:'덮어쓰기', cancel:'취소', danger:true }).then(function(yes){ if(yes) go(); });
+      } else go();
+    });
+  }
+  function newUsbFolderFlow(){
+    Sfx.play('tap');
+    if(!Usb.linked()){ toast('먼저 USB 폴더를 연결해 주세요'); return; }
+    if(!Usb.hasFn('makeFolder')){
+      askDialog({ title:'새 폴더', message:'이 버전 앱의 USB 연결로는 폴더를 만들 수 없어요.\n기기의 파일 앱에서 폴더를 만든 뒤 [새로고침]을 눌러 주세요.', ok:'확인', cancel:false });
+      return;
+    }
+    askForm({ title:'새 폴더 만들기 (USB)', ok:'만들기', cancel:'취소', fields:[{ id:'name', label:'폴더 이름', placeholder:'예: 숙제' }] }).then(function(v){
+      if(!v) return;
+      var name=safeFileName(v.name); if(!name){ toast('폴더 이름을 입력해 주세요'); return; }
+      var r=UsbFs.mkdir('root', name);
+      if(r==='ok'){ Sfx.play('ok'); toast('USB에 폴더를 만들었습니다: '+name); renderUsb(); }
+      else { Sfx.play('err'); toast('폴더를 만들지 못했습니다'); }
+    });
+  }
+  function setMode(m){
+    mode=(m==='usb')?'usb':'app';
+    tabs.forEach(function(t){ var on=t.getAttribute('data-fmode')===mode; t.classList.toggle('on', on); t.setAttribute('aria-selected', on?'true':'false'); });
+    var nf=$('#fxNewFolder', body), rf=$('#fxUsbRefresh', body);
+    if(mode==='usb'){
+      side.style.display='none'; acts.innerHTML=''; acts.style.display='none';
+      if(nf) nf.hidden=false; if(rf) rf.hidden=false;
+      renderUsb();
+    } else {
+      side.style.display=''; acts.style.display='';
+      if(rf) rf.hidden=true;
+      showFolder(cur);
+    }
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ var m=t.getAttribute('data-fmode'); if(m===mode) return; Sfx.play('tap'); setMode(m); }); });
+  $('#fxNewFile', body).addEventListener('click', function(){ if(mode==='usb') newUsbFileFlow(); else newFileFlow(); });
+  $('#fxNewFolder', body).addEventListener('click', function(){ if(mode==='usb') newUsbFolderFlow(); else newFolderFlow(); });
+  $('#fxUsbRefresh', body).addEventListener('click', function(){ Sfx.play('tap'); renderUsb(true); toast('USB 폴더를 새로고침했습니다'); });
+  w.appState={ refresh:function(){ if(mode==='usb') renderUsb(true); else renderFiles(true); }, isUsb:function(){ return mode==='usb'; }, openUsb:function(){ setMode('usb'); } };
   showFolder('문서');
-  return {};
+  return w.appState;
 }
 
 /* ============================================================
@@ -4104,7 +4531,7 @@ var SettingsApp={
         if(rid==='diary'){ Diary.entries=null; Diary.load(); if(!wins['diary']){} }
         if(rid==='phone'){ PhoneStore.saveFavs([]); PhoneStore.saveLog([]); }
         if(rid==='messages'){ MsgStore.saveThreads([]); MsgStore.saveDrafts({}); }
-        if(rid==='files'){ FilesStore.items=[]; if(Usb.linked()){ try{ Usb.list && Usb.list(); }catch(e){} } }
+        if(rid==='files'){ FilesStore.items=[]; if(Usb.linked()){ try{ Usb.list && Usb.list(); }catch(e){} } try{ if(wins.files && wins.files.appState && wins.files.appState.refresh) wins.files.appState.refresh(); }catch(e){} }
         toast(aname+' 데이터를 초기화했습니다'); Sfx.play('ok'); self.render();
       });
       return;
@@ -4129,6 +4556,7 @@ var SettingsApp={
           '<div class="upd-hero" id="updHero">'+
             '<div class="upd-art" id="updArt">'+updArt()+'</div>'+
             '<div class="upd-failmsg" id="updFailMsg">업데이트를 불러오지 못했어요.</div>'+
+            '<div class="upd-donemsg" id="updDoneMsg">최신 버전입니다.</div>'+
             '<div class="upd-title">Carrot <b>OS</b> 2.1</div>'+
             '<div class="upd-ver">현재 버전 '+APP_VERSION+'</div>'+
           '</div>'+
@@ -4212,19 +4640,33 @@ function updArt(){
       '<circle class="upd-dot" cx="100" cy="154" r="17" fill="url(#updG)"/>'+
       '<g class="upd-fleaf"><g class="upd-fleaf-sway"><path d="M100 16 C86 34 84 62 100 108 C116 62 114 34 100 16 Z" fill="url(#updLeafG)"/><path d="M100 30 L100 100" fill="none" stroke="#dcfce7" stroke-width="2.6" stroke-linecap="round" opacity=".85"/></g></g>'+
     '</g>'+
+    '<g class="upd-done">'+
+      '<circle class="upd-done-glow" cx="100" cy="100" r="70" fill="none" stroke="var(--accent)" stroke-width="18"/>'+
+      '<circle class="upd-done-ring" cx="100" cy="100" r="70" fill="none" stroke="url(#updG)" stroke-width="13" stroke-linecap="round" pathLength="100" transform="rotate(-90 100 100)"/>'+
+      '<path class="upd-check" pathLength="100" d="M74 103 L92 120 L127 81" fill="none" stroke="#22c55e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<g class="upd-dleaf"><g class="upd-dleaf-sway"><path d="M100 30 C86 46 84 70 100 108 C116 70 114 46 100 30 Z" fill="url(#updLeafG)"/><path d="M100 42 L100 96" fill="none" stroke="#dcfce7" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></g></g>'+
+    '</g>'+
   '</svg>';
 }
 function setUpdBusy(on){
   UpdateState.ota=!!on; UpdateState.state=on?'busy':'';
-  var art=$('#updArt'); if(art){ art.classList.remove('failed'); art.classList.toggle('busy', !!on); }
-  var hero=$('#updHero'); if(hero){ hero.classList.remove('failed'); }
+  var art=$('#updArt'); if(art){ art.classList.remove('failed','done'); art.classList.toggle('busy', !!on); }
+  var hero=$('#updHero'); if(hero){ hero.classList.remove('failed','done'); }
 }
 function playUpdFail(){
   var art=$('#updArt'), hero=$('#updHero'); if(!art) return;
-  art.classList.remove('busy','failed'); if(hero) hero.classList.remove('failed');
+  art.classList.remove('busy','failed','done'); if(hero) hero.classList.remove('failed','done');
   void art.getBoundingClientRect();
   art.classList.add('failed'); if(hero) hero.classList.add('failed');
   UpdateState.state='failed';
+}
+/* 2.1.1: 최신 버전 확인 — 링이 닫히고 잎이 초록 ✓로 자리잡는 애니메이션 */
+function playUpdDone(){
+  var art=$('#updArt'), hero=$('#updHero'); if(!art) return;
+  art.classList.remove('busy','failed','done'); if(hero) hero.classList.remove('failed','done');
+  void art.getBoundingClientRect();
+  art.classList.add('done'); if(hero) hero.classList.add('done');
+  UpdateState.state='latest';
 }
 async function fetchManifest(url){
   if(!url) return { error:'nourl' };
@@ -4243,7 +4685,11 @@ async function fetchManifest(url){
     return { error:(e && e.name==='AbortError')?'timeout':'network' };
   }
 }
-async function checkForUpdate(){
+var UPDATE_MIN_LOADING_MS=1600;   // 2.1.1: 로딩(링·잎) 애니메이션을 충분히 보여 주기 위한 최소 시간
+function checkForUpdate(){
+  return runUpdateCheck();
+}
+async function runUpdateCheck(){
   if(UpdateState.busy) return;
   var body=SettingsApp.body; if(!body || !$('#updCheck', body)) return;
   UpdateState.busy=true;
@@ -4252,7 +4698,10 @@ async function checkForUpdate(){
   var out=$('#updResult', body);
   if(out) out.innerHTML='<div class="ucard"><span class="uic">'+ico('update',18)+'</span><div><div class="ut">서버에 연결하는 중</div><div class="ud">version.json 요청 중</div></div></div>';
   Sfx.play('tap');
+  var t0=Date.now();
   var res=await fetchManifest(updateUrl());
+  var wait=UPDATE_MIN_LOADING_MS-(Date.now()-t0);
+  if(wait>0) await new Promise(function(r){ setTimeout(r, wait); });
   UpdateState.busy=false;
   if(!SettingsApp.body || SettingsApp.page!=='update') return;
   var btn2=$('#updCheck'); if(btn2){ btn2.disabled=false; btn2.textContent='업데이트 확인'; }
@@ -4312,7 +4761,8 @@ function renderUpdateResult(res){
     LS.set('lastUpdate', { at:new Date().toISOString(), version:latest });
     Sfx.play('ok');
   } else {
-    out.innerHTML='<div class="ucard"><span class="uic">'+ico('check',18)+'</span><div><div class="ut">최신 버전입니다.</div><div class="ud">현재 버전 '+APP_VERSION+' · 서버 '+esc(latest)+(m.buildDate?(' · '+esc(m.buildDate)):'')+srcTag+'</div></div></div>';
+    out.innerHTML='<div class="ucard"><span class="uic">'+ico('check',18)+'</span><div><div class="ud" style="margin-top:0">현재 버전 '+APP_VERSION+' · 서버 '+esc(latest)+(m.buildDate?(' · '+esc(m.buildDate)):'')+srcTag+'</div></div></div>';
+    playUpdDone();
     LS.set('lastUpdate', { at:new Date().toISOString(), version:latest });
     Sfx.play('ok');
   }
@@ -4327,7 +4777,7 @@ function setOtaProgress(p, msg){
 function startHotUpdate(url, version, code){
   if(UpdateState.busy) return;
   if(!Usb.canHotUpdate()){ openUpdateUrl(url); return; }
-  UpdateState.busy=true; setUpdBusy(true);
+  UpdateState.busy=true; UpdateState.hotStart=Date.now(); setUpdBusy(true);
   Sfx.play('tap');
   var btn=$('#updHot'); if(btn){ btn.disabled=true; btn.innerHTML='<span class="spin"></span>다운로드 준비 중…'; }
   var prog=$('#updProg'); if(prog) prog.hidden=false;
@@ -4340,8 +4790,7 @@ function startHotUpdate(url, version, code){
     toast('업데이트를 시작하지 못했습니다');
   }
 }
-window.__carrotOta=function(ev){
-  if(!ev) return;
+function applyOtaEvent(ev){
   if(ev.stage==='progress'){ setOtaProgress(ev.percent, '새 버전을 내려받는 중'); }
   else if(ev.stage==='validating'){ setOtaProgress(96, '파일을 확인하는 중'); }
   else if(ev.stage==='done'){
@@ -4354,6 +4803,14 @@ window.__carrotOta=function(ev){
     var hint=$('#updHint'); if(hint) hint.textContent='업데이트에 실패했습니다: '+(ev.message||'알 수 없는 오류');
     try{ toast('업데이트에 실패했습니다'); Sfx.play('err'); }catch(e){}
   }
+}
+window.__carrotOta=function(ev){
+  if(!ev) return;
+  if(ev.stage==='done' || ev.stage==='error'){
+    var remain=UPDATE_MIN_LOADING_MS-(Date.now()-(UpdateState.hotStart||0));
+    if(remain>0){ setTimeout(function(){ applyOtaEvent(ev); }, remain); return; }
+  }
+  applyOtaEvent(ev);
 };
 
 /* ============================================================
