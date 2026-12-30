@@ -598,27 +598,120 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .upd-done-glow{transform-origin:100px 100px;transform-box:view-box;opacity:0}
 .upd-art.done .upd-done-glow{animation:updGlowPulse 1.05s ease-out .52s 1 forwards}
 @keyframes updGlowPulse{0%{opacity:0;transform:scale(.86)}32%{opacity:.2;transform:scale(1)}100%{opacity:0;transform:scale(1.16)}}
+/* 2.1.2: up-to-date choreography — 링이 닫히는 동안 떨어졌던 잎이 아래(101,194)에서 호를 그리며
+   체크 시작점 (74,103)까지 올라온 뒤(그리는 동안은 획 없음), 잎 끝이 브러시가 되어
+   (74,103) → 꼭짓점 (92,120) → 끝 (127,81) 을 따라가며 초록 ✓를 같은 속도로 남기고
+   마지막엔 오른쪽 끝에 그대로 자리잡는다. */
 .upd-check{stroke-dasharray:100 100;stroke-dashoffset:100}
-.upd-art.done .upd-check{animation:updCheckDraw .66s cubic-bezier(.33,.75,.5,1) .62s forwards}
-@keyframes updCheckDraw{0%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}
-.upd-dleaf{opacity:0;transform-origin:100px 70px;transform-box:view-box}
-.upd-art.done .upd-dleaf{animation:updDLeafSwoop 1s cubic-bezier(.4,0,.35,1) .44s forwards}
-/* 잎이 ✓(V) 자취를 따라 내려갔다 올라가며 초록 체크를 그린다 — 시작 (74,103) → 꼭짓점 (92,120) → 끝 (127,81) */
-@keyframes updDLeafSwoop{
-  0%{opacity:0;transform:translate(-26px,136px) rotate(152deg) scale(.5)}
-  10%{opacity:1}
-  20%{opacity:1;transform:translate(-26px,34px) rotate(133deg) scale(.56)}
-  44%{opacity:1;transform:translate(-8px,51px) rotate(133deg) scale(.5)}
-  86%{opacity:1;transform:translate(27px,12px) rotate(42deg) scale(.44)}
-  93%{opacity:1;transform:translate(28px,11px) rotate(40deg) scale(.42)}
-  100%{opacity:0;transform:translate(29px,9px) rotate(34deg) scale(.34)}
+.upd-art.done .upd-check{animation:updCheckDraw 1.02s linear .96s forwards}
+@keyframes updCheckDraw{
+  0%{stroke-dashoffset:100.00}
+  5%{stroke-dashoffset:99.20}
+  10%{stroke-dashoffset:96.96}
+  15%{stroke-dashoffset:93.54}
+  20%{stroke-dashoffset:89.21}
+  25%{stroke-dashoffset:84.22}
+  30%{stroke-dashoffset:78.83}
+  35%{stroke-dashoffset:73.31}
+  40%{stroke-dashoffset:67.91}
+  45%{stroke-dashoffset:62.17}
+  50%{stroke-dashoffset:55.59}
+  55%{stroke-dashoffset:48.44}
+  60%{stroke-dashoffset:40.97}
+  65%{stroke-dashoffset:33.43}
+  70%{stroke-dashoffset:26.08}
+  75%{stroke-dashoffset:19.17}
+  80%{stroke-dashoffset:12.94}
+  85%{stroke-dashoffset:7.66}
+  90%{stroke-dashoffset:3.57}
+  95%{stroke-dashoffset:0.94}
+  100%{stroke-dashoffset:0.00}
 }
-.upd-dleaf-sway{transform-origin:100px 70px;transform-box:view-box}
-.upd-art.done .upd-dleaf-sway{animation:updDLeafSway .34s ease-in-out .06s 1 alternate}
-@keyframes updDLeafSway{from{transform:translateX(-3px) rotate(-4deg)}to{transform:translateX(3px) rotate(4deg)}}
+.upd-dleaf{opacity:0;transform-origin:0 0;transform-box:view-box}
+.upd-dleaf-rot{transform-origin:0 0;transform-box:view-box}
+.upd-art.done .upd-dleaf{animation:updDLeafRise .86s linear .10s forwards,updDCheckMove 1.02s linear .96s forwards}
+.upd-art.done .upd-dleaf-rot{animation:updDLeafRiseSpin .86s linear .10s forwards,updDCheckRot 1.02s linear .96s forwards}
+@keyframes updDLeafRise{
+  0%{opacity:0;transform:translate(101.0px,194.0px)}
+  4.17%{opacity:1;transform:translate(101.6px,193.2px)}
+  8.33%{transform:translate(103.3px,190.8px)}
+  12.5%{transform:translate(106.1px,186.9px)}
+  16.67%{transform:translate(110.0px,181.5px)}
+  20.83%{transform:translate(114.9px,174.8px)}
+  25%{transform:translate(121.0px,167.0px)}
+  29.17%{transform:translate(127.7px,157.9px)}
+  33.33%{transform:translate(133.6px,146.8px)}
+  37.5%{transform:translate(138.4px,134.3px)}
+  41.67%{transform:translate(141.4px,120.4px)}
+  45.83%{transform:translate(141.7px,105.7px)}
+  50%{transform:translate(137.0px,91.5px)}
+  54.17%{transform:translate(128.8px,79.0px)}
+  58.33%{transform:translate(117.9px,69.1px)}
+  62.5%{transform:translate(105.1px,63.2px)}
+  66.67%{transform:translate(91.7px,62.5px)}
+  70.83%{transform:translate(80.3px,67.3px)}
+  75%{transform:translate(72.1px,75.1px)}
+  79.17%{transform:translate(66.5px,83.2px)}
+  83.33%{transform:translate(64.8px,91.3px)}
+  87.5%{transform:translate(67.5px,97.2px)}
+  91.67%{transform:translate(71.0px,100.4px)}
+  95.83%{transform:translate(73.3px,102.3px)}
+  100%{opacity:1;transform:translate(74.0px,103.0px)}
+}
+@keyframes updDLeafRiseSpin{
+  0%{transform:rotate(0.0deg)}
+  4.17%{transform:rotate(0.6deg)}
+  8.33%{transform:rotate(2.3deg)}
+  12.5%{transform:rotate(5.1deg)}
+  16.67%{transform:rotate(8.9deg)}
+  20.83%{transform:rotate(13.8deg)}
+  25%{transform:rotate(19.5deg)}
+  29.17%{transform:rotate(26.1deg)}
+  33.33%{transform:rotate(33.3deg)}
+  37.5%{transform:rotate(41.2deg)}
+  41.67%{transform:rotate(49.4deg)}
+  45.83%{transform:rotate(58.0deg)}
+  50%{transform:rotate(66.7deg)}
+  54.17%{transform:rotate(75.4deg)}
+  58.33%{transform:rotate(84.0deg)}
+  62.5%{transform:rotate(92.2deg)}
+  66.67%{transform:rotate(100.0deg)}
+  70.83%{transform:rotate(107.3deg)}
+  75%{transform:rotate(113.9deg)}
+  79.17%{transform:rotate(119.6deg)}
+  83.33%{transform:rotate(124.5deg)}
+  87.5%{transform:rotate(128.3deg)}
+  91.67%{transform:rotate(131.1deg)}
+  95.83%{transform:rotate(132.8deg)}
+  100%{transform:rotate(133.4deg)}
+}
+@keyframes updDCheckMove{
+  0%{transform:translate(74.0px,103.0px)}
+  5%{transform:translate(74.6px,103.5px)}
+  10%{transform:translate(76.9px,105.8px)}
+  15%{transform:translate(81.0px,109.6px)}
+  20%{transform:translate(83.7px,112.2px)}
+  25%{transform:translate(86.5px,114.8px)}
+  30%{transform:translate(89.5px,117.6px)}
+  35%{transform:translate(92.8px,120.3px)}
+  40%{transform:translate(97.0px,119.8px)}
+  45%{transform:translate(98.5px,113.1px)}
+  50%{transform:translate(101.7px,109.2px)}
+  55%{transform:translate(105.4px,105.1px)}
+  60%{transform:translate(109.2px,100.8px)}
+  65%{transform:translate(113.1px,96.5px)}
+  70%{transform:translate(116.9px,92.3px)}
+  75%{transform:translate(120.5px,88.3px)}
+  80%{transform:translate(123.7px,84.7px)}
+  85%{transform:translate(126.4px,81.7px)}
+  90%{transform:translate(128.5px,79.3px)}
+  95%{transform:translate(129.9px,77.8px)}
+  100%{transform:translate(130.3px,77.3px)}
+}
+@keyframes updDCheckRot{0%{transform:rotate(133.4deg)}40%{transform:rotate(133.4deg);animation-timing-function:cubic-bezier(.45,.05,.55,.95)}56%{transform:rotate(41.9deg)}100%{transform:rotate(41.9deg)}}
 .upd-donemsg{font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.35;text-align:center;color:var(--text);opacity:0;transform:translateY(10px);margin-top:-2px}
-.upd-art.done ~ .upd-donemsg{animation:updFailMsgIn .42s var(--ease-active) 1.24s forwards}
-.upd-hero.done ~ .upd-result .ucard{opacity:0;animation:updFailMsgIn .42s var(--ease-active) 1.24s forwards}
+.upd-art.done ~ .upd-donemsg{animation:updFailMsgIn .42s var(--ease-active) 1.50s forwards}
+.upd-hero.done ~ .upd-result .ucard{opacity:0;animation:updFailMsgIn .42s var(--ease-active) 1.50s forwards}
 .upd-hero.done .upd-title,.upd-hero.done .upd-ver{display:none}
 .upd-hero.done{justify-content:center}
 @media(max-width:420px){.upd-donemsg{font-size:20px}}
@@ -854,9 +947,9 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.1.1
+   Carrot OS 2.1.2
    ============================================================ */
-var APP_VERSION='2.1.1';
+var APP_VERSION='2.1.2';
 var APP_BUILD='2026-12-30';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 var LS_PREFIX='carrotOS.v1.';
@@ -2286,7 +2379,7 @@ function getArt(i){
 var FS_DATA={
   '문서':[
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.1.1 — 사용설명서\n\n'+
+'Carrot OS 2.1.2 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -4644,7 +4737,7 @@ function updArt(){
       '<circle class="upd-done-glow" cx="100" cy="100" r="70" fill="none" stroke="var(--accent)" stroke-width="18"/>'+
       '<circle class="upd-done-ring" cx="100" cy="100" r="70" fill="none" stroke="url(#updG)" stroke-width="13" stroke-linecap="round" pathLength="100" transform="rotate(-90 100 100)"/>'+
       '<path class="upd-check" pathLength="100" d="M74 103 L92 120 L127 81" fill="none" stroke="#22c55e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>'+
-      '<g class="upd-dleaf"><g class="upd-dleaf-sway"><path d="M100 30 C86 46 84 70 100 108 C116 70 114 46 100 30 Z" fill="url(#updLeafG)"/><path d="M100 42 L100 96" fill="none" stroke="#dcfce7" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></g></g>'+
+      '<g class="upd-dleaf"><g class="upd-dleaf-rot"><path d="M0 -10 C4 -6.4 7 -1.6 7 3.6 C7 7.8 3.8 10 0 10 C-3.8 10 -7 7.8 -7 3.6 C-7 -1.6 -4 -6.4 0 -10 Z" fill="url(#updLeafG)"/><path d="M0 -5 L0 7" fill="none" stroke="#dcfce7" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></g>'+
     '</g>'+
   '</svg>';
 }
@@ -4660,7 +4753,7 @@ function playUpdFail(){
   art.classList.add('failed'); if(hero) hero.classList.add('failed');
   UpdateState.state='failed';
 }
-/* 2.1.1: 최신 버전 확인 — 링이 닫히고 잎이 초록 ✓로 자리잡는 애니메이션 */
+/* 2.1.1: 최신 버전 확인 — 링이 닫히고 잎이 초록 ✓를 그리며 끝에 자리잡는 애니메이션 (2.1.2: 잎 브러시 모션) */
 function playUpdDone(){
   var art=$('#updArt'), hero=$('#updHero'); if(!art) return;
   art.classList.remove('busy','failed','done'); if(hero) hero.classList.remove('failed','done');

@@ -1,22 +1,17 @@
 {
   "app": "carrot-os",
-  "version": "2.1.1",
-  "webVersion": "2.1.1",
-  "webVersionCode": 2001001,
+  "version": "2.1.2",
+  "webVersion": "2.1.2",
+  "webVersionCode": 2001002,
   "minApkVersionCode": 3,
   "minVersion": "1.0.0",
   "buildDate": "2026-12-30",
   "changelog": [
-    "파일 앱에 '내 파일 (USB)' 탭 추가 — USB에 연결된 실제 폴더의 파일을 직접 보고 편집",
-    "USB 파일 새로 만들기·편집 후 저장·이름 변경·삭제(확인 창), 사진·음악·동영상 등은 정보 보기",
-    "USB 폴더가 연결되지 않았으면 'USB 폴더 연결' 버튼으로 바로 연결",
-    "업데이트 확인: 로딩 애니메이션을 1.6초 동안 보여 준 뒤 결과 표시",
-    "최신 버전일 때 링이 닫히고 초록 체크(✓)가 그려지는 애니메이션"
+    "최신 버전 확인 체크(✓) 잎 모션 다듬기 — 떨어진 잎이 호를 그리며 체크 시작점으로 올라와, 브러시처럼 ✓를 그리고 오른쪽 끝에 자리잡음"
   ],
   "notes": [
-    "Carrot OS 2.1.1 핫 업데이트 (앱 재설치 없이 앱 안에서 적용)",
-    "파일 앱: 내 파일 (USB) 탭 — USB의 실제 파일 보기·편집·저장·이름 변경·삭제",
-    "업데이트 확인 로딩 최소 1.6초 · 최신 버전 체크(✓) 애니메이션"
+    "Carrot OS 2.1.2 핫 업데이트 (앱 재설치 없이 앱 안에서 적용)",
+    "최신 버전 확인 체크(✓) 잎 모션 다듬기"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
   "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",
