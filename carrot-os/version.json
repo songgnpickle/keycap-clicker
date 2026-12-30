@@ -1,15 +1,30 @@
 {
   "app": "carrot-os",
-  "version": "2.0.0",
-  "buildDate": "2026-12-30",
+  "version": "2.1.0",
+  "webVersion": "2.1.0",
+  "webVersionCode": 2001000,
+  "minApkVersionCode": 3,
   "minVersion": "1.0.0",
+  "buildDate": "2026-12-30",
+  "changelog": [
+    "파일 앱: 새 파일(.txt, .md)·새 폴더 만들기, 편집, 이름 변경, 삭제",
+    "전화·메시지 앱 추가 — 기기의 전화·문자 앱으로 바로 연결",
+    "설정: 애니메이션 곡선 선택(바로 미리보기) · 터치 소리 선택",
+    "개인정보 및 보안 · 디바이스 케어 · 앱 · 유용한 기능 메뉴 추가",
+    "메뉴·창·대화상자 닫힘 전환 애니메이션 적용",
+    "소프트웨어 업데이트: 로딩 애니메이션과 실패 안내 화면",
+    "USB 열쇠 확인 강화 — USB 저장장치를 빼면 앱이 바로 닫힘",
+    "최근 앱에서 숨기기(화면 보호) 적용",
+    "앱 안에서 바로 적용되는 핫 업데이트 지원"
+  ],
   "notes": [
-    "Carrot OS 2.0 정식 릴리스",
-    "평면 디자인 UI · 전체 화면 앱 · 하단 3버튼 내비게이션",
-    "SVG 아이콘 팩 · 새 엠블럼 런처 아이콘",
-    "설정 14개 메뉴 · 하단 검색 · 테마 6종 · 배경 4종",
-    "빠른 설정 위아래 스와이프 · 생체 인증 잠금(PIN 폴백)",
-    "소프트웨어 업데이트: 서버 version.json 확인"
+    "Carrot OS 2.1 정식 릴리스",
+    "파일 앱: 새 파일·새 폴더·편집·이름 변경·삭제",
+    "전화·메시지 앱 추가",
+    "애니메이션 선택과 바로 미리보기 · 터치 소리 선택",
+    "설정 메뉴 4종 추가 (개인정보 및 보안 · 디바이스 케어 · 앱 · 유용한 기능)",
+    "닫힘 전환 애니메이션 · 업데이트 로딩/실패 애니메이션",
+    "앱 안에서 바로 적용되는 핫 업데이트"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
   "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",
