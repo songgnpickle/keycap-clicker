@@ -1,0 +1,17 @@
+{
+  "app": "carrot-os",
+  "version": "2.0.0",
+  "buildDate": "2026-12-30",
+  "minVersion": "1.0.0",
+  "notes": [
+    "Carrot OS 2.0 정식 릴리스",
+    "평면 디자인 UI · 전체 화면 앱 · 하단 3버튼 내비게이션",
+    "SVG 아이콘 팩 · 새 엠블럼 런처 아이콘",
+    "설정 14개 메뉴 · 하단 검색 · 테마 6종 · 배경 4종",
+    "빠른 설정 위아래 스와이프 · 생체 인증 잠금(PIN 폴백)",
+    "소프트웨어 업데이트: 서버 version.json 확인"
+  ],
+  "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
+  "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",
+  "webUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html"
+}
