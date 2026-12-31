@@ -1,21 +1,19 @@
 {
   "app": "carrot-os",
-  "version": "2.1.4",
-  "webVersion": "2.1.4",
-  "webVersionCode": 2001004,
+  "version": "2.1.5",
+  "webVersion": "2.1.5",
+  "webVersionCode": 2001005,
   "minApkVersionCode": 3,
   "minVersion": "1.0.0",
   "buildDate": "2026-12-31",
   "changelog": [
-    "스토어 앱 추가 — 추천·앱·테마 탭, 검색, 받기/설치/열기/제거",
-    "기본 등록 앱: 당근톡, 계산기+, 타이머, 벽돌 깨기",
-    "기본 등록 테마: 클래식 다크, 노을 그라데이션, 모노크롬 실버 (기본 테마 포함)",
-    "설치한 앱은 홈 화면에 추가되고, 테마는 적용 즉시 홈 배경과 강조색에 반영"
+    "설정 아이콘을 톱니바퀴 모양으로 바꿨습니다",
+    "앱을 다시 설치해야 하는 큰 업데이트가 있으면 소프트웨어 업데이트 화면에 안내 문구와 다운로드 링크가 나옵니다"
   ],
   "notes": [
-    "Carrot OS 2.1.4 핫 업데이트 (앱 재설치 없이 앱 안에서 적용)",
-    "스토어에서 앱과 테마를 받아 설치·적용할 수 있습니다",
-    "설치한 앱과 적용한 테마는 저장되어 다시 열어도 유지됩니다"
+    "Carrot OS 2.1.5 핫 업데이트 (앱 재설치 없이 앱 안에서 적용)",
+    "설정 아이콘을 톱니바퀴 모양으로 다듬었습니다",
+    "앱 교체가 필요한 업데이트에서는 소프트웨어 업데이트 화면의 링크로 내려받을 수 있습니다"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
   "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",
