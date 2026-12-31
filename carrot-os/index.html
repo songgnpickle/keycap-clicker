@@ -718,6 +718,25 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .upd-hero.done .upd-title,.upd-hero.done .upd-ver{display:none}
 .upd-hero.done{justify-content:center}
 @media(max-width:420px){.upd-donemsg{font-size:20px}}
+/* 2.2.2: 새 버전 발견 모션 — 링 위로 화살표가 톡 튀어 오르고 링이 은은하게 퍼진다.
+   핫 업데이트 가능 상태와 대규모(APK) 업데이트 안내 상태 모두에서 재생된다. */
+.upd-found{opacity:0}
+.upd-art.found .upd-found{opacity:1}
+.upd-art.found .upd-loading{animation:updLoadOut .34s cubic-bezier(.4,0,.7,.2) forwards}
+.upd-fnd-ring{stroke-dasharray:100 100;stroke-dashoffset:100}
+.upd-art.found .upd-fnd-ring{animation:updRingDraw .52s cubic-bezier(.33,1,.68,1) .04s forwards}
+.upd-fnd-wave{opacity:0;transform-origin:100px 100px;transform-box:view-box}
+.upd-art.found .upd-fnd-wave{animation:updFndWave 1.8s cubic-bezier(.33,1,.68,1) infinite}
+.upd-art.found .upd-fnd-wave2{animation-delay:.9s}
+@keyframes updFndWave{0%{opacity:.4;transform:scale(.93)}55%{opacity:.1}100%{opacity:0;transform:scale(1.36)}}
+.upd-fnd-arrow{transform-origin:100px 100px;transform-box:view-box}
+.upd-art.found .upd-fnd-arrow{animation:updFndBob 1.8s cubic-bezier(.33,1,.68,1) infinite}
+@keyframes updFndBob{0%{transform:translateY(4px)}22%{transform:translateY(-8px)}46%{transform:translateY(4px)}56%{transform:translateY(1.6px)}66%{transform:translateY(4px)}100%{transform:translateY(4px)}}
+.upd-badge{position:relative}
+.upd-badge::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);pointer-events:none;animation:updBadgeRing 1.8s cubic-bezier(.33,1,.68,1) infinite}
+@keyframes updBadgeRing{0%{transform:scale(1);opacity:.55}60%{opacity:0}100%{transform:scale(1.9);opacity:0}}
+.upd-badge svg{animation:updBadgeArrow 1.8s cubic-bezier(.33,1,.68,1) infinite}
+@keyframes updBadgeArrow{0%,100%{transform:translateY(0)}22%{transform:translateY(-2px)}46%{transform:translateY(0)}}
 
 /* ============ 2.1: phone ============ */
 .ph{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -1080,9 +1099,9 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.2.1
+   Carrot OS 2.2.2
    ============================================================ */
-var APP_VERSION='2.2.1';
+var APP_VERSION='2.2.2';
 var APP_BUILD='2026-12-31';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 var LS_PREFIX='carrotOS.v1.';
@@ -1253,6 +1272,26 @@ function emblem(size,cls){
     '<path d="M13.6 10.2c.1-3 1.9-4.9 5-5.2-.1 3-1.7 5-5 5.2z" fill="#4ade80"/></svg>';
 }
 
+/* ---------------- vibration (2.2.2) ----------------
+   A17 모터는 세기(amplitude) 제어가 안 돼서 길이(ms)로 손끝 느낌을 만든다.
+   모든 진동은 Vib 한 곳을 거치고, 설정 → 소리 및 진동을 존중한다:
+   - 진동 피드백 off → 버튼·성공·오류 진동 없음
+   - 효과음 off / 효과음 볼륨 0% → 진동 없음 */
+var Vib={
+  TAP:40,                        // 탭·클릭
+  OK:[45,50,65],                 // 성공·알림
+  ERR:[80,45,80],                // 오류
+  ALARM:[170,80,170,80,300],     // 타이머 종료
+  volOn:function(){ var v=Number(settings.vol); return (isNaN(v)?0:v)>0; },
+  hapticOn:function(){ return !!settings.haptic && this.volOn(); },
+  vibrateOnly:function(){ return settings.sfxProfile==='vibrate' && !!settings.sfx && this.volOn(); },
+  fire:function(p){ try{ if(navigator.vibrate) return navigator.vibrate(p)!==false; }catch(e){} return false; },
+  pattern:function(name){ return name==='err'?this.ERR:(name==='ok'?this.OK:this.TAP); },
+  tap:function(){ return this.hapticOn()?this.fire(this.TAP):false; },
+  sfx:function(name){ return this.vibrateOnly()?this.fire(this.pattern(name)):false; },
+  alarm:function(){ return (this.hapticOn()||this.vibrateOnly())?this.fire(this.ALARM):false; }
+};
+
 /* ---------------- micro sounds (organic filtered noise only, no sine bleeps) ---------------- */
 var Sfx=(function(){
   var ctx=null, master=null, buffers={};
@@ -1300,14 +1339,13 @@ var Sfx=(function(){
       if(!settings.sfx) return;
       try{
         var prof=settings.sfxProfile||'tick';
-        if(prof==='vibrate'){
-          try{ if(navigator.vibrate) navigator.vibrate(name==='err'?14:8); }catch(e){}
-          return;
-        }
+        if(prof==='vibrate'){ Vib.sfx(name); return; }
         var c=ensure(); if(!c) return; var t=c.currentTime+0.001;
         var p=(MULT[name]||1);
         var list=PROF[prof]||PROF.tick;
         for(var i=0;i<list.length;i++) burst(prof, i, t, p);
+        // 2.2.2: 버튼 진동이 켜져 있으면 성공·오류에 이름별 진동 패턴을 함께 준다
+        if(Vib.hapticOn() && (name==='ok'||name==='err')) Vib.fire(Vib.pattern(name));
       }catch(e){}
     }
   };
@@ -1337,7 +1375,7 @@ document.addEventListener('pointerdown', function(e){
   var t=e.target && e.target.closest ? e.target.closest('.pressable') : null;
   if(t){
     t.classList.add('down');
-    if(settings.haptic){ try{ if(navigator.vibrate) navigator.vibrate(6); }catch(err){} }
+    if(settings.haptic) Vib.tap();
   }
 }, true);
 function clearDown(){ $$('.pressable.down').forEach(function(x){ x.classList.remove('down'); }); }
@@ -2586,7 +2624,7 @@ function getArt(i){
 var FS_DATA={
   '문서':[
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.2.1 — 사용설명서\n\n'+
+'Carrot OS 2.2.2 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -4640,7 +4678,7 @@ function ensureTimerWatcher(){
     var cd=TimerStore.cd();
     if(cd.running && Date.now()>=cd.endAt){
       cd.running=false; cd.remainMs=0; cd.endAt=0; TimerStore.saveCd(cd);
-      try{ Sfx.play('ok'); toast('타이머가 끝났습니다'); if(navigator.vibrate) navigator.vibrate([120,60,120]); }catch(e){}
+      try{ Sfx.play('ok'); toast('타이머가 끝났습니다'); Vib.alarm(); }catch(e){}
     }
     if(TimerUI && TimerUI.tick) TimerUI.tick();
     var c2=TimerStore.cd(), s2=TimerStore.sw();
@@ -5964,7 +6002,8 @@ function updateUrl(){ var u=LS.get('updateUrl',''); return (typeof u==='string' 
 function updArt(){
   return '<svg viewBox="0 0 200 200" aria-hidden="true">'+
     '<defs><linearGradient id="updG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent-hi)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient>'+
-    '<linearGradient id="updLeafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>'+
+    '<linearGradient id="updLeafG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#22c55e"/></linearGradient>'+
+    '<linearGradient id="updAG" gradientUnits="userSpaceOnUse" x1="100" y1="74" x2="100" y2="128"><stop offset="0" stop-color="var(--accent-hi)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>'+
     '<g class="upd-loading">'+
       '<circle cx="100" cy="100" r="88" fill="none" stroke="var(--line2)" stroke-width="1.5"/>'+
       '<circle cx="100" cy="100" r="50" fill="none" stroke="var(--accent-hi)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1 8" opacity=".5"/>'+
@@ -5983,24 +6022,41 @@ function updArt(){
       '<path class="upd-check" pathLength="100" d="M74 103 L92 120 L127 81" fill="none" stroke="#22c55e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>'+
       '<g class="upd-dleaf"><g class="upd-dleaf-rot"><path d="M0 -10 C4 -6.4 7 -1.6 7 3.6 C7 7.8 3.8 10 0 10 C-3.8 10 -7 7.8 -7 3.6 C-7 -1.6 -4 -6.4 0 -10 Z" fill="url(#updLeafG)"/><path d="M0 -5 L0 7" fill="none" stroke="#dcfce7" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g></g>'+
     '</g>'+
+    '<g class="upd-found">'+
+      '<circle class="upd-fnd-wave" cx="100" cy="100" r="70" fill="none" stroke="var(--accent)" stroke-width="9"/>'+
+      '<circle class="upd-fnd-wave upd-fnd-wave2" cx="100" cy="100" r="70" fill="none" stroke="var(--accent)" stroke-width="9"/>'+
+      '<circle class="upd-fnd-ring" cx="100" cy="100" r="70" fill="none" stroke="url(#updG)" stroke-width="12" stroke-linecap="round" pathLength="100" transform="rotate(-90 100 100)"/>'+
+      '<g class="upd-fnd-arrow">'+
+        '<path d="M100 126 V80" fill="none" stroke="url(#updAG)" stroke-width="12" stroke-linecap="round"/>'+
+        '<path d="M77 98 L100 75 L123 98" fill="none" stroke="url(#updAG)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '</g>'+
+    '</g>'+
   '</svg>';
 }
 function setUpdBusy(on){
   UpdateState.ota=!!on; UpdateState.state=on?'busy':'';
-  var art=$('#updArt'); if(art){ art.classList.remove('failed','done'); art.classList.toggle('busy', !!on); }
-  var hero=$('#updHero'); if(hero){ hero.classList.remove('failed','done'); }
+  var art=$('#updArt'); if(art){ art.classList.remove('failed','done','found'); art.classList.toggle('busy', !!on); }
+  var hero=$('#updHero'); if(hero){ hero.classList.remove('failed','done','found'); }
 }
 function playUpdFail(){
   var art=$('#updArt'), hero=$('#updHero'); if(!art) return;
-  art.classList.remove('busy','failed','done'); if(hero) hero.classList.remove('failed','done');
+  art.classList.remove('busy','failed','done','found'); if(hero) hero.classList.remove('failed','done','found');
   void art.getBoundingClientRect();
   art.classList.add('failed'); if(hero) hero.classList.add('failed');
   UpdateState.state='failed';
 }
+/* 2.2.2: 새 버전 발견 — 링 위로 화살표가 톡 튀어 오르고 링이 은은하게 퍼지는 모션 (핫 업데이트·대규모 업데이트 공통) */
+function playUpdFound(){
+  var art=$('#updArt'), hero=$('#updHero'); if(!art) return;
+  art.classList.remove('busy','failed','done','found'); if(hero) hero.classList.remove('failed','done','found');
+  void art.getBoundingClientRect();
+  art.classList.add('found'); if(hero) hero.classList.add('found');
+  UpdateState.state='found';
+}
 /* 2.1.1: 최신 버전 확인 — 링이 닫히고 잎이 초록 ✓를 그리며 끝에 자리잡는 애니메이션 (2.1.2: 잎 브러시 모션) */
 function playUpdDone(){
   var art=$('#updArt'), hero=$('#updHero'); if(!art) return;
-  art.classList.remove('busy','failed','done'); if(hero) hero.classList.remove('failed','done');
+  art.classList.remove('busy','failed','done','found'); if(hero) hero.classList.remove('failed','done','found');
   void art.getBoundingClientRect();
   art.classList.add('done'); if(hero) hero.classList.add('done');
   UpdateState.state='latest';
@@ -6082,7 +6138,8 @@ function renderUpdateResult(res){
     var needApk=!!(m.minApkVersionCode && Usb.has() && nativeCode && nativeCode < Number(m.minApkVersionCode));
     var canHot=Usb.canHotUpdate() && !!webUrl;
     var apkLink=apkUrl||dlUrl||webUrl;   // 2.1.5: 대규모 업데이트 — apkUrl 우선, 없으면 downloadUrl
-    var html='<div class="ucard"><span class="uic">'+ico('update',18)+'</span><div><div class="ut">새 버전이 있습니다.</div><div class="ud">현재 '+APP_VERSION+' → '+esc(latest)+(m.buildDate?(' · '+esc(m.buildDate)):'')+srcTag+'</div></div></div>'+
+    playUpdFound();
+    var html='<div class="ucard"><span class="uic upd-badge">'+ico('update',18)+'</span><div><div class="ut">새 버전이 있습니다.</div><div class="ud">현재 '+APP_VERSION+' → '+esc(latest)+(m.buildDate?(' · '+esc(m.buildDate)):'')+srcTag+'</div></div></div>'+
       '<div class="unotes"><h4>변경 사항</h4><ul>'+notes.map(function(n){ return '<li>'+esc(n)+'</li>'; }).join('')+'</ul></div>';
     if(needApk && apkLink){
       html+='<div class="uapk" id="updApkBox">'+
@@ -6163,7 +6220,7 @@ window.CarrotOS={
   openApp:openApp, closeWin:closeWin, focusWin:focusWin, minWin:minWin, restoreWin:restoreWin, toggleMax:toggleMax,
   wins:function(){ return wins; }, settings:function(){ return settings; }, radio:function(){ return Radio; }, diary:function(){ return Diary; },
   openQS:openQS, closeQS:closeQS, toggleQS:toggleQS, lockNow:lockNow, applySettings:applySettings, tickClock:tickClock,
-  SettingsApp:SettingsApp, checkForUpdate:checkForUpdate, version:APP_VERSION,
+  SettingsApp:SettingsApp, checkForUpdate:checkForUpdate, version:APP_VERSION, Vib:Vib,
   FilesStore:FilesStore, PhoneStore:PhoneStore, MsgStore:MsgStore, askDialog:askDialog, askForm:askForm, runAnimPreview:runAnimPreview,
   Store:{ catalog:STORE_CATALOG, data:storeData, installed:storeIsInstalled },
   TalkStore:TalkStore, TimerStore:TimerStore, CalcPlus:CalcPlus, AccountStore:AccountStore
