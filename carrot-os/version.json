@@ -1,27 +1,25 @@
 {
   "app": "carrot-os",
-  "version": "2.4.3",
-  "webVersion": "2.4.3",
-  "webVersionCode": 2004003,
+  "version": "2.4.4",
+  "webVersion": "2.4.4",
+  "webVersionCode": 2004004,
   "minApkVersionCode": 6,
   "minVersion": "2.4.0",
+  "publicApkVersionCode": 1,
   "buildDate": "2026-12-31",
   "changelog": [
-    ".caw 트랙 라이브러리를 별도 저장소(IndexedDB)로 옮겨 대용량 .caw도 안정적으로 저장·재생합니다 — 변환 후 최대 45MB까지 추가할 수 있습니다",
-    "예전에 저장해 둔 .caw 트랙은 처음 실행할 때 자동으로 새 저장소로 옮겨지고, 앱 기본 저장공간에는 가벼운 목록 정보만 남습니다",
-    "음악 앱의 .caw 추가·선택·재생·진행 바·가사 보기·삭제가 이전과 똑같이 동작합니다",
-    "저장소를 쓸 수 없는 환경에서는 메모리 방식으로 대체되어 오류 없이 동작합니다",
-    "초대 시트의 링크를 나눴습니다 — 당근 OS 초대는 설치 파일 링크로, 당근톡 초대는 아이디가 담긴 전용 초대 페이지 링크로 연결됩니다",
-    "새 당근톡 초대 페이지에서 초대받은 아이디를 복사하거나 당근톡에서 바로 열 수 있고, Carrot OS 앱 설치 파일도 내려받을 수 있습니다",
-    "초대 문구를 누구에게 보내도 자연스러운 정중한 표현으로 다듬었습니다",
-    "당근톡 메인 목록 화면 머리글의 [친구] · [새 대화] 버튼 옆에 [초대] 버튼을 추가해 바로 초대할 수 있습니다",
-    "이전 기능([초대] 버튼, .cas 앱 씨앗 설치, 상단 알림, 실시간 당근톡, .mp3 재생)은 그대로 유지됩니다"
+    "표준(배포)판 Carrot OS 앱(carrot-os-public.apk)이 생겼습니다 — USB 열쇠 파일 없이 APK만 설치하면 바로 열리고, 홈 화면에 Carrot OS 바깥 잎사귀 아이콘이 표시됩니다",
+    "초대 시트의 당근 OS 설치 링크와 당근톡 초대 문구의 설치 링크가 표준판 설치 파일(carrot-os-public.apk)을 가리키도록 바뀌었습니다",
+    "초대 전용 페이지(invite.html)의 앱 설치 버튼도 표준판 설치 파일로 연결됩니다",
+    "표준판 앱에서는 설정의 USB 전용 항목(USB 데이터, USB 분리 시 자동 종료, 앱 아이콘 표시)을 숨기고, 소프트웨어 업데이트가 표준판 설치 파일을 안내합니다",
+    "USB 보안판(carrot-os.apk)은 그대로이며 두 앱은 같은 폰에 함께 설치할 수 있습니다"
   ],
   "notes": [
-    "Carrot OS 2.4.3 (웹 핫 업데이트 · APK는 그대로)",
-    ".caw 트랙 라이브러리를 IndexedDB로 업그레이드해 대용량 .caw(최대 45MB)를 저장·재생합니다"
+    "Carrot OS 2.4.4 (웹 핫 업데이트 · APK는 그대로)",
+    "초대 링크를 표준(배포)판 설치 파일로 연결하고, 표준판 앱을 지원합니다"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
   "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",
+  "publicApkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os-public.apk",
   "webUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html"
 }

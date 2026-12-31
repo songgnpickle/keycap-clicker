@@ -1,18 +1,27 @@
-# Carrot OS 2.4.0
+# Carrot OS 2.4.4
 
 USB 기반 개인용 미니 OS의 단일 파일 배포본입니다.
 
 ## 파일
 
-- `index.html` — Carrot OS 2.4.0 본체 (단일 파일, 오프라인 실행 · 2.1.x 이상 앱의 핫 업데이트용)
+- `index.html` — Carrot OS 2.4.4 본체 (단일 파일, 오프라인 실행 · 2.1.x 이상 앱의 핫 업데이트용)
 - `version.json` — 소프트웨어 업데이트 확인용 버전 정보
-- `carrot-os.apk` — 스마트폰용 앱 (패키지 `com.carrotos.shell`, 버전 2.4.0, versionCode 6)
+- `carrot-os.apk` — USB 보안판 앱 (패키지 `com.carrotos.shell`, 버전 2.4.0, versionCode 6) · USB 열쇠 파일이 있어야 열립니다
+- `carrot-os-public.apk` — 표준(배포)판 앱 (패키지 `com.carrotos.public`, 버전 2.4.3, versionCode 1) · USB 열쇠 없이 APK만 설치하면 바로 열리고 홈 화면에 Carrot OS 아이콘이 표시됩니다. USB 보안판과 같은 폰에 함께 설치할 수 있습니다
+- `invite.html` — 당근톡 초대 전용 페이지 (`?add=아이디`)
 
 ## 업데이트 서버 주소
 
 `https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json`
 
 2.1.0 이상 앱은 설치된 버전보다 `minApkVersionCode`가 높으면 소프트웨어 업데이트 화면에 안내 문구와 다운로드 링크를 표시합니다.
+
+## 2.4.4 변경 사항 (웹 핫 업데이트)
+
+- **표준(배포)판 앱 `carrot-os-public.apk`** — USB/열쇠 파일이 없는 사람도 APK만 설치하면 바로 쓸 수 있는 별도 패키지(`com.carrotos.public`)입니다. 홈 화면에 Carrot OS 바깥 잎사귀 아이콘이 바로 보이고, 실행하면 열쇠 검사 없이 바로 OS 화면으로 들어갑니다
+- **초대 링크를 표준판으로** — 초대 시트의 당근 OS 설치 링크, 당근톡 초대 문구의 `>> ` 설치 링크, `invite.html`의 설치 버튼이 모두 `carrot-os-public.apk`를 가리킵니다
+- **표준판 지원** — 표준판 앱은 `isPublicBuild` 브리지로 구분되어, 설정의 USB 전용 항목(USB 데이터 · USB 분리 시 자동 종료 · 앱 아이콘 표시)을 숨기고 소프트웨어 업데이트에서 표준판 설치 파일을 안내합니다. 핫 업데이트(웹 OTA)는 두 판 모두 그대로 동작합니다
+- USB 보안판 `carrot-os.apk`(versionCode 6)은 그대로이며 변경 사항이 없습니다
 
 ## 2.4.0 변경 사항 (큰 업데이트 · APK 덮어쓰기 설치)
 

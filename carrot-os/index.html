@@ -1187,13 +1187,13 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.4.3
+   Carrot OS 2.4.4
    ============================================================ */
-var APP_VERSION='2.4.3';
+var APP_VERSION='2.4.4';
 var APP_BUILD='2026-12-31';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
-/* 2.4.1: 초대 문구에 넣는 최신 설치 파일 주소 (화면에는 날것으로 보여 주지 않는다) */
-var INVITE_APK_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk';
+/* 2.4.4: 초대 문구에 넣는 설치 파일 주소 — USB 열쇠 없이 바로 설치하는 표준(배포)판 APK (화면에는 날것으로 보여 주지 않는다) */
+var INVITE_APK_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os-public.apk';
 var INVITE_PAGE_URL='https://songgnpickle.github.io/keycap-clicker/carrot-os/invite.html';
 var LS_PREFIX='carrotOS.v1.';
 var EASE_OUT='cubic-bezier(0,0,.58,1)';
@@ -1500,6 +1500,8 @@ document.addEventListener('pointercancel', clearDown, true);
 var Usb={
   _pt:0, _ps:0,
   has:function(){ try{ return typeof window.CarrotNative==='object' && !!window.CarrotNative; }catch(e){ return false; } },
+  /* 2.4.4: 표준(배포)판 APK인지 — 네이티브 브리지 isPublicBuild()가 true면 표준판 */
+  isPublic:function(){ try{ return this.has() && typeof CarrotNative.isPublicBuild==='function' && String(CarrotNative.isPublicBuild())==='true'; }catch(e){ return false; } },
   folder:function(){ if(!this.has()) return ''; try{ return String(CarrotNative.getFolderName()||''); }catch(e){ return ''; } },
   linked:function(){ return !!this.folder(); },
   pickFolder:function(){ if(!this.has()) return; try{ CarrotNative.pickFolder(); }catch(e){} },
@@ -1568,6 +1570,8 @@ var Usb={
     return {ok:true, changed:found.length>0, msg:found.length?('USB에서 불러왔습니다: '+found.join(', ')):'USB에 저장된 데이터가 없습니다'};
   }
 };
+/* 2.4.4: 에디션 이름 — 표준(배포)판은 '표준', USB 보안판은 'USB' */
+function editionName(){ return Usb.isPublic()?'표준':'USB'; }
 /* ---------------- 2.4: 실제 상단 알림 (네이티브 알림 브리지) ---------------- */
 var Notif={
   _waiters:[],
@@ -1628,7 +1632,8 @@ var USB_TEXT_RE=/\.(txt|text|md|markdown|json|log|csv|tsv|html?|css|js|mjs|xml|i
 var USB_IMG_RE=/\.(png|jpe?g|gif|webp|bmp|heic|heif|avif)$/i;
 var USB_AUD_RE=/\.(mp3|wav|m4a|ogg|flac|opus|aac)$/i;
 var USB_VID_RE=/\.(mp4|mkv|mov|webm|avi|3gp)$/i;
-var USB_SYS_NAMES={'carrot-world.key':1,'diary.json':1,'settings.json':1};
+var USB_SYS_NAMES={'diary.json':1,'settings.json':1};
+function usbIsKeyName(name){ return /\.key$/i.test(String(name||'')); }
 var UsbFs={
   caps:function(){
     return {
@@ -1647,7 +1652,7 @@ var UsbFs={
   ext:function(name){ var m=/\.([^.\/]+)$/.exec(String(name||'')); return m?m[1].toLowerCase():''; },
   kind:function(name){
     var n=String(name||'');
-    if(/^carrot-world\.key$/i.test(n)) return 'key';
+    if(usbIsKeyName(n)) return 'key';
     if(USB_IMG_RE.test(n)) return 'image';
     if(USB_AUD_RE.test(n)) return 'audio';
     if(USB_VID_RE.test(n)) return 'video';
@@ -1661,11 +1666,11 @@ var UsbFs={
   },
   kindLabel:function(k){ return ({text:'텍스트',image:'사진',audio:'음악',video:'동영상',apk:'앱 설치 파일',cas:'앱 씨앗 파일',caw:'오디오 (.caw)',pdf:'PDF 문서',archive:'압축 파일',key:'USB 열쇠 파일',other:'파일'})[k]||'파일'; },
   kindIcon:function(k){ return ({text:'doc',image:'image',audio:'music',video:'play',apk:'download',cas:'seed',caw:'music',pdf:'doc',archive:'storage',key:'lock',other:'doc'})[k]||'doc'; },
-  protectedName:function(name){ return !!USB_SYS_NAMES[String(name||'').toLowerCase()]; },
+  protectedName:function(name){ return usbIsKeyName(name) || !!USB_SYS_NAMES[String(name||'').toLowerCase()]; },
   describe:function(loc, name){
     var k=this.kind(name), low=String(name||'').toLowerCase();
     return { loc:loc, name:name, kind:k, label:this.kindLabel(k), icon:this.kindIcon(k),
-      text:(k==='text'||k==='key'||k==='cas'||k==='caw'), system:!!USB_SYS_NAMES[low], protected:!!USB_SYS_NAMES[low],
+      text:(k==='text'||k==='key'||k==='cas'||k==='caw'), system:(usbIsKeyName(name)||!!USB_SYS_NAMES[low]), protected:(usbIsKeyName(name)||!!USB_SYS_NAMES[low]),
       size:null, mtime:null, textVal:null };
   },
   readText:function(loc, name){
@@ -3179,15 +3184,17 @@ function mountFiles(body, w){
   }
   function usbConnectCard(){
     var inApp=Usb.has();
-    var desc=inApp
-      ? 'USB 저장장치에 열쇠 파일(carrot-world.key)이 있는 폴더를 연결하면 그 안의 내 파일을 여기에서 바로 보고, 고치고, 새 파일도 만들 수 있어요.'
-      : 'Carrot OS 앱에서 열면 연결해 둔 USB 저장장치의 내 파일을 여기에서 바로 보고, 고치고, 새 파일도 만들 수 있어요.';
+    var desc=Usb.isPublic()
+      ? '저장할 폴더를 연결하면 그 안의 파일을 여기에서 바로 보고, 고치고, 새 파일도 만들 수 있어요.'
+      : (inApp
+        ? 'USB 저장장치에 열쇠 파일이 있는 폴더를 연결하면 그 안의 내 파일을 여기에서 바로 보고, 고치고, 새 파일도 만들 수 있어요.'
+        : 'Carrot OS 앱에서 열면 연결해 둔 USB 저장장치의 내 파일을 여기에서 바로 보고, 고치고, 새 파일도 만들 수 있어요.');
     files.innerHTML='<div class="fx-usbcard">'+
       '<div class="fx-empty-ico">'+ico('usb',28)+'</div>'+
       '<div class="fx-empty-t">USB 폴더 연결</div>'+
       '<div class="fx-empty-d">'+esc(desc)+'</div>'+
       '<button type="button" class="pill accent pressable" id="fxUsbConnect">'+ico('usb',16)+'USB 폴더 연결</button>'+
-      '<div class="fx-empty-n">'+esc(inApp?'USB 열쇠가 들어 있는 폴더를 골라 주세요.':'지금은 브라우저 미리보기라 USB 폴더를 열 수 없어요.')+'</div>'+
+      '<div class="fx-empty-n">'+esc(inApp?(Usb.isPublic()?'저장할 폴더를 골라 주세요.':'USB 열쇠가 들어 있는 폴더를 골라 주세요.'):'지금은 브라우저 미리보기라 USB 폴더를 열 수 없어요.')+'</div>'+
     '</div>';
     var b=$('#fxUsbConnect', files);
     if(b) b.addEventListener('click', function(){
@@ -6554,6 +6561,7 @@ var SettingsApp={
     var out='';
     SET_GROUPS.forEach(function(g){
       var items=g.items.filter(function(it){
+        if(it.id==='usb' && Usb.isPublic()) return false;
         if(!q) return true;
         var hay=(it.label+' '+(it.kw||'')).toLowerCase();
         return q.toLowerCase().split(/\s+/).every(function(w){ return !w || hay.indexOf(w)>=0; });
@@ -6640,7 +6648,7 @@ var SettingsApp={
             '<div class="acc-head"><span class="acc-ava">'+ico('user',22)+'</span><div class="acc-who"><b>'+esc(acc.name||acc.username)+'</b><span>@'+esc(acc.username)+'</span></div><span class="acc-badge">로그인됨</span></div>'+
             kv('아이디', acc.username)+
             kv('가입일', acc.createdAt?fmtStamp(acc.createdAt):'—')+
-            kv('에디션','USB')+
+            kv('에디션',editionName())+
             kv('일기', Diary.entries.length+'개')+
           '</div>'+
           '<div class="btnrow">'+
@@ -6652,7 +6660,7 @@ var SettingsApp={
         ah+='<div class="set-sec">계정</div>'+
           '<div class="set-group">'+
             '<div class="acc-head"><span class="acc-ava">'+ico('user',22)+'</span><div class="acc-who"><b>로그인하지 않았습니다</b><span>계정을 만들거나 로그인하세요</span></div></div>'+
-            kv('에디션','USB')+
+            kv('에디션',editionName())+
             kv('일기', Diary.entries.length+'개')+
           '</div>'+
           '<div class="btnrow">'+
@@ -6682,14 +6690,16 @@ var SettingsApp={
           '<div class="kv"><span>상태</span><b style="color:'+(navigator.onLine?'#22c55e':'#ef4444')+'">'+(navigator.onLine?'온라인':'오프라인')+'</b></div>'+
           kv('연결 방식', connType())+
         '</div>'+
+        (Usb.isPublic() ? '' :
         '<div class="set-sec">저장장치</div>'+
         '<div class="set-group">'+
           kv('USB 폴더', Usb.linked()?Usb.folder():'연결 안 됨')+
           kv('자동 저장', Usb.linked()?'켜짐':'꺼짐')+
-        '</div>'+
-        (Usb.has()
-          ? '<div class="set-sec">앱</div><div class="set-group">'+srow('앱 아이콘 표시','앱 서랍에 Carrot OS 아이콘을 표시합니다.', swHTML('launcher'))+'</div>'
-          : ''));
+        '</div>')+
+        (Usb.isPublic() ? ''
+          : (Usb.has()
+            ? '<div class="set-sec">앱</div><div class="set-group">'+srow('앱 아이콘 표시','앱 서랍에 Carrot OS 아이콘을 표시합니다.', swHTML('launcher'))+'</div>'
+            : '')));
     }
     else if(p==='usb'){
       html=this.subHTML('USB 데이터',
@@ -6916,7 +6926,7 @@ var SettingsApp={
         '<div class="set-sec">제스처</div>'+
         '<div class="set-group">'+srow('화면 상단을 밀어 빠른 설정','상태 표시줄을 아래로 당기면 빠른 설정이 열립니다.', swHTML('gesturePull'))+'</div>'+
         '<div class="set-sec">터치 및 진동</div>'+
-        '<div class="set-group">'+srow('버튼 진동','버튼을 누를 때 짧게 진동합니다.', swHTML('haptic'))+'<div class="set-div"></div>'+srow('USB 분리 시 자동 종료','USB 저장장치를 뽑으면 Carrot OS를 자동으로 닫습니다.', swHTML('usbAutoClose'))+'</div>'+
+        '<div class="set-group">'+srow('버튼 진동','버튼을 누를 때 짧게 진동합니다.', swHTML('haptic'))+(Usb.isPublic()?'':'<div class="set-div"></div>'+srow('USB 분리 시 자동 종료','USB 저장장치를 뽑으면 Carrot OS를 자동으로 닫습니다.', swHTML('usbAutoClose')))+'</div>'+
         '<div class="set-sec">바로 가기</div>'+
         '<div class="btnrow">'+
           '<button type="button" class="pill ghost pressable" data-page="display">'+ico('motion',16)+'애니메이션 설정</button>'+
@@ -6950,7 +6960,7 @@ var SettingsApp={
         '<div class="set-group">'+
           kv('제품','Carrot OS')+
           kv('버전', APP_VERSION+' ('+APP_BUILD+')')+
-          kv('에디션','USB')+
+          kv('에디션',editionName())+
           kv('화면', window.innerWidth+' × '+window.innerHeight+' px')+
           kv('배율', (window.devicePixelRatio||1)+'x')+
           kv('언어','한국어')+
@@ -7398,10 +7408,13 @@ function renderUpdateResult(res){
     var notes=(Array.isArray(m.changelog)&&m.changelog.length)?m.changelog:((Array.isArray(m.notes)&&m.notes.length)?m.notes:['변경 사항이 없습니다.']);
     var base=res.usb?location.href:(updateUrl()||location.href);
     var webUrl=m.webUrl||m.downloadUrl||''; try{ webUrl=webUrl?new URL(webUrl, base).href:''; }catch(e){}
-    var apkUrl=m.apkUrl||''; try{ apkUrl=apkUrl?new URL(apkUrl, base).href:''; }catch(e){}
+    var pub=Usb.isPublic();
+    var apkUrlRaw=pub?(m.publicApkUrl||INVITE_APK_URL):(m.apkUrl||'');
+    var apkUrl=apkUrlRaw; try{ apkUrl=apkUrl?new URL(apkUrl, base).href:''; }catch(e){}
     var dlUrl=m.downloadUrl||''; try{ dlUrl=dlUrl?new URL(dlUrl, base).href:''; }catch(e){}
     var nativeCode=Usb.appVersionCode();
-    var needApk=!!(m.minApkVersionCode && Usb.has() && nativeCode && nativeCode < Number(m.minApkVersionCode));
+    var minApkCode=pub?Number(m.publicApkVersionCode||0):Number(m.minApkVersionCode||0);
+    var needApk=!!(minApkCode && Usb.has() && nativeCode && nativeCode < minApkCode);
     var canHot=Usb.canHotUpdate() && !!webUrl;
     var apkLink=apkUrl||dlUrl||webUrl;   // 2.1.5: 대규모 업데이트 — apkUrl 우선, 없으면 downloadUrl
     playUpdFound();
