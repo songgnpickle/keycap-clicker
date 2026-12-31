@@ -1,22 +1,22 @@
 {
   "app": "carrot-os",
-  "version": "2.3.0",
-  "webVersion": "2.3.0",
-  "webVersionCode": 2003000,
-  "minApkVersionCode": 5,
-  "minVersion": "2.3.0",
+  "version": "2.4.0",
+  "webVersion": "2.4.0",
+  "webVersionCode": 2004000,
+  "minApkVersionCode": 6,
+  "minVersion": "2.4.0",
   "buildDate": "2026-12-31",
   "changelog": [
-    "안쪽 잎 로고를 앱 아이콘과 같은 바깥 잎사귀 로고로 통일하고, 빠른 설정 타일 아이콘을 크게 키웠습니다",
-    "진동 권한을 추가하고 네이티브 진동으로 바꿔 버튼·성공·오류·타이머 진동이 손끝에 확실히 느껴집니다",
-    "설정 → 개인정보 및 보안에 지문 다시 묻기(바로 · 1분 뒤 · 5분 뒤 · 화면 끌 때만)를 추가했습니다",
-    "전화 앱 연락처를 꾹 누르면 번호 복사 · 문자 보내기 · 수정 · 삭제 메뉴가 뜹니다",
-    "설정 → 계정에서 온라인 계정을 만들거나 로그인하고 연결 상태(온라인 연결됨 · 로컬 전용)를 볼 수 있습니다",
-    "업데이트 화면 큰 제목을 Carrot OS 2.3으로 바꿨습니다"
+    "기본 예시 연락처와 대화를 모두 지워 깨끗한 상태에서 시작합니다",
+    "설정 → 알림에서 실제 폰 상단 알림을 띄울 수 있고 시스템 알림 권한을 확인·허용합니다",
+    "당근톡이 당근 OS 온라인 계정 전용으로 바뀌어 @아이디 친구 추가와 실시간 1:1 대화를 지원합니다",
+    "당근톡 새 메시지는 상단 알림과 진동으로 알려 주고, 대화방 상단에 음성 통화 버튼을 준비했습니다",
+    "전화·메시지 앱은 통신사 번호용으로 그대로 유지됩니다",
+    "업데이트 화면 큰 제목을 Carrot OS 2.4로 바꿨습니다"
   ],
   "notes": [
-    "Carrot OS 2.3.0 (새 APK를 내려받아 기존 앱 위에 덮어쓰면 됩니다)",
-    "온라인 계정, 네이티브 진동, 지문 다시 묻기, 연락처 꾹 누르기 메뉴, 로고 통일을 담았습니다"
+    "Carrot OS 2.4.0 (새 APK를 내려받아 기존 앱 위에 덮어쓰면 됩니다)",
+    "실제 상단 알림, @아이디 실시간 당근톡, 기본 예시 이름 제거를 담았습니다"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
   "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",
