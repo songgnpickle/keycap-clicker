@@ -1187,9 +1187,9 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.4.4
+   Carrot OS 2.4.5
    ============================================================ */
-var APP_VERSION='2.4.4';
+var APP_VERSION='2.4.5';
 var APP_BUILD='2026-12-31';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 /* 2.4.4: 초대 문구에 넣는 설치 파일 주소 — USB 열쇠 없이 바로 설치하는 표준(배포)판 APK (화면에는 날것으로 보여 주지 않는다) */
@@ -1550,7 +1550,7 @@ var Usb={
   writeUserFile:function(name, text){ if(!this.linked() || !this.hasFn('writeUserFile')) return false; try{ return String(CarrotNative.writeUserFile(name, text)).indexOf('ok')===0; }catch(e){ return false; } },
   deleteUserFile:function(name){ if(!this.linked() || !this.hasFn('deleteUserFile')) return false; try{ return String(CarrotNative.deleteUserFile(name)).indexOf('ok')===0; }catch(e){ return false; } },
   pull:function(){
-    if(!this.linked()) return {ok:false, msg:'USB 폴더가 연결되어 있지 않습니다'};
+    if(!this.linked()) return {ok:false, msg:(Usb.isPublic()?'저장 폴더가 연결되어 있지 않습니다':'USB 폴더가 연결되어 있지 않습니다')};
     var found=[];
     var ds=this.read('diary.json');
     if(ds){ try{ var d=JSON.parse(ds); mergeDiaryEntries(d.entries||d); found.push('일기'); }catch(e){} }
@@ -2929,7 +2929,7 @@ function mountFiles(body, w){
     '<div class="app files"><div class="scroll">'+
       '<div class="fx-tabs" role="tablist" aria-label="파일 위치">'+
         '<button type="button" class="fx-tab pressable on" role="tab" aria-selected="true" data-fmode="app">'+ico('files',14)+'앱 파일</button>'+
-        '<button type="button" class="fx-tab pressable" role="tab" aria-selected="false" data-fmode="usb">'+ico('usb',14)+'내 파일 (USB)</button>'+
+        '<button type="button" class="fx-tab pressable" role="tab" aria-selected="false" data-fmode="usb">'+ico('usb',14)+(Usb.isPublic()?'저장 폴더':'내 파일 (USB)')+'</button>'+
       '</div>'+
       '<div class="fx-crumbs"><span>Carrot OS</span><span>/</span><b id="fxCur">문서</b><span class="fx-src" id="fxSrc" style="margin-left:auto"></span></div>'+
       '<div class="fx-toolbar">'+
@@ -2950,8 +2950,8 @@ function mountFiles(body, w){
   function isBuiltin(f){ return BUILTIN.indexOf(f)>=0; }
   function updateSrc(){
     var el=$('#fxSrc', body); if(!el) return;
-    if(Usb.linked() && Usb.hasFn('writeUserFile')){ el.className='fx-src'; el.innerHTML='<i></i>USB에 함께 저장'; }
-    else if(Usb.linked()){ el.className='fx-src'; el.innerHTML='<i></i>USB 연결됨 · 기기 저장'; }
+    if(Usb.linked() && Usb.hasFn('writeUserFile')){ el.className='fx-src'; el.innerHTML='<i></i>'+(Usb.isPublic()?'저장 폴더에 함께 저장':'USB에 함께 저장'); }
+    else if(Usb.linked()){ el.className='fx-src'; el.innerHTML='<i></i>'+(Usb.isPublic()?'저장 폴더 연결됨 · 기기 저장':'USB 연결됨 · 기기 저장'); }
     else { el.className='fx-src off'; el.innerHTML='<i></i>기기 저장소'; }
   }
   function renderSide(){
@@ -3189,28 +3189,30 @@ function mountFiles(body, w){
       : (inApp
         ? 'USB 저장장치에 열쇠 파일이 있는 폴더를 연결하면 그 안의 내 파일을 여기에서 바로 보고, 고치고, 새 파일도 만들 수 있어요.'
         : 'Carrot OS 앱에서 열면 연결해 둔 USB 저장장치의 내 파일을 여기에서 바로 보고, 고치고, 새 파일도 만들 수 있어요.');
+    var pubCard=Usb.isPublic();
     files.innerHTML='<div class="fx-usbcard">'+
       '<div class="fx-empty-ico">'+ico('usb',28)+'</div>'+
-      '<div class="fx-empty-t">USB 폴더 연결</div>'+
+      '<div class="fx-empty-t">'+(pubCard?'저장 폴더 연결':'USB 폴더 연결')+'</div>'+
       '<div class="fx-empty-d">'+esc(desc)+'</div>'+
-      '<button type="button" class="pill accent pressable" id="fxUsbConnect">'+ico('usb',16)+'USB 폴더 연결</button>'+
-      '<div class="fx-empty-n">'+esc(inApp?(Usb.isPublic()?'저장할 폴더를 골라 주세요.':'USB 열쇠가 들어 있는 폴더를 골라 주세요.'):'지금은 브라우저 미리보기라 USB 폴더를 열 수 없어요.')+'</div>'+
+      '<button type="button" class="pill accent pressable" id="fxUsbConnect">'+ico('usb',16)+(pubCard?'저장 폴더 연결':'USB 폴더 연결')+'</button>'+
+      '<div class="fx-empty-n">'+esc(inApp?(pubCard?'저장할 폴더를 골라 주세요.':'USB 열쇠가 들어 있는 폴더를 골라 주세요.'):(pubCard?'지금은 브라우저 미리보기라 저장 폴더를 열 수 없어요.':'지금은 브라우저 미리보기라 USB 폴더를 열 수 없어요.'))+'</div>'+
     '</div>';
     var b=$('#fxUsbConnect', files);
     if(b) b.addEventListener('click', function(){
       Sfx.play('tap');
       if(Usb.has()) Usb.pickFolder();
-      else toast('Carrot OS 앱에서 열면 USB 폴더를 연결할 수 있어요');
+      else toast(pubCard?'Carrot OS 앱에서 열면 저장 폴더를 연결할 수 있어요':'Carrot OS 앱에서 열면 USB 폴더를 연결할 수 있어요');
     });
   }
   function renderUsb(keepView){
     if(!keepView) closeView(true);
     var caps=UsbFs.caps();
     var src=$('#fxSrc', body);
-    if(src){ src.className='fx-src'+(Usb.linked()?'':' off'); src.innerHTML='<i></i>'+esc(Usb.linked()?'USB 연결됨':'USB 연결 안 됨'); }
-    curEl.textContent='USB · '+(Usb.linked()?(Usb.folder()||'저장장치'):'연결 안 됨');
+    var pubSrc=Usb.isPublic();
+    if(src){ src.className='fx-src'+(Usb.linked()?'':' off'); src.innerHTML='<i></i>'+esc(Usb.linked()?(pubSrc?'저장 폴더 연결됨':'USB 연결됨'):(pubSrc?'폴더 연결 안 됨':'USB 연결 안 됨')); }
+    curEl.textContent=(pubSrc?'저장 폴더':'USB')+' · '+(Usb.linked()?(Usb.folder()||'저장장치'):'연결 안 됨');
     if(!Usb.has() || !Usb.linked()){ usbConnectCard(); appendCasSample(); return; }
-    var folder=Usb.folder()||'USB';
+    var folder=Usb.folder()||(Usb.isPublic()?'저장 폴더':'USB');
     var root=Usb.list().map(function(n){ return UsbFs.describe('root', String(n)); });
     var user=Usb.listUser().map(function(n){ return UsbFs.describe('user', String(n)); });
     root.sort(function(a,b){ if(a.system!==b.system) return a.system?1:-1; return a.name.localeCompare(b.name,'ko'); });
@@ -3225,7 +3227,7 @@ function mountFiles(body, w){
       files.appendChild(g);
       if(!items.length){
         var e=document.createElement('div'); e.className='fx-gempty';
-        e.textContent=loc==='user'?'CarrotFiles에는 앱에서 만든 파일이 아직 없어요.':'USB 폴더 최상위에 파일이 없어요.';
+        e.textContent=loc==='user'?'CarrotFiles에는 앱에서 만든 파일이 아직 없어요.':(Usb.isPublic()?'저장 폴더 최상위에 파일이 없어요.':'USB 폴더 최상위에 파일이 없어요.');
         files.appendChild(e); return;
       }
       items.forEach(function(it){ files.appendChild(fileRow(it)); });
@@ -3246,14 +3248,15 @@ function mountFiles(body, w){
       b.addEventListener('click', function(){ Sfx.play('tap'); openUsbFile(it); });
       return b;
     }
-    addGroup(folder+'/ · USB 폴더', root, 'root');
+    addGroup(folder+'/ · '+(Usb.isPublic()?'저장 폴더':'USB 폴더'), root, 'root');
     addGroup('CarrotFiles/ · 앱이 만든 파일', user, 'user');
     appendCasSample();
     var note=document.createElement('div'); note.className='fx-usbnote';
+    var fw=Usb.isPublic()?'저장 폴더':'USB 폴더';
     var noteTxt=caps.dirs
-      ? 'USB 폴더와 하위 폴더의 파일을 보여 줍니다.'
-      : 'USB 폴더 최상위 파일과 CarrotFiles/ 파일을 실시간으로 보여 줘요. 하위 폴더(music 등)는 기기의 파일 앱에서 볼 수 있어요.';
-    if(!caps.stat) noteTxt+=' 파일 크기·수정 시간·폴더 만들기는 이 앱 버전의 USB 연결에서 지원하지 않아요.';
+      ? fw+'와 하위 폴더의 파일을 보여 줍니다.'
+      : fw+' 최상위 파일과 CarrotFiles/ 파일을 실시간으로 보여 줘요. 하위 폴더(music 등)는 기기의 파일 앱에서 볼 수 있어요.';
+    if(!caps.stat) noteTxt+=' 파일 크기·수정 시간·폴더 만들기는 이 앱 버전의 '+fw+' 연결에서 지원하지 않아요.';
     note.innerHTML=ico('info',14)+'<span>'+esc(noteTxt)+'</span>';
     files.appendChild(note);
   }
@@ -3261,8 +3264,8 @@ function mountFiles(body, w){
     var folder=Usb.folder()||'USB';
     var ext=UsbFs.ext(it.name);
     var imgUrl=it.kind==='image' ? UsbFs.imageDataUrl(it.loc, it.name) : '';
-    var note='이 형식은 글자로 열 수 없어 앱 안에서 편집하지 않아요. USB를 PC나 기기의 파일 앱에서 열어 확인해 주세요.';
-    if(it.kind==='image' && !imgUrl) note='이 버전 앱은 USB 사진 미리보기를 지원하지 않아요. 기기의 파일 앱이나 PC에서 열어 보세요.';
+    var note=(Usb.isPublic()?'이 형식은 글자로 열 수 없어 앱 안에서 편집하지 않아요. 저장 폴더를 PC나 기기의 파일 앱에서 열어 확인해 주세요.':'이 형식은 글자로 열 수 없어 앱 안에서 편집하지 않아요. USB를 PC나 기기의 파일 앱에서 열어 확인해 주세요.');
+    if(it.kind==='image' && !imgUrl) note=(Usb.isPublic()?'이 버전 앱은 저장 폴더 사진 미리보기를 지원하지 않아요. 기기의 파일 앱이나 PC에서 열어 보세요.':'이 버전 앱은 USB 사진 미리보기를 지원하지 않아요. 기기의 파일 앱이나 PC에서 열어 보세요.');
     if(it.size==null) note+=' 파일 크기와 수정한 때도 이 앱 버전에서는 읽지 못해요.';
     bodyEl.innerHTML='<div class="fx-meta">'+
       '<div class="fx-meta-ico">'+ico(it.icon,30)+'</div>'+
@@ -3325,8 +3328,8 @@ function mountFiles(body, w){
         try{ ta.focus(); }catch(err){}
       } else if(act==='save'){
         var ta2=$('.fxv-edit', v); var val=ta2?ta2.value:'';
-        if(!UsbFs.writeText(it.loc, it.name, val)){ Sfx.play('err'); toast('USB에 저장하지 못했습니다'); return; }
-        it.textVal=val; Sfx.play('ok'); toast('USB에 저장했습니다: '+it.name);
+        if(!UsbFs.writeText(it.loc, it.name, val)){ Sfx.play('err'); toast((Usb.isPublic()?'저장 폴더에':'USB에')+' 저장하지 못했습니다'); return; }
+        it.textVal=val; Sfx.play('ok'); toast((Usb.isPublic()?'저장 폴더에':'USB에')+' 저장했습니다: '+it.name);
         actsEl.innerHTML=actsHtml; paint(); renderUsb(true);
       } else if(act==='cancel'){
         Sfx.play('tap'); actsEl.innerHTML=actsHtml; paint();
@@ -3355,18 +3358,18 @@ function mountFiles(body, w){
     });
   }
   function deleteUsbFile(it){
-    askDialog({ title:'파일 삭제', message:'"'+it.name+'" 파일을 USB에서 삭제하시겠습니까?\n삭제한 파일은 되돌릴 수 없어요.', ok:'삭제', cancel:'취소', danger:true }).then(function(yes){
+    askDialog({ title:'파일 삭제', message:'"'+it.name+'" 파일을 '+(Usb.isPublic()?'저장 폴더에서':'USB에서')+' 삭제하시겠습니까?\n삭제한 파일은 되돌릴 수 없어요.', ok:'삭제', cancel:'취소', danger:true }).then(function(yes){
       if(!yes) return;
       var r=UsbFs.remove(it.loc, it.name);
-      if(r==='ok'){ Sfx.play('ok'); toast('USB에서 삭제했습니다'); closeView(); renderUsb(); }
-      else if(r==='unsupported'){ askDialog({ title:'삭제할 수 없어요', message:'이 버전 앱의 USB 연결로는 폴더 최상위 파일을 지울 수 없어요.\n기기의 파일 앱에서 지워 주세요.', ok:'확인', cancel:false }); }
+      if(r==='ok'){ Sfx.play('ok'); toast((Usb.isPublic()?'저장 폴더에서':'USB에서')+' 삭제했습니다'); closeView(); renderUsb(); }
+      else if(r==='unsupported'){ askDialog({ title:'삭제할 수 없어요', message:'이 버전 앱의 '+(Usb.isPublic()?'저장 폴더':'USB')+' 연결로는 폴더 최상위 파일을 지울 수 없어요.\n기기의 파일 앱에서 지워 주세요.', ok:'확인', cancel:false }); }
       else { Sfx.play('err'); toast('삭제하지 못했습니다'); }
     });
   }
   function newUsbFileFlow(){
     Sfx.play('tap');
-    if(!Usb.linked()){ toast('먼저 USB 폴더를 연결해 주세요'); return; }
-    askForm({ title:'새 파일 만들기 (USB)', ok:'만들기', cancel:'취소', fields:[
+    if(!Usb.linked()){ toast(Usb.isPublic()?'먼저 저장 폴더를 연결해 주세요':'먼저 USB 폴더를 연결해 주세요'); return; }
+    askForm({ title:Usb.isPublic()?'새 파일 만들기 (저장 폴더)':'새 파일 만들기 (USB)', ok:'만들기', cancel:'취소', fields:[
       { id:'name', label:'파일 이름', placeholder:'예: 메모.txt  (.txt, .md)' },
       { id:'text', label:'내용 (선택)', type:'textarea', placeholder:'파일 내용을 입력하세요' }
     ]}).then(function(v){
@@ -3376,8 +3379,8 @@ function mountFiles(body, w){
       if(UsbFs.protectedName(name)){ toast('그 이름은 사용할 수 없어요'); return; }
       function go(){
         var ok=UsbFs.writeText('root', name, String(v.text||''));
-        if(!ok){ Sfx.play('err'); toast('USB에 파일을 만들지 못했습니다'); return; }
-        Sfx.play('ok'); toast('USB에 파일을 만들었습니다: '+name);
+        if(!ok){ Sfx.play('err'); toast((Usb.isPublic()?'저장 폴더에':'USB에')+' 파일을 만들지 못했습니다'); return; }
+        Sfx.play('ok'); toast((Usb.isPublic()?'저장 폴더에':'USB에')+' 파일을 만들었습니다: '+name);
         renderUsb();
         var it=UsbFs.describe('root', name); it.textVal=String(v.text||'');
         openUsbFile(it);
@@ -3390,16 +3393,16 @@ function mountFiles(body, w){
   }
   function newUsbFolderFlow(){
     Sfx.play('tap');
-    if(!Usb.linked()){ toast('먼저 USB 폴더를 연결해 주세요'); return; }
+    if(!Usb.linked()){ toast(Usb.isPublic()?'먼저 저장 폴더를 연결해 주세요':'먼저 USB 폴더를 연결해 주세요'); return; }
     if(!Usb.hasFn('makeFolder')){
-      askDialog({ title:'새 폴더', message:'이 버전 앱의 USB 연결로는 폴더를 만들 수 없어요.\n기기의 파일 앱에서 폴더를 만든 뒤 [새로고침]을 눌러 주세요.', ok:'확인', cancel:false });
+      askDialog({ title:'새 폴더', message:'이 버전 앱의 '+(Usb.isPublic()?'저장 폴더':'USB')+' 연결로는 폴더를 만들 수 없어요.\n기기의 파일 앱에서 폴더를 만든 뒤 [새로고침]을 눌러 주세요.', ok:'확인', cancel:false });
       return;
     }
-    askForm({ title:'새 폴더 만들기 (USB)', ok:'만들기', cancel:'취소', fields:[{ id:'name', label:'폴더 이름', placeholder:'예: 숙제' }] }).then(function(v){
+    askForm({ title:Usb.isPublic()?'새 폴더 만들기 (저장 폴더)':'새 폴더 만들기 (USB)', ok:'만들기', cancel:'취소', fields:[{ id:'name', label:'폴더 이름', placeholder:'예: 숙제' }] }).then(function(v){
       if(!v) return;
       var name=safeFileName(v.name); if(!name){ toast('폴더 이름을 입력해 주세요'); return; }
       var r=UsbFs.mkdir('root', name);
-      if(r==='ok'){ Sfx.play('ok'); toast('USB에 폴더를 만들었습니다: '+name); renderUsb(); }
+      if(r==='ok'){ Sfx.play('ok'); toast((Usb.isPublic()?'저장 폴더에':'USB에')+' 폴더를 만들었습니다: '+name); renderUsb(); }
       else { Sfx.play('err'); toast('폴더를 만들지 못했습니다'); }
     });
   }
@@ -3420,7 +3423,7 @@ function mountFiles(body, w){
   tabs.forEach(function(t){ t.addEventListener('click', function(){ var m=t.getAttribute('data-fmode'); if(m===mode) return; Sfx.play('tap'); setMode(m); }); });
   $('#fxNewFile', body).addEventListener('click', function(){ if(mode==='usb') newUsbFileFlow(); else newFileFlow(); });
   $('#fxNewFolder', body).addEventListener('click', function(){ if(mode==='usb') newUsbFolderFlow(); else newFolderFlow(); });
-  $('#fxUsbRefresh', body).addEventListener('click', function(){ Sfx.play('tap'); renderUsb(true); toast('USB 폴더를 새로고침했습니다'); });
+  $('#fxUsbRefresh', body).addEventListener('click', function(){ Sfx.play('tap'); renderUsb(true); toast((Usb.isPublic()?'저장 폴더를':'USB 폴더를')+' 새로고침했습니다'); });
   /* 2.4.1: .cas(Carrot os App Seed) 파일 가져오기 */
   var casFi=$('#fxCasFile', body), casBtn=$('#fxCasImport', body);
   casBtn.addEventListener('click', function(){ Sfx.play('tap'); if(casFi){ casFi.value=''; casFi.click(); } });
@@ -3481,7 +3484,7 @@ var Diary={
     var fname='CarrotOS_일기_백업_'+ymd(new Date())+'.json';
     var data={app:'carrot-os', type:'diary-backup', version:1, exportedAt:new Date().toISOString(), entries:this.entries};
     var json=JSON.stringify(data, null, 1);
-    if(Usb.linked() && Usb.write(fname, json)){ toast('USB 폴더에 저장했습니다: '+fname); return; }
+    if(Usb.linked() && Usb.write(fname, json)){ toast((Usb.isPublic()?'저장 폴더에':'USB 폴더에')+' 저장했습니다: '+fname); return; }
     saveOut(fname, json, 'application/json');
   }
 };
@@ -5216,19 +5219,125 @@ var CloudTalk={
         lastMessageAt:this.tv(now),
         unread:this.mv(unread)
       }};
-      await this.fs('PATCH', 'chats/'+encodeURIComponent(chat.id)+'?updateMask.fieldPaths=lastMessage&updateMask.fieldPaths=lastMessageAt&updateMask.fieldPaths=unread', patch);
+      var pr=await this.fs('PATCH', 'chats/'+encodeURIComponent(chat.id)+'?updateMask.fieldPaths=lastMessage&updateMask.fieldPaths=lastMessageAt&updateMask.fieldPaths=unread', patch);
+      /* 2.4.5: 보낸 직후 로컬 unread 맵도 서버와 맞춘다 (내 미읽음 0, 상대 미읽음 +1 → 내 말풍선 옆 "1" 표시) */
+      if(pr && pr.ok && chat.unread){ chat.unread[s.uid]=0; if(peerUid) chat.unread[peerUid]=prev+1; }
     }catch(e){}
     return {ok:true, message:msg};
   },
-  clearUnread:async function(chat){
+  /* 2.4.5: 읽음 처리 — 내 unread를 0으로 즉시 반영하고 Firestore chats/{id}의 unread 맵을 PATCH한다.
+     force=true면 로컬 값이 이미 0이어도(서버만 1로 남은 경우) 한 번 더 PATCH한다. */
+  clearUnread:async function(chat, force){
     try{
-      var s=this.me(); if(!s || !chat || !chat.unread) return;
-      if(Number(chat.unread[s.uid]||0)<=0) return;
-      var unread={}; Object.keys(chat.unread).forEach(function(k){ unread[k]=CloudTalk.iv(chat.unread[k]); });
-      unread[s.uid]=this.iv(0);
+      var s=this.me(); if(!s || !chat || !chat.id) return false;
+      if(!chat.unread) chat.unread={};
+      var my=Number(chat.unread[s.uid]||0);
+      if(my<=0 && !force) return true;
+      var unread={};
+      Object.keys(chat.unread).forEach(function(k){ unread[k]=CloudTalk.iv(chat.unread[k]); });
+      unread[s.uid]=CloudTalk.iv(0);
+      chat.unread[s.uid]=0;                       /* 목록 배지·openChat 캐시에 즉시 0 반영 */
       var r=await this.fs('PATCH', 'chats/'+encodeURIComponent(chat.id)+'?updateMask.fieldPaths=unread', {fields:{unread:this.mv(unread)}});
-      if(r.ok) chat.unread[s.uid]=0;
-    }catch(e){}
+      return !!(r && r.ok);
+    }catch(e){ return false; }
+  }
+};
+
+/* ============================================================
+   2.4.5: 전역 당근톡 알림 감시기 (GlobalTalkWatch)
+   - 온라인 계정에 로그인돼 있으면 당근톡 창과 상관없이 3.5초마다
+     대화방 목록을 폴링해 새 메시지를 상단 헤드업 알림
+     (Notif.show → CarrotNative.showNotification) + 진동으로 알린다.
+   - document.hidden일 때는 쉬고, 로그아웃하면 멈추고 로그인하면 다시 시작한다.
+   - notifySeen 맵을 전역으로 공유해 중복 알림을 막고,
+     당근톡 창에서 그 대화방을 보고 있는 동안에는 pollOpenChat()만 알린다.
+   ============================================================ */
+var GlobalTalkWatch={
+  POLL_MS:3500,
+  _timer:0, _busy:false, _uid:'', _seen:{}, _viewing:'', _subs:[], _inited:false,
+  seenMap:function(){ return this._seen; },
+  msgKey:function(lm){ if(!lm) return ''; return String(lm.senderId||'')+'|'+String(lm.at||'')+'|'+String(lm.text||''); },
+  setViewing:function(chatId){ this._viewing=chatId?String(chatId):''; },
+  viewingChatId:function(){ return this._viewing; },
+  isRunning:function(){ return !!this._timer; },
+  onChats:function(cb){ if(typeof cb==='function' && this._subs.indexOf(cb)<0) this._subs.push(cb); },
+  offChats:function(cb){ this._subs=this._subs.filter(function(x){ return x!==cb; }); },
+  clearSeen:function(){ var m=this._seen; Object.keys(m).forEach(function(k){ delete m[k]; }); },
+  peerName:function(chat, s){
+    var uid=''; ((chat && chat.members) || []).forEach(function(u){ if(u!==s.uid) uid=u; });
+    var mi=(chat && chat.memberInfo && chat.memberInfo[uid]) || {};
+    return mi.displayName||mi.username||'친구';
+  },
+  notify:function(chat, lm, s){
+    var name=this.peerName(chat, s);
+    var text=(lm && lm.text)||'새 메시지';
+    try{ Vib.ok(); }catch(e){}
+    var shown=false;
+    try{ shown=Notif.show(name, text, 'talk_'+chat.id); }catch(e){}
+    /* 네이티브 알림 브리지가 없을 때만 화면 토스트로 대신 알린다 */
+    if(!shown && !Notif.bridge()){ try{ toast(name+': '+text); }catch(e){} }
+    return shown;
+  },
+  onAuthChange:function(){
+    var s=null; try{ s=CloudAuth.session(); }catch(e){}
+    if(!s){ this.stop(true); return; }
+    if(this._uid!==s.uid){ this._uid=s.uid; this.clearSeen(); }
+    this.start();
+    if(!this._busy) this.tick();
+  },
+  sync:function(){ this.onAuthChange(); },
+  start:function(){
+    var self=this;
+    if(this._timer) return;
+    if(document.hidden) return;
+    this._timer=setInterval(function(){ self.tick(); }, this.POLL_MS);
+  },
+  stop:function(clear){
+    if(this._timer){ clearInterval(this._timer); this._timer=0; }
+    if(clear){ this._uid=''; this.clearSeen(); this._viewing=''; }
+  },
+  tick:async function(){
+    if(document.hidden) return;
+    var s=null; try{ s=CloudAuth.session(); }catch(e){}
+    if(!s){ this.stop(true); return; }
+    if(this._uid!==s.uid){ this._uid=s.uid; this.clearSeen(); }
+    if(!this._timer) this.start();
+    if(CloudTalk._busy || this._busy) return;
+    this._busy=true;
+    try{ await this.poll(s); }catch(e){}
+    this._busy=false;
+  },
+  poll:async function(s){
+    s=s||CloudAuth.session(); if(!s) return;
+    var r=await CloudTalk.listChats();
+    if(!r || !r.ok) return;
+    var cur=CloudAuth.session();
+    if(!cur || cur.uid!==s.uid) return;               /* 폴링 중 로그아웃/계정 변경 */
+    var self=this;
+    var list=r.chats||[];
+    list.forEach(function(c){
+      var lm=c.lastMessage||null;
+      var k=self.msgKey(lm);
+      var prev=self._seen[c.id];
+      if(prev===undefined){ self._seen[c.id]=k; return; }     /* 첫 폴링: 이미 있던 메시지는 조용히 본 것으로 표시 */
+      if(!k || prev===k) return;
+      if(self._viewing && self._viewing===String(c.id)) return; /* 열려 있는 대화방은 pollOpenChat()이 알림·기록 */
+      self._seen[c.id]=k;
+      if(!lm || !lm.senderId || lm.senderId===s.uid) return;
+      self.notify(c, lm, s);
+    });
+    self._subs.slice().forEach(function(fn){ try{ fn(list, s); }catch(e){} });
+  },
+  init:function(){
+    if(this._inited) return;
+    this._inited=true;
+    var self=this;
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden){ if(self._timer){ clearInterval(self._timer); self._timer=0; } return; }
+      self.onAuthChange();
+      self.tick();
+    });
+    this.onAuthChange();
   }
 };
 
@@ -5236,13 +5345,19 @@ function mountTalk(body, w){
   var inst={ alive:true, timer:0, view:'list', curChatId:null };
   var root=null, pollBusy=false;
   var chats=[], openChat=null, msgs=[];
-  var notifySeen={};
+  /* 2.4.5: 알림 중복 방지 맵은 전역 감시기(GlobalTalkWatch)와 공유한다 */
+  var notifySeen=GlobalTalkWatch.seenMap();
   var palette=['#f59e0b','#3b82f6','#16a34a','#ec4899','#8b5cf6','#14b8a6'];
 
   body.innerHTML='<div class="app messages"><div class="ms tk" id="tkRoot"></div></div>';
   root=$('#tkRoot', body);
   w.appState=inst;
-  inst.cleanup=function(){ inst.alive=false; stopPolling(); document.removeEventListener('visibilitychange', onVis); };
+  inst.cleanup=function(){
+    inst.alive=false; stopPolling();
+    GlobalTalkWatch.setViewing('');
+    GlobalTalkWatch.offChats(onChatsSub);
+    document.removeEventListener('visibilitychange', onVis);
+  };
 
   function me(){ return CloudAuth.session(); }
   function paletteFor(id){ var h=0; var s=String(id||''); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return palette[h%palette.length]; }
@@ -5256,6 +5371,21 @@ function mountTalk(body, w){
   }
   function msgKey(lm){ if(!lm) return ''; return String(lm.senderId||'')+'|'+String(lm.at||'')+'|'+String(lm.text||''); }
   function fmtTime(iso){ try{ return fmtStamp(iso); }catch(e){ return ''; } }
+  function peerUidOf(chat){ var s=me(); var uid=''; if(!s || !chat) return ''; (chat.members||[]).forEach(function(u){ if(u!==s.uid) uid=u; }); return uid; }
+  /* 2.4.5: 내가 보낸 메시지를 상대가 아직 읽지 않았는지 — chats/{id}.unread[상대uid] > 0 */
+  function peerUnreadOf(chat){ var uid=peerUidOf(chat); if(!uid || !chat || !chat.unread) return 0; return Math.max(0, Number(chat.unread[uid]||0)||0); }
+  /* 2.4.5: 말풍선 옆 "1"(상대가 아직 안 읽음) 표시를 현재 상태에 맞게 갱신 — 마지막 내 메시지 옆에만 */
+  function syncReadMarks(){
+    var chatEl=$('#tkChat', root); if(!chatEl || !openChat) return;
+    var rows=$$('#tkLog .tk-row.me', chatEl); if(!rows.length) return;
+    var show=peerUnreadOf(openChat)>0;
+    rows.forEach(function(r, idx){
+      var mk=$('.tk-mark', r);
+      var want=show && idx===rows.length-1;
+      if(want && !mk){ var sp=document.createElement('span'); sp.className='tk-mark'; sp.textContent='1'; r.insertBefore(sp, r.firstChild); }
+      else if(!want && mk && mk.parentNode){ mk.parentNode.removeChild(mk); }
+    });
+  }
   function lastPreview(chat){
     var lm=chat && chat.lastMessage;
     if(!lm || !lm.text) return '메시지 없음';
@@ -5338,9 +5468,11 @@ function mountTalk(body, w){
     var peer=peerOf(openChat);
     var s=me();
     var log='';
-    msgs.forEach(function(m){
+    var lastMine=-1, peerUn=peerUnreadOf(openChat);
+    msgs.forEach(function(m,i){ if(s && m.senderId===s.uid) lastMine=i; });
+    msgs.forEach(function(m,i){
       var mine=s && m.senderId===s.uid;
-      log+= mine ? '<div class="tk-row me"><span class="tk-mark">1</span><div class="ms-bub me">'+esc(m.text)+'<time>'+esc(fmtTime(m.at))+'</time></div></div>'
+      log+= mine ? '<div class="tk-row me">'+(i===lastMine && peerUn>0 ? '<span class="tk-mark">1</span>' : '')+'<div class="ms-bub me">'+esc(m.text)+'<time>'+esc(fmtTime(m.at))+'</time></div></div>'
                  : '<div class="tk-row"><div class="ms-bub">'+esc(m.text)+'<time>'+esc(fmtTime(m.at))+'</time></div></div>';
     });
     chatEl.innerHTML='<div class="ms-chead">'+
@@ -5373,7 +5505,7 @@ function mountTalk(body, w){
       renderList();
     }
     send.addEventListener('click', doSend);
-    $('#tkBack', chatEl).addEventListener('click', function(){ Sfx.play('tap'); inst.view='list'; inst.curChatId=null; openChat=null; msgs=[]; root.classList.remove('show-chat'); renderChat(); renderList(); });
+    $('#tkBack', chatEl).addEventListener('click', function(){ Sfx.play('tap'); inst.view='list'; inst.curChatId=null; openChat=null; msgs=[]; GlobalTalkWatch.setViewing(''); root.classList.remove('show-chat'); renderChat(); renderList(); });
     $('#tkCall', chatEl).addEventListener('click', function(){ Sfx.play('tap'); toast('음성 통화 기능은 다음 업데이트에서 열립니다.'); });
     if(scrollBottom){ var logEl=$('#tkLog', chatEl); if(logEl) logEl.scrollTop=logEl.scrollHeight; }
   }
@@ -5451,18 +5583,22 @@ function mountTalk(body, w){
     if(announce){ Sfx.play('ok'); toast('@'+peer.username+' 친구를 추가했습니다'); }
     else Sfx.play('tap');
     inst.view='chat'; inst.curChatId=chat.id; openChat=chat; msgs=[];
+    GlobalTalkWatch.setViewing(chat.id);
     root.classList.add('show-chat');
     renderList(); renderChat();
     var lr=await CloudTalk.listMessages(chat.id);
     if(!inst.alive || !openChat || openChat.id!==chat.id) return;
     if(lr.ok){ msgs=lr.messages; redrawChatKeepDraft(); }
     notifySeen[chat.id]=msgKey(chat.lastMessage);
-    CloudTalk.clearUnread(chat);
+    await CloudTalk.clearUnread(chat);
+    if(!inst.alive) return;
+    renderList();
   }
   async function openChatRoom(chatId){
     var chat=null; for(var i=0;i<chats.length;i++){ if(chats[i].id===chatId) chat=chats[i]; }
     if(!chat) return;
     inst.view='chat'; inst.curChatId=chatId; openChat=chat; msgs=[];
+    GlobalTalkWatch.setViewing(chatId);
     root.classList.add('show-chat');
     renderChat(); renderList();
     var lr=await CloudTalk.listMessages(chatId);
@@ -5470,34 +5606,42 @@ function mountTalk(body, w){
     if(lr.ok) msgs=lr.messages;
     notifySeen[chatId]=msgKey(chat.lastMessage);
     if(inst.view==='chat') redrawChatKeepDraft();
-    CloudTalk.clearUnread(chat);
+    await CloudTalk.clearUnread(chat);          /* 2.4.5: 로컬 0 즉시 반영 + Firestore PATCH */
+    if(!inst.alive) return;
+    renderList();                                /* 목록의 안 읽음 배지 즉시 제거 */
   }
   function notifyIncoming(chat, msg){
     var peer=peerOf(chat);
     try{ Vib.ok(); }catch(e){}
     var shown=Notif.show(peer.displayName||'당근톡', msg.text||'새 메시지', 'talk_'+chat.id);
-    if(!shown) toast((peer.displayName||'친구')+': '+(msg.text||'새 메시지'));
+    if(!shown && !Notif.bridge()) toast((peer.displayName||'친구')+': '+(msg.text||'새 메시지'));
   }
+  /* 2.4.5: 목록 반영만 한다 — 새 메시지 알림 발송은 전역 감시기(GlobalTalkWatch)가 맡는다 */
+  function applyChatList(list){
+    var seen=GlobalTalkWatch.seenMap();
+    var s=me();
+    var needClear=null;
+    (list||[]).forEach(function(c){
+      var k=msgKey(c.lastMessage);
+      if(seen[c.id]===undefined) seen[c.id]=k;
+      upsertChat(c);
+      if(openChat && openChat.id===c.id){
+        openChat=chats.filter(function(x){ return x.id===c.id; })[0]||openChat;
+        /* 2.4.5: 그 방을 보고 있는데 서버에 안 읽음이 남아 있으면 바로 읽음 처리(실패하면 다음 폴링에 재시도) */
+        if(inst.view==='chat' && s && Number((openChat.unread && openChat.unread[s.uid])||0)>0) needClear=openChat;
+      }
+    });
+    if(needClear) CloudTalk.clearUnread(needClear);
+    renderList();
+    syncReadMarks();
+    if(!openChat && inst.view==='list') renderChat();
+  }
+  function onChatsSub(list){ if(!inst.alive) return; applyChatList(list); }
   async function refreshChats(silent){
     var r=await CloudTalk.listChats();
     if(!inst.alive) return;
     if(!r.ok) return;
-    var s=me(); if(!s) return;
-    r.chats.forEach(function(c){
-      var k=msgKey(c.lastMessage);
-      var isOpen=!!(openChat && openChat.id===c.id);
-      var prev=notifySeen[c.id];
-      if(prev===undefined){ notifySeen[c.id]=k; }
-      else if(k && prev!==k){
-        notifySeen[c.id]=k;
-        var lm=c.lastMessage;
-        if(lm && lm.senderId && lm.senderId!==s.uid && !isOpen) notifyIncoming(c, lm);
-      }
-      upsertChat(c);
-      if(isOpen) openChat=chats.filter(function(x){ return x.id===c.id; })[0]||openChat;
-    });
-    renderList();
-    if(!openChat && inst.view==='list') renderChat();
+    applyChatList(r.chats);
   }
   async function pollOpenChat(){
     if(!openChat || inst.view!=='chat') return;
@@ -5519,27 +5663,29 @@ function mountTalk(body, w){
       var last=incoming[incoming.length-1];
       notifyIncoming(openChat, last);
       notifySeen[cid]=msgKey({senderId:last.senderId, at:last.at, text:last.text});
-      CloudTalk.clearUnread(openChat);
+      CloudTalk.clearUnread(openChat, true);     /* 2.4.5: 로컬 값이 낡았어도 서버 unread[me]를 0으로 */
+      renderList();
     }
     if(inst.view==='chat' && inst.curChatId===cid) redrawChatKeepDraft();
   }
+  /* 2.4.5: 대화방 목록 폴링은 전역 감시기가 하므로, 창이 열려 있을 때는 열린 대화방만 추가로 확인한다 */
   function startPolling(){
     stopPolling();
     inst.timer=setInterval(async function(){
       if(!inst.alive) return;
       if(document.hidden) return;              /* 백그라운드 탭/화면 꺼짐 시 정지 */
       if(!CloudAuth.session()){ stopPolling(); renderSignedOut(); return; }
-      if(CloudTalk._busy || pollBusy) return;
+      if(CloudTalk._busy || GlobalTalkWatch._busy || pollBusy) return;
       pollBusy=true;
-      try{ await refreshChats(true); await pollOpenChat(); }catch(e){}
+      try{ await pollOpenChat(); }catch(e){}
       pollBusy=false;
-    }, CloudTalk.POLL_MS);
+    }, GlobalTalkWatch.POLL_MS);
   }
   function stopPolling(){ if(inst.timer){ clearInterval(inst.timer); inst.timer=0; } }
   function onVis(){
     if(!inst.alive) return;
     if(document.hidden){ stopPolling(); return; }
-    if(CloudAuth.session()){ refreshChats(true); pollOpenChat(); if(!inst.timer) startPolling(); }
+    if(CloudAuth.session()){ refreshChats(true); pollOpenChat(); if(!inst.timer) startPolling(); GlobalTalkWatch.sync(); }
   }
   document.addEventListener('visibilitychange', onVis);
 
@@ -5549,6 +5695,8 @@ function mountTalk(body, w){
   renderList(); renderChat();
   refreshChats(false);
   startPolling();
+  GlobalTalkWatch.onChats(onChatsSub);
+  GlobalTalkWatch.sync();
   /* 2.4.1: 초대 링크(?add=아이디)로 받은 아이디가 있으면 친구 화면을 바로 열어 입력칸에 채워 준다 */
   if(Invite.pending){ inst.view='friends'; root.classList.add('show-chat'); renderFriends(); }
 }
@@ -6088,7 +6236,11 @@ var CloudAuth={
   },
   current:function(){ return this.session(); },
   isOnline:function(){ return !!this.session(); },
-  saveSession:function(s){ if(s) LS.set('cloudSession', s); else LS.del('cloudSession'); },
+  saveSession:function(s){
+    if(s) LS.set('cloudSession', s); else LS.del('cloudSession');
+    /* 2.4.5: 로그인하면 전역 당근톡 알림 감시기를 시작하고, 로그아웃하면 멈춘다 */
+    try{ if(typeof GlobalTalkWatch!=='undefined') GlobalTalkWatch.onAuthChange(); }catch(e){}
+  },
   emailFor:function(username){
     var l=String(username||'').trim().toLowerCase();
     var local=/^[a-z0-9._-]+$/.test(l) ? l : ('u'+sha256Hex(l).slice(0,32));
@@ -6702,21 +6854,22 @@ var SettingsApp={
             : '')));
     }
     else if(p==='usb'){
-      html=this.subHTML('USB 데이터',
+      var pubUsb=Usb.isPublic(), usbTitle=pubUsb?'저장 폴더':'USB 데이터';
+      html=this.subHTML(usbTitle,
         '<div class="set-group">'+
-          '<div class="srow"><span class="sico" style="background:#14b8a6;color:#fff">'+ico('usb',18)+'</span><div class="grow"><b>저장장치 폴더</b><span>'+(Usb.linked()?esc(Usb.folder())+' · 연결됨':'연결 안 됨')+'</span></div><span class="sval">'+(Usb.linked()?'열쇠 확인됨':'—')+'</span></div>'+
+          '<div class="srow"><span class="sico" style="background:#14b8a6;color:#fff">'+ico('usb',18)+'</span><div class="grow"><b>'+(pubUsb?'저장 폴더':'저장장치 폴더')+'</b><span>'+(Usb.linked()?esc(Usb.folder())+' · 연결됨':'연결 안 됨')+'</span></div><span class="sval">'+(Usb.linked()?(pubUsb?'연결됨':'열쇠 확인됨'):'—')+'</span></div>'+
           '<div class="set-div"></div>'+
           srow('자동 저장','일기와 설정을 연결한 폴더에 diary.json, settings.json으로 저장합니다.','')+
         '</div>'+
         '<div class="btnrow">'+
-          '<button type="button" class="pill accent pressable" data-act="usbPick">'+(Usb.linked()?'폴더 다시 고르기':'USB 폴더 연결')+'</button>'+
+          '<button type="button" class="pill accent pressable" data-act="usbPick">'+(Usb.linked()?'폴더 다시 고르기':(pubUsb?'저장 폴더 연결':'USB 폴더 연결'))+'</button>'+
           '<button type="button" class="pill ghost pressable" data-act="usbSave"'+(Usb.linked()?'':' disabled')+'>지금 저장</button>'+
           '<button type="button" class="pill ghost pressable" data-act="usbLoad"'+(Usb.linked()?'':' disabled')+'>불러오기</button>'+
           (Usb.linked()?'<button type="button" class="pill danger pressable" data-act="usbClear">연결 해제</button>':'')+
         '</div>'+
         (Usb.has()
           ? '<div class="set-sec">홈 화면</div><div class="set-group">'+srow('앱 아이콘 표시','앱 서랍에 Carrot OS 아이콘을 표시합니다.', swHTML('launcher'))+'</div>'
-          : '<p class="set-hint">USB 폴더 연결과 아이콘 표시 설정은 앱에서 사용할 수 있습니다.</p>'));
+          : '<p class="set-hint">'+(pubUsb?'저장 폴더 연결과 아이콘 표시 설정은 앱에서 사용할 수 있습니다.':'USB 폴더 연결과 아이콘 표시 설정은 앱에서 사용할 수 있습니다.')+'</p>'));
     }
     else if(p==='sound'){
       var sfxRows='';
@@ -7138,9 +7291,9 @@ var SettingsApp={
     }
     if(act==='lockNow'){ Sfx.play('tap'); lockNow(); return; }
     if(act==='usbPick'){ Sfx.play('tap'); Usb.pickFolder(); return; }
-    if(act==='usbSave'){ if(Usb.linked()){ Usb.pushDiary(); Usb.pushSettings(); toast('USB 폴더에 저장했습니다'); } return; }
+    if(act==='usbSave'){ if(Usb.linked()){ Usb.pushDiary(); Usb.pushSettings(); toast(Usb.isPublic()?'저장 폴더에 저장했습니다':'USB 폴더에 저장했습니다'); } return; }
     if(act==='usbLoad'){ var r=Usb.pull(); toast(r.msg); self.render(); return; }
-    if(act==='usbClear'){ Usb.clearFolder(); toast('USB 연결을 해제했습니다'); self.render(); return; }
+    if(act==='usbClear'){ Usb.clearFolder(); toast(Usb.isPublic()?'저장 폴더 연결을 해제했습니다':'USB 연결을 해제했습니다'); self.render(); return; }
     if(act==='diaryExport'){ Sfx.play('tap'); Diary.exportNow(); return; }
     if(act==='diaryImport'){ Sfx.play('tap'); var fi=$('#setDiaryFile', this.body); if(fi){ fi.value=''; fi.click(); } return; }
     if(act==='cache'){
@@ -8173,7 +8326,7 @@ window.CarrotOS={
   FilesStore:FilesStore, PhoneStore:PhoneStore, MsgStore:MsgStore, askDialog:askDialog, askForm:askForm, runAnimPreview:runAnimPreview,
   Store:{ catalog:STORE_CATALOG, data:storeData, installed:storeIsInstalled },
   TalkStore:TalkStore, TimerStore:TimerStore, CalcPlus:CalcPlus, AccountStore:AccountStore, CloudAuth:CloudAuth,
-  CloudTalk:CloudTalk, Notif:Notif, Invite:Invite, CasApps:CasApps, CawTracks:CawTracks
+  CloudTalk:CloudTalk, Notif:Notif, Invite:Invite, CasApps:CasApps, CawTracks:CawTracks, GlobalTalkWatch:GlobalTalkWatch
 };
 
 /* 2.4: 예전에 기기에 남아 있던 기본 예시 대화/연락처(정확히 시드 ID와 일치하는 항목)만 1회 정리한다.
@@ -8216,6 +8369,7 @@ function initOS(){
   }
   Invite.readUrl();
   CasApps.sync();
+  try{ GlobalTalkWatch.init(); }catch(e){}
   iconOrder=normalizeIconOrder(LS.get('iconOrder', null));
   if(settings.storeTheme && (storeData().themes.indexOf(settings.storeTheme)<0 || !activeStoreTheme())) settings.storeTheme='';
   buildIcons();

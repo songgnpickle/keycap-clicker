@@ -1,22 +1,23 @@
 {
   "app": "carrot-os",
-  "version": "2.4.4",
-  "webVersion": "2.4.4",
-  "webVersionCode": 2004004,
+  "version": "2.4.5",
+  "webVersion": "2.4.5",
+  "webVersionCode": 2004005,
   "minApkVersionCode": 6,
   "minVersion": "2.4.0",
   "publicApkVersionCode": 1,
   "buildDate": "2026-12-31",
   "changelog": [
-    "표준(배포)판 Carrot OS 앱(carrot-os-public.apk)이 생겼습니다 — USB 열쇠 파일 없이 APK만 설치하면 바로 열리고, 홈 화면에 Carrot OS 바깥 잎사귀 아이콘이 표시됩니다",
-    "초대 시트의 당근 OS 설치 링크와 당근톡 초대 문구의 설치 링크가 표준판 설치 파일(carrot-os-public.apk)을 가리키도록 바뀌었습니다",
-    "초대 전용 페이지(invite.html)의 앱 설치 버튼도 표준판 설치 파일로 연결됩니다",
-    "표준판 앱에서는 설정의 USB 전용 항목(USB 데이터, USB 분리 시 자동 종료, 앱 아이콘 표시)을 숨기고, 소프트웨어 업데이트가 표준판 설치 파일을 안내합니다",
-    "USB 보안판(carrot-os.apk)은 그대로이며 두 앱은 같은 폰에 함께 설치할 수 있습니다"
+    "당근톡 창을 닫고 홈·음악·설정·추가 앱 등 다른 화면에 있어도 새 당근톡 메시지를 3.5초마다 확인해 안드로이드 상단 알림과 진동으로 알려 줍니다",
+    "당근톡 창에서 보고 있는 대화방의 새 메시지는 중복 알림 없이 한 번만 알립니다",
+    "이미 본 메시지는 다시 울리지 않으며, 화면이 가려져 있을 때는 확인을 잠시 멈추고 로그아웃하면 멈추고 로그인하면 다시 시작합니다",
+    "읽음 처리 수정: 대화방을 열거나 보고 있는 방에 새 메시지가 오면 안 읽음(1) 배지가 즉시 사라지고 읽음 상태를 서버에 바로 저장합니다",
+    "내가 보낸 말풍선 옆의 1 표시는 상대가 아직 읽지 않았을 때만 보이고, 상대가 읽으면 사라집니다"
   ],
   "notes": [
-    "Carrot OS 2.4.4 (웹 핫 업데이트 · APK는 그대로)",
-    "초대 링크를 표준(배포)판 설치 파일로 연결하고, 표준판 앱을 지원합니다"
+    "Carrot OS 2.4.5 (웹 핫 업데이트 · APK는 그대로)",
+    "당근톡 전역 알림 감시기(GlobalTalkWatch) — 당근 OS 어디에 있어도 새 메시지 상단 알림 + 진동",
+    "당근톡 읽음(안 읽음 1) 배지 즉시 초기화 수정"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
   "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",
