@@ -542,6 +542,28 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .cas-frame{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--bg)}
 .cas-missing{padding:28px;text-align:center;font-size:13.5px;color:var(--muted)}
 @media(max-width:400px){ .cas-acts{gap:6px} .cas-acts .pill{font-size:13px;padding:0 4px} }
+/* ---- 2.4.2: .caw(Carrot Audio Wave) 곡 정보 시트 · 음악 앱 .caw UI ---- */
+.caw-head{display:flex;align-items:center;gap:14px;padding:2px 6px 4px}
+.caw-cover{width:76px;height:76px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 20px rgba(0,0,0,.18)}
+.caw-cover svg{width:32px;height:32px}
+.caw-meta{flex:1;min-width:0}
+.caw-meta b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.caw-meta span{display:block;font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.caw-meta .caw-badge{display:inline-flex;align-items:center;width:fit-content;font-size:10.5px;font-weight:800;letter-spacing:.02em;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 8px;margin-top:0}
+.caw-lyrlabel{font-size:11px;font-weight:700;color:var(--muted);margin:12px 6px 4px}
+.caw-lyrics{font-size:13px;line-height:1.7;color:var(--text2);background:var(--surface2);border-radius:14px;padding:11px 14px;white-space:pre-line;word-break:break-word;max-height:118px;overflow:auto}
+.caw-note{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.55;color:var(--muted);background:var(--surface2);border-radius:12px;padding:10px 12px;margin-top:12px}
+.caw-note svg{width:15px;height:15px;flex:none;margin-top:1px;color:var(--accent)}
+.mu-art[data-t="caw"]{box-shadow:none}
+.mu-note{font-size:11.5px;line-height:1.6;color:var(--muted);padding:0 2px 10px;word-break:keep-all}
+.mu-lyrhead{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 6px}
+.mu-lyrhead span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.mu-lyrbtn{height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:11.5px;font-weight:700}
+.mu-lyrics{background:var(--surface2);border-radius:14px;padding:11px 14px;margin-bottom:8px;font-size:13px;line-height:1.75;color:var(--text2);white-space:pre-line;word-break:break-word;max-height:112px;overflow:auto}
+.mu-row{display:flex;align-items:center;gap:4px}
+.mu-row .mu-item{flex:1;min-width:0}
+.mu-del{width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center;flex:none}
+.mu-del svg{width:16px;height:16px}
 .pl-item.lp{background:var(--surface2)}
 .pin-msg{font-size:13.5px;color:var(--text2);text-align:center;margin-bottom:14px}
 .pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:16px}
@@ -1165,9 +1187,9 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.4.1
+   Carrot OS 2.4.2
    ============================================================ */
-var APP_VERSION='2.4.1';
+var APP_VERSION='2.4.2';
 var APP_BUILD='2026-12-31';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 /* 2.4.1: 초대 문구에 넣는 최신 설치 파일 주소 (화면에는 날것으로 보여 주지 않는다) */
@@ -1630,18 +1652,19 @@ var UsbFs={
     if(USB_VID_RE.test(n)) return 'video';
     if(/\.apk$/i.test(n)) return 'apk';
     if(/\.cas$/i.test(n)) return 'cas';
+    if(/\.caw$/i.test(n)) return 'caw';
     if(/\.pdf$/i.test(n)) return 'pdf';
     if(/\.(zip|7z|rar|tar|gz)$/i.test(n)) return 'archive';
     if(USB_TEXT_RE.test(n)) return 'text';
     return 'other';
   },
-  kindLabel:function(k){ return ({text:'텍스트',image:'사진',audio:'음악',video:'동영상',apk:'앱 설치 파일',cas:'앱 씨앗 파일',pdf:'PDF 문서',archive:'압축 파일',key:'USB 열쇠 파일',other:'파일'})[k]||'파일'; },
-  kindIcon:function(k){ return ({text:'doc',image:'image',audio:'music',video:'play',apk:'download',cas:'seed',pdf:'doc',archive:'storage',key:'lock',other:'doc'})[k]||'doc'; },
+  kindLabel:function(k){ return ({text:'텍스트',image:'사진',audio:'음악',video:'동영상',apk:'앱 설치 파일',cas:'앱 씨앗 파일',caw:'오디오 (.caw)',pdf:'PDF 문서',archive:'압축 파일',key:'USB 열쇠 파일',other:'파일'})[k]||'파일'; },
+  kindIcon:function(k){ return ({text:'doc',image:'image',audio:'music',video:'play',apk:'download',cas:'seed',caw:'music',pdf:'doc',archive:'storage',key:'lock',other:'doc'})[k]||'doc'; },
   protectedName:function(name){ return !!USB_SYS_NAMES[String(name||'').toLowerCase()]; },
   describe:function(loc, name){
     var k=this.kind(name), low=String(name||'').toLowerCase();
     return { loc:loc, name:name, kind:k, label:this.kindLabel(k), icon:this.kindIcon(k),
-      text:(k==='text'||k==='key'||k==='cas'), system:!!USB_SYS_NAMES[low], protected:!!USB_SYS_NAMES[low],
+      text:(k==='text'||k==='key'||k==='cas'||k==='caw'), system:!!USB_SYS_NAMES[low], protected:!!USB_SYS_NAMES[low],
       size:null, mtime:null, textVal:null };
   },
   readText:function(loc, name){
@@ -2768,11 +2791,12 @@ function getArt(i){
 }
 
 var CAS_SAMPLE_MEMO_TEXT='{"format": "cas", "version": 1, "id": "memo-pad", "name": "메모 패드", "author": "Carrot OS", "appVersion": "1.0.0", "desc": "가볍게 적어 두는 미니 메모장입니다. 할 일이나 생각을 빠르게 남겨 보세요. 메모는 이 화면을 닫으면 사라집니다.", "iconSvg": "<path d=\\"M6 3h9l4 4v14H6z\\"/><path d=\\"M15 3v4h4M9 12h7M9 16h5\\"/>", "grad": "linear-gradient(145deg,#fbbf24,#d97706)", "html": "<!doctype html>\\n<html lang=\\"ko\\"><head><meta charset=\\"utf-8\\"><meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\">\\n<style>\\n*{box-sizing:border-box}\\nhtml,body{height:100%;margin:0}\\nbody{font-family:\'Noto Sans CJK KR\',system-ui,sans-serif;background:#141416;color:#f5f5f7;display:flex;flex-direction:column;padding:18px 16px 16px;gap:12px}\\nh1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.02em}\\n.row{display:flex;gap:8px}\\ninput{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#1e1e22;color:#f5f5f7;font:inherit;font-size:14px;padding:0 12px;outline:none}\\ninput:focus{border-color:#f59e0b}\\n.row button{height:44px;padding:0 16px;border-radius:12px;border:0;background:#f59e0b;color:#1b1205;font:inherit;font-weight:700;font-size:14px}\\nul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;min-height:0}\\nli{display:flex;align-items:center;gap:10px;background:#1e1e22;border-radius:14px;padding:12px 12px 12px 14px;font-size:14px;line-height:1.5}\\nli span{flex:1;word-break:break-word}\\nli small{display:block;color:#8e8e96;font-size:11px;margin-top:2px}\\nli button{height:30px;padding:0 10px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.14);color:#b2b2bc;font-size:12px;font-weight:600}\\n.empty{color:#8e8e96;font-size:13px;text-align:center;padding:26px 0}\\n</style></head>\\n<body>\\n<h1>메모 패드</h1>\\n<div class=\\"row\\"><input id=\\"t\\" placeholder=\\"할 일이나 생각을 적어 두세요\\" autocomplete=\\"off\\" maxlength=\\"120\\"><button id=\\"a\\" type=\\"button\\">추가</button></div>\\n<ul id=\\"l\\"></ul>\\n<script>\\n(function(){\\n  var notes=[];\\n  var l=document.getElementById(\'l\'), t=document.getElementById(\'t\');\\n  function paint(){\\n    l.innerHTML=\'\';\\n    if(!notes.length){ var e=document.createElement(\'div\'); e.className=\'empty\'; e.textContent=\'아직 메모가 없습니다.\'; l.appendChild(e); return; }\\n    notes.forEach(function(n,i){\\n      var li=document.createElement(\'li\');\\n      var s=document.createElement(\'span\'); s.textContent=n.text;\\n      var sm=document.createElement(\'small\'); sm.textContent=n.time; s.appendChild(sm);\\n      var b=document.createElement(\'button\'); b.type=\'button\'; b.textContent=\'지움\';\\n      b.addEventListener(\'click\', function(){ notes.splice(i,1); paint(); });\\n      li.appendChild(s); li.appendChild(b); l.appendChild(li);\\n    });\\n  }\\n  function add(){\\n    var v=t.value.trim(); if(!v) return;\\n    var d=new Date(); var hh=(\'0\'+d.getHours()).slice(-2), mm=(\'0\'+d.getMinutes()).slice(-2);\\n    notes.unshift({text:v, time:hh+\':\'+mm});\\n    t.value=\'\'; paint(); t.focus();\\n  }\\n  document.getElementById(\'a\').addEventListener(\'click\', add);\\n  t.addEventListener(\'keydown\', function(e){ if(e.key===\'Enter\') add(); });\\n  paint();\\n})();\\n<\\/script>\\n</body></html>"}';
+var CAW_SAMPLE_SUNSET_TEXT="{\"format\":\"caw\",\"version\":1,\"id\":\"noeul-runner\",\"title\":\"노을 러너\",\"artist\":\"Carrot OS\",\"bpm\":120,\"duration\":12,\"grad\":\"linear-gradient(145deg,#fb923c,#e11d48)\",\"lyrics\":\"노을이 번지는 언덕 위에서\\n바람을 따라 걸어가\\n발끝에 물든 주황빛 길\\n오늘의 끝을 달려가\",\"audioType\":\"synth\",\"notes\":[{\"t\":0.0,\"d\":0.8,\"f\":65.41,\"w\":\"sine\",\"v\":0.3},{\"t\":0.0,\"d\":0.22,\"f\":130.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":0.0,\"d\":0.5,\"f\":659.26,\"w\":\"triangle\",\"v\":0.3},{\"t\":0.25,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.15},{\"t\":0.5,\"d\":0.22,\"f\":196.0,\"w\":\"triangle\",\"v\":0.2},{\"t\":0.5,\"d\":0.5,\"f\":783.99,\"w\":\"triangle\",\"v\":0.3},{\"t\":0.75,\"d\":0.22,\"f\":261.63,\"w\":\"triangle\",\"v\":0.15},{\"t\":1.0,\"d\":0.6,\"f\":130.81,\"w\":\"sine\",\"v\":0.2},{\"t\":1.0,\"d\":0.22,\"f\":196.0,\"w\":\"triangle\",\"v\":0.2},{\"t\":1.0,\"d\":0.25,\"f\":659.26,\"w\":\"triangle\",\"v\":0.3},{\"t\":1.25,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.15},{\"t\":1.25,\"d\":0.25,\"f\":587.33,\"w\":\"triangle\",\"v\":0.3},{\"t\":1.5,\"d\":0.22,\"f\":196.0,\"w\":\"triangle\",\"v\":0.2},{\"t\":1.5,\"d\":0.5,\"f\":523.25,\"w\":\"triangle\",\"v\":0.3},{\"t\":1.75,\"d\":0.22,\"f\":261.63,\"w\":\"triangle\",\"v\":0.15},{\"t\":2.0,\"d\":0.8,\"f\":55.0,\"w\":\"sine\",\"v\":0.3},{\"t\":2.0,\"d\":0.22,\"f\":110.0,\"w\":\"triangle\",\"v\":0.2},{\"t\":2.0,\"d\":0.5,\"f\":440.0,\"w\":\"triangle\",\"v\":0.3},{\"t\":2.25,\"d\":0.22,\"f\":130.81,\"w\":\"triangle\",\"v\":0.15},{\"t\":2.5,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":2.5,\"d\":0.5,\"f\":523.25,\"w\":\"triangle\",\"v\":0.3},{\"t\":2.75,\"d\":0.22,\"f\":220.0,\"w\":\"triangle\",\"v\":0.15},{\"t\":3.0,\"d\":0.6,\"f\":110.0,\"w\":\"sine\",\"v\":0.2},{\"t\":3.0,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":3.0,\"d\":0.5,\"f\":659.26,\"w\":\"triangle\",\"v\":0.3},{\"t\":3.25,\"d\":0.22,\"f\":130.81,\"w\":\"triangle\",\"v\":0.15},{\"t\":3.5,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":3.5,\"d\":0.5,\"f\":587.33,\"w\":\"triangle\",\"v\":0.3},{\"t\":3.75,\"d\":0.22,\"f\":220.0,\"w\":\"triangle\",\"v\":0.15},{\"t\":4.0,\"d\":0.8,\"f\":87.31,\"w\":\"sine\",\"v\":0.3},{\"t\":4.0,\"d\":0.22,\"f\":87.31,\"w\":\"triangle\",\"v\":0.2},{\"t\":4.0,\"d\":0.5,\"f\":523.25,\"w\":\"triangle\",\"v\":0.3},{\"t\":4.25,\"d\":0.22,\"f\":110.0,\"w\":\"triangle\",\"v\":0.15},{\"t\":4.5,\"d\":0.22,\"f\":130.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":4.5,\"d\":0.5,\"f\":440.0,\"w\":\"triangle\",\"v\":0.3},{\"t\":4.75,\"d\":0.22,\"f\":174.61,\"w\":\"triangle\",\"v\":0.15},{\"t\":5.0,\"d\":0.6,\"f\":87.31,\"w\":\"sine\",\"v\":0.2},{\"t\":5.0,\"d\":0.22,\"f\":130.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":5.0,\"d\":0.25,\"f\":523.25,\"w\":\"triangle\",\"v\":0.3},{\"t\":5.25,\"d\":0.22,\"f\":110.0,\"w\":\"triangle\",\"v\":0.15},{\"t\":5.25,\"d\":0.25,\"f\":587.33,\"w\":\"triangle\",\"v\":0.3},{\"t\":5.5,\"d\":0.22,\"f\":130.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":5.5,\"d\":0.5,\"f\":659.26,\"w\":\"triangle\",\"v\":0.3},{\"t\":5.75,\"d\":0.22,\"f\":174.61,\"w\":\"triangle\",\"v\":0.15},{\"t\":6.0,\"d\":0.8,\"f\":98.0,\"w\":\"sine\",\"v\":0.3},{\"t\":6.0,\"d\":0.22,\"f\":98.0,\"w\":\"triangle\",\"v\":0.2},{\"t\":6.0,\"d\":0.5,\"f\":587.33,\"w\":\"triangle\",\"v\":0.3},{\"t\":6.25,\"d\":0.22,\"f\":123.47,\"w\":\"triangle\",\"v\":0.15},{\"t\":6.5,\"d\":0.22,\"f\":146.83,\"w\":\"triangle\",\"v\":0.2},{\"t\":6.5,\"d\":0.5,\"f\":493.88,\"w\":\"triangle\",\"v\":0.3},{\"t\":6.75,\"d\":0.22,\"f\":196.0,\"w\":\"triangle\",\"v\":0.15},{\"t\":7.0,\"d\":0.6,\"f\":98.0,\"w\":\"sine\",\"v\":0.2},{\"t\":7.0,\"d\":0.22,\"f\":146.83,\"w\":\"triangle\",\"v\":0.2},{\"t\":7.0,\"d\":0.5,\"f\":392.0,\"w\":\"triangle\",\"v\":0.3},{\"t\":7.25,\"d\":0.22,\"f\":123.47,\"w\":\"triangle\",\"v\":0.15},{\"t\":7.5,\"d\":0.22,\"f\":146.83,\"w\":\"triangle\",\"v\":0.2},{\"t\":7.5,\"d\":0.25,\"f\":493.88,\"w\":\"triangle\",\"v\":0.3},{\"t\":7.75,\"d\":0.22,\"f\":196.0,\"w\":\"triangle\",\"v\":0.15},{\"t\":7.75,\"d\":0.25,\"f\":587.33,\"w\":\"triangle\",\"v\":0.3},{\"t\":8.0,\"d\":0.8,\"f\":65.41,\"w\":\"sine\",\"v\":0.3},{\"t\":8.0,\"d\":0.22,\"f\":130.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":8.0,\"d\":0.5,\"f\":659.26,\"w\":\"triangle\",\"v\":0.3},{\"t\":8.25,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.15},{\"t\":8.5,\"d\":0.22,\"f\":196.0,\"w\":\"triangle\",\"v\":0.2},{\"t\":8.5,\"d\":0.5,\"f\":783.99,\"w\":\"triangle\",\"v\":0.3},{\"t\":8.75,\"d\":0.22,\"f\":261.63,\"w\":\"triangle\",\"v\":0.15},{\"t\":9.0,\"d\":0.6,\"f\":130.81,\"w\":\"sine\",\"v\":0.2},{\"t\":9.0,\"d\":0.22,\"f\":196.0,\"w\":\"triangle\",\"v\":0.2},{\"t\":9.0,\"d\":0.5,\"f\":880.0,\"w\":\"triangle\",\"v\":0.3},{\"t\":9.25,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.15},{\"t\":9.5,\"d\":0.22,\"f\":196.0,\"w\":\"triangle\",\"v\":0.2},{\"t\":9.5,\"d\":0.5,\"f\":783.99,\"w\":\"triangle\",\"v\":0.3},{\"t\":9.75,\"d\":0.22,\"f\":261.63,\"w\":\"triangle\",\"v\":0.15},{\"t\":10.0,\"d\":0.8,\"f\":55.0,\"w\":\"sine\",\"v\":0.3},{\"t\":10.0,\"d\":0.22,\"f\":110.0,\"w\":\"triangle\",\"v\":0.2},{\"t\":10.0,\"d\":0.5,\"f\":659.26,\"w\":\"triangle\",\"v\":0.3},{\"t\":10.25,\"d\":0.22,\"f\":130.81,\"w\":\"triangle\",\"v\":0.15},{\"t\":10.5,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":10.5,\"d\":0.25,\"f\":587.33,\"w\":\"triangle\",\"v\":0.3},{\"t\":10.75,\"d\":0.22,\"f\":220.0,\"w\":\"triangle\",\"v\":0.15},{\"t\":10.75,\"d\":0.25,\"f\":523.25,\"w\":\"triangle\",\"v\":0.3},{\"t\":11.0,\"d\":0.6,\"f\":110.0,\"w\":\"sine\",\"v\":0.2},{\"t\":11.0,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":11.0,\"d\":0.5,\"f\":440.0,\"w\":\"triangle\",\"v\":0.3},{\"t\":11.25,\"d\":0.22,\"f\":130.81,\"w\":\"triangle\",\"v\":0.15},{\"t\":11.5,\"d\":0.22,\"f\":164.81,\"w\":\"triangle\",\"v\":0.2},{\"t\":11.5,\"d\":0.45,\"f\":523.25,\"w\":\"triangle\",\"v\":0.3},{\"t\":11.75,\"d\":0.22,\"f\":220.0,\"w\":\"triangle\",\"v\":0.15}]}";
 var FS_DATA={
   '문서':[
     { icon:'seed', name:'메모 패드.cas', kind:'cas', text:CAS_SAMPLE_MEMO_TEXT },
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.4.1 — 사용설명서\n\n'+
+'Carrot OS 2.4.2 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -2786,6 +2810,7 @@ var FS_DATA={
 '11. [스토어]에서 앱과 테마를 받아 설치하고 바탕 화면에 추가할 수 있습니다.\n\n'+
 '12. [설정 → 계정]이나 [당근톡 → 친구]의 [초대] 버튼으로 설치 링크와 초대 문구를 복사하거나 공유할 수 있습니다.\n\n'+
 '13. [파일 → 내 파일]에서 .cas(Carrot os App Seed) 파일을 누르거나 [.cas 가져오기]로 골라 앱을 설치할 수 있습니다.\n\n'+
+'14. [파일 → 음악]의 .caw(Carrot Audio Wave) 곡을 누르면 곡 정보 시트가 열리고, [라이브러리에 추가 및 재생]으로 음악 앱에서 들을 수 있습니다. .caw는 .mp3보다 더 가볍고 아티스트·커버·가사까지 담고 있습니다.\n\n'+
 '— Carrot OS'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
@@ -2800,12 +2825,15 @@ var FS_DATA={
     { icon:'music', name:'Coffee & Rain (내장)', kind:'track', track:0 },
     { icon:'music', name:'별빛 산책 (내장)', kind:'track', track:1 },
     { icon:'music', name:'오후의 창가 (내장)', kind:'track', track:2 },
+    { icon:'music', name:'노을 러너.caw', kind:'caw', text:CAW_SAMPLE_SUNSET_TEXT },
     { icon:'plus', name:'내 파일 불러오기…', kind:'act', act:'radio-files' },
     { icon:'doc', name:'음악_넣는법.txt', kind:'text', text:
 'USB에 노래 넣는 법\n\n'+
 '1. USB의 music 폴더에 mp3 / wav / m4a / ogg 파일을 넣습니다.\n'+
 '2. 음악 앱에서 [파일 추가]를 눌러 파일을 고릅니다.\n'+
 '3. 재생 목록에 추가되면 바로 재생됩니다.\n\n'+
+'.caw(Carrot Audio Wave) 곡은 [파일 → 음악]에서 곡을 누르고 [라이브러리에 추가 및 재생]을 고르면 음악 앱에 추가됩니다.\n'+
+'.mp3도 재생되지만, .caw는 당근 OS에 최적화돼 더 가볍고 아티스트·커버·가사까지 함께 담고 있습니다.\n\n'+
 '내장 음악 3곡은 인터넷 없이 재생됩니다.'}
   ],
   '사진':[
@@ -2902,6 +2930,8 @@ function mountFiles(body, w){
         '<button type="button" class="fx-tool pressable" id="fxNewFolder">'+ico('folder',15)+'새 폴더</button>'+
         '<button type="button" class="fx-tool pressable" id="fxCasImport">'+ico('seed',15)+'.cas 가져오기</button>'+
         '<input type="file" id="fxCasFile" accept=".cas,application/json" hidden>'+
+        '<button type="button" class="fx-tool pressable" id="fxCawImport">'+ico('music',15)+'.caw · .mp3 가져오기</button>'+
+        '<input type="file" id="fxCawFile" accept=".caw,.mp3,audio/*,application/json" hidden>'+
         '<button type="button" class="fx-tool pressable" id="fxUsbRefresh" hidden>'+ico('update',15)+'새로고침</button>'+
         '<span id="fxFolderActs" style="display:inline-flex;gap:6px"></span>'+
       '</div>'+
@@ -2960,7 +2990,7 @@ function mountFiles(body, w){
     });
     FilesStore.byFolder(cur).forEach(function(it){
       var row=document.createElement('div'); row.className='fitem'; row.setAttribute('data-file-id', it.id); row.style.cursor='pointer';
-      row.innerHTML='<span class="fic">'+ico(/\.cas$/i.test(it.name)?'seed':'doc',18)+'</span><span class="fname">'+esc(it.name)+'</span>';
+      row.innerHTML='<span class="fic">'+ico(/\.cas$/i.test(it.name)?'seed':(/\.caw$/i.test(it.name)?'music':'doc'),18)+'</span><span class="fname">'+esc(it.name)+'</span>';
       var more=document.createElement('button'); more.type='button'; more.className='fmore pressable'; more.setAttribute('aria-label','이름 변경'); more.innerHTML=ico('more',16);
       more.addEventListener('click', function(e){ e.stopPropagation(); renameFile(it); });
       row.appendChild(more);
@@ -2998,6 +3028,7 @@ function mountFiles(body, w){
   }
   function openUserFile(it){
     if(/\.cas$/i.test(String(it.name||''))){ Sfx.play('tap'); CasApps.openFromText(it.text||'', it.name); return; }
+    if(/\.caw$/i.test(String(it.name||''))){ Sfx.play('tap'); CawTracks.openFromText(it.text||'', it.name); return; }
     closeView(true);
     var v=document.createElement('div'); v.className='fx-view'; v.setAttribute('data-view','userfile'); v.setAttribute('data-file-id', it.id);
     v.innerHTML='<div class="fxv-head"><button type="button" class="mh-back pressable fxv-close" aria-label="닫기">'+ico('back',20)+'</button><span class="fxv-title"></span></div>'+
@@ -3108,6 +3139,7 @@ function mountFiles(body, w){
     Sfx.play('tap');
     if(it.kind==='text'){ showView(it.name, it.text, 'text'); return; }
     if(it.kind==='cas'){ CasApps.openFromText(it.text||CAS_SAMPLE_MEMO_TEXT, it.name); return; }
+    if(it.kind==='caw'){ CawTracks.openFromText(it.text||CAW_SAMPLE_SUNSET_TEXT, it.name); return; }
     if(it.kind==='art'){ showView(it.name, getArt(it.art), 'img'); return; }
     if(it.kind==='track'){ openApp('music'); Radio.playBuiltin(it.track); return; }
     if(it.kind==='act'){
@@ -3133,9 +3165,15 @@ function mountFiles(body, w){
     b.addEventListener('click', function(){ Sfx.play('tap'); CasApps.openFromText(CAS_SAMPLE_MEMO_TEXT, '메모 패드.cas'); });
     return b;
   }
+  function cawSampleRow(){
+    var b=document.createElement('button'); b.type='button'; b.className='fitem pressable'; b.setAttribute('data-caw-sample','1');
+    b.innerHTML='<span class="fic">'+ico('music',18)+'</span><span class="fmeta"><span class="fname">노을 러너.caw</span><span class="fsub">내장 샘플 · .caw Carrot Audio Wave</span></span>'+ico('chev',16,'fchev');
+    b.addEventListener('click', function(){ Sfx.play('tap'); CawTracks.openFromText(CAW_SAMPLE_SUNSET_TEXT, '노을 러너.caw'); });
+    return b;
+  }
   function appendCasSample(){
-    var g=document.createElement('div'); g.className='fx-group'; g.innerHTML='<span>내장 샘플</span><em>1</em>';
-    files.appendChild(g); files.appendChild(casSampleRow());
+    var g=document.createElement('div'); g.className='fx-group'; g.innerHTML='<span>내장 샘플</span><em>2</em>';
+    files.appendChild(g); files.appendChild(casSampleRow()); files.appendChild(cawSampleRow());
   }
   function usbConnectCard(){
     var inApp=Usb.has();
@@ -3234,6 +3272,7 @@ function mountFiles(body, w){
   }
   function openUsbFile(it){
     if(it.kind==='cas'){ Sfx.play('tap'); CasApps.openFromText(UsbFs.readText(it.loc, it.name), it.name); return; }
+    if(it.kind==='caw'){ Sfx.play('tap'); CawTracks.openFromText(UsbFs.readText(it.loc, it.name), it.name); return; }
     closeView(true);
     var v=document.createElement('div'); v.className='fx-view'; v.setAttribute('data-view','usbfile');
     v.setAttribute('data-usb-name', it.name); v.setAttribute('data-usb-loc', it.loc);
@@ -3383,6 +3422,28 @@ function mountFiles(body, w){
     fr.onerror=function(){ toast('파일을 읽지 못했습니다'); };
     fr.readAsText(f);
     casFi.value='';
+  });
+  /* 2.4.2: .caw(Carrot Audio Wave) · .mp3 오디오 가져오기 */
+  var cawFi=$('#fxCawFile', body), cawBtn=$('#fxCawImport', body);
+  cawBtn.addEventListener('click', function(){ Sfx.play('tap'); if(cawFi){ cawFi.value=''; cawFi.click(); } });
+  cawFi.addEventListener('change', function(){
+    var f=cawFi.files && cawFi.files[0]; if(!f) return;
+    var nm=String(f.name||'');
+    if(/\.caw$/i.test(nm) || !(/\.(mp3|wav|m4a|ogg|aac|flac|opus|webm)$/i.test(nm) || /^audio\//i.test(f.type||''))){
+      var fr=new FileReader();
+      fr.onload=function(){ CawTracks.openFromText(String(fr.result||''), nm); };
+      fr.onerror=function(){ toast('파일을 읽지 못했습니다'); };
+      fr.readAsText(f);
+    } else {
+      Radio.addLocalAudio(f);
+      var tries=8;
+      (function go(){
+        var ww=openApp('music');
+        if(!ww && tries-->0) setTimeout(go, 160);
+      })();
+      toast(nm+'을(를) 음악 앱에서 재생합니다');
+    }
+    cawFi.value='';
   });
   w.appState={ refresh:function(){ if(mode==='usb') renderUsb(true); else renderFiles(true); }, isUsb:function(){ return mode==='usb'; }, openUsb:function(){ setMode('usb'); } };
   showFolder('문서');
@@ -3947,7 +4008,7 @@ var Radio={
   session:null, srcs:[], timer:0, noise:null,
   audio:null, mediaSrc:null,
   playlist:[], idx:0, playing:false, offset:0, startAt:0, nextStep:0, nextTime:0, mode:'builtin',
-  vol:0.8, ui:null, raf:0, lastDraw:0, autoPaused:false,
+  vol:0.8, ui:null, raf:0, lastDraw:0, autoPaused:false, lyrOpen:true, cawNotes:null, cawIdx:0, cawDur:0,
   init:function(){
     this.playlist=[{kind:'builtin', ti:0},{kind:'builtin', ti:1},{kind:'builtin', ti:2}];
     this.idx=0; this.vol=clamp(Number(LS.get('radioVol', 0.8)), 0, 1); if(isNaN(this.vol)) this.vol=0.8;
@@ -3978,21 +4039,32 @@ var Radio={
   currentTitle:function(){
     var it=this.playlist[this.idx]; if(!it) return '';
     if(it.kind==='builtin') return RAW_TRACKS[it.ti].title;
+    if(it.kind==='caw'){ var ct=CawTracks.get(it.cawId); return ct?ct.title:'(.caw)'; }
     return String(it.name||'내 음악').replace(/\.[^.]+$/,'');
   },
   currentSub:function(){
     var it=this.playlist[this.idx]; if(!it) return '';
     if(it.kind==='builtin') return '내장 음악 · '+RAW_TRACKS[it.ti].sub;
-    return '내 파일'+(it.size?(' · '+fmtSize(it.size)):'');
+    if(it.kind==='caw'){
+      var ct=CawTracks.get(it.cawId); if(!ct) return '.caw';
+      return (ct.artist||'알 수 없음')+' · .caw '+(ct.audioType==='synth'?('신스'+(ct.bpm?(' '+ct.bpm+' BPM'):'')):'오디오');
+    }
+    return (it.artist||'로컬 음원')+' · 내 파일'+(it.size?(' · '+fmtSize(it.size)):'');
   },
   trackDur:function(){
     var it=this.playlist[this.idx]; if(!it) return 0;
     if(it.kind==='builtin') return RAW_TRACKS[it.ti].dur;
+    if(it.kind==='caw'){
+      var ct=CawTracks.get(it.cawId); if(!ct) return 0;
+      if(ct.audioType==='dataUrl'){ var ad=this.audio?this.audio.duration:0; if(isFinite(ad)&&ad>0) return ad; }
+      return ct.duration||0;
+    }
     var d=this.audio?this.audio.duration:0; return (isFinite(d)&&d>0)?d:0;
   },
   currentOffset:function(){
     var it=this.playlist[this.idx]; if(!it) return 0;
     if(it.kind==='builtin') return this.playing&&this.ctx ? clamp(this.ctx.currentTime-this.startAt, 0, RAW_TRACKS[it.ti].dur) : this.offset;
+    if(it.kind==='caw' && (this.mode==='caw-synth' || (this.mode!=='caw-data' && !this.audio))) return this.playing&&this.ctx ? clamp(this.ctx.currentTime-this.startAt, 0, this.cawDur||0) : this.offset;
     return (this.audio&&this.audio.currentTime)||0;
   },
   loadTrack:function(i, autoplay){
@@ -4004,6 +4076,16 @@ var Radio={
     if(it.kind==='builtin'){
       if(this.audio) try{ this.audio.pause(); }catch(e){}
       this.mode='builtin';
+    } else if(it.kind==='caw'){
+      var ct=CawTracks.get(it.cawId);
+      if(!ct){ this.mode='builtin'; this.playing=false; this.updateUI(); return; }
+      if(ct.audioType==='dataUrl'){
+        try{ this.audio.src=ct.audioData; this.audio.load(); }catch(e){}
+        this.mode='caw-data';
+      } else {
+        if(this.audio) try{ this.audio.pause(); }catch(e){}
+        this.mode='caw-synth';
+      }
     } else {
       try{ this.audio.src=it.url; this.audio.load(); }catch(e){}
       this.mode='file';
@@ -4016,9 +4098,18 @@ var Radio={
     if(c.state==='suspended') try{ c.resume(); }catch(e){}
     var it=this.playlist[this.idx];
     this.autoPaused=false;
-    if(it.kind==='file' || this.mode==='file'){
+    if(it.kind==='file'){
       this.mode='file';
       try{ var p=this.audio.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+    } else if(it.kind==='caw'){
+      var ct=CawTracks.get(it.cawId);
+      if(ct && ct.audioType==='dataUrl'){
+        this.mode='caw-data';
+        try{ var p2=this.audio.play(); if(p2&&p2.catch) p2.catch(function(){}); }catch(e){}
+      } else if(ct){
+        this.mode='caw-synth';
+        this.startCawSynth(this.offset);
+      }
     } else {
       this.mode='builtin';
       this.startBuiltin(this.offset);
@@ -4028,7 +4119,7 @@ var Radio={
   },
   pause:function(){
     if(!this.playing) return;
-    if(this.mode==='builtin'){ this.offset=this.currentOffset(); this.stopBuiltin(); }
+    if(this.mode==='builtin' || this.mode==='caw-synth'){ this.offset=this.currentOffset(); this.stopBuiltin(); }
     else { try{ this.audio.pause(); }catch(e){} this.offset=(this.audio&&this.audio.currentTime)||0; }
     this.playing=false; this.clearTimer();
     this.updateUI(); updateWidgets();
@@ -4040,9 +4131,16 @@ var Radio={
   seekTo:function(p){
     p=clamp(p,0,1);
     var it=this.playlist[this.idx]; if(!it) return;
-    if(it.kind==='file'){
+    if(it.kind==='file' || (it.kind==='caw' && this.mode==='caw-data')){
       var d=this.audio.duration; if(isFinite(d)&&d>0) try{ this.audio.currentTime=p*d; }catch(e){}
       this.paintProgress(); return;
+    }
+    if(it.kind==='caw'){
+      var ct=CawTracks.get(it.cawId); var cd=ct?ct.duration:0;
+      var co=p*Math.max(0.01, cd-0.08);
+      this.offset=co;
+      if(this.playing) this.startCawSynth(co); else this.updateUI();
+      return;
     }
     var t=RAW_TRACKS[it.ti]; var off=p*Math.max(0.01, t.dur-0.08);
     this.offset=off;
@@ -4074,6 +4172,43 @@ var Radio={
     var self=this;
     this.timer=setInterval(function(){ self.tickSched(); }, 55);
     this.tickSched();
+  },
+  /* ---- 2.4.2: .caw 신스 트랙 실시간 연주 ---- */
+  startCawSynth:function(offset){
+    var c=this.ctx; if(!c) return;
+    var it=this.playlist[this.idx]; if(!it||it.kind!=='caw') return;
+    var ct=CawTracks.get(it.cawId); if(!ct||ct.audioType!=='synth') return;
+    this.stopBuiltin();
+    this.mode='caw-synth';
+    this.session=c.createGain(); this.session.gain.value=1; this.session.connect(this.warm);
+    this.cawNotes=ct.notes||[]; this.cawDur=ct.duration||12;
+    this.offset=clamp(offset||0, 0, Math.max(0, this.cawDur-0.05));
+    this.startAt=c.currentTime-this.offset;
+    var ni=0; while(ni<this.cawNotes.length && this.cawNotes[ni].t < this.offset-0.02) ni++;
+    this.cawIdx=ni;
+    var self=this;
+    this.timer=setInterval(function(){ self.tickCaw(); }, 55);
+    this.tickCaw();
+  },
+  tickCaw:function(){
+    if(!this.playing || this.mode!=='caw-synth' || !this.ctx) return;
+    var notes=this.cawNotes||[], now=this.ctx.currentTime;
+    while(this.cawIdx<notes.length && (this.startAt+notes[this.cawIdx].t) < now+0.22){
+      var n=notes[this.cawIdx++];
+      var when=Math.max(now+0.005, this.startAt+n.t);
+      try{ this.voiceCaw(n, when); }catch(e){}
+    }
+    if(now-this.startAt >= this.cawDur){ this.next(true); }
+  },
+  voiceCaw:function(n, t){
+    var c=this.ctx, g=c.createGain(); g.connect(this.session);
+    var dur=Math.max(0.06, Number(n.d)||0.2), vel=clamp(Number(n.v)||0.25, 0.02, 1);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(Math.max(0.0002, vel*0.34), t+Math.min(0.025, dur*0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    var o=c.createOscillator(); o.type=CAW_WAVES[n.w]?n.w:'triangle'; o.frequency.value=clamp(Number(n.f)||440, 20, 12000);
+    o.connect(g); o.start(t); o.stop(t+dur+0.06);
+    this.srcs.push(o);
   },
   tickSched:function(){
     if(!this.playing || this.mode!=='builtin' || !this.ctx) return;
@@ -4181,7 +4316,20 @@ var Radio={
     u.title.textContent=this.currentTitle();
     u.sub.textContent=this.currentSub();
     u.playBtn.innerHTML=this.playing?ico('pause',26):ico('play',26);
-    u.art.setAttribute('data-t', it.kind==='builtin'?String(it.ti):'file');
+    if(it.kind==='caw'){
+      var ct=CawTracks.get(it.cawId);
+      u.art.setAttribute('data-t','caw'); u.art.style.background=ct?ct.grad:''; u.art.innerHTML=ico('music',36);
+    } else {
+      u.art.setAttribute('data-t', it.kind==='builtin'?String(it.ti):'file'); u.art.style.background=''; u.art.innerHTML=ico('music',36);
+    }
+    if(u.lyrBox){
+      var lct=(it.kind==='caw')?CawTracks.get(it.cawId):null;
+      var hasLyr=!!(lct && lct.lyrics);
+      if(u.lyrHead) u.lyrHead.style.display=hasLyr?'':'none';
+      if(u.lyrBtn) u.lyrBtn.textContent=this.lyrOpen?'가사 숨기기':'가사 보기';
+      u.lyrBox.style.display=(hasLyr && this.lyrOpen)?'':'none';
+      u.lyrBox.textContent=hasLyr?lct.lyrics:'';
+    }
     var self=this;
     if(u.list) $$('.mu-item', u.list).forEach(function(b){ b.classList.toggle('on', Number(b.getAttribute('data-i'))===self.idx); });
     this.paintProgress();
@@ -4229,7 +4377,7 @@ var Radio={
     var self=this; this.raf=requestAnimationFrame(function(t){ self.vizLoop(t); });
   },
   onHidden:function(){
-    if(this.playing && this.mode==='builtin'){ this.autoPaused=true; this.pause(); }
+    if(this.playing && (this.mode==='builtin' || this.mode==='caw-synth')){ this.autoPaused=true; this.pause(); }
     if(this.raf){ cancelAnimationFrame(this.raf); this.raf=0; }
   },
   onVisible:function(){
@@ -4258,13 +4406,67 @@ var Radio={
     u.list.innerHTML='';
     var self=this;
     this.playlist.forEach(function(it, i){
+      var ct=(it.kind==='caw')?CawTracks.get(it.cawId):null;
+      if(it.kind==='caw' && !ct) return;
+      var nm=it.kind==='builtin'?RAW_TRACKS[it.ti].title:(it.kind==='caw'?ct.title:String(it.name||'내 음악').replace(/\.[^.]+$/,''));
+      var tag=it.kind==='builtin'?'내장':(it.kind==='caw'?'.caw':'로컬 음원');
+      var row=document.createElement('div'); row.className='mu-row';
       var b=document.createElement('button'); b.type='button'; b.className='mu-item pressable'+(i===self.idx?' on':''); b.setAttribute('data-i', i);
-      var nm=it.kind==='builtin'?RAW_TRACKS[it.ti].title:String(it.name||'내 음악').replace(/\.[^.]+$/,'');
-      var tag=it.kind==='builtin'?'내장':'내 파일';
+      if(it.kind==='caw') b.setAttribute('data-caw-id', it.cawId);
       b.innerHTML='<span class="mi-n">'+esc(nm)+'</span><span class="mi-tag">'+tag+'</span>';
       b.addEventListener('click', function(){ Sfx.play('tap'); self.loadTrack(i, true); });
-      u.list.appendChild(b);
+      row.appendChild(b);
+      if(it.kind==='caw'){
+        var del=document.createElement('button'); del.type='button'; del.className='mu-del pressable'; del.setAttribute('data-caw-del', it.cawId); del.setAttribute('aria-label', nm+' 라이브러리에서 삭제');
+        del.innerHTML=ico('trash',16);
+        del.addEventListener('click', function(e){
+          e.stopPropagation();
+          askDialog({ title:'트랙 삭제', message:'"'+ct.title+'" 곡을 .caw 라이브러리에서 삭제하시겠습니까?', ok:'삭제', cancel:'취소', danger:true }).then(function(yes){
+            if(!yes) return;
+            Sfx.play('ok');
+            Radio.removeCawTrack(ct.id);
+            toast(ct.title+'을(를) 라이브러리에서 삭제했습니다');
+          });
+        });
+        row.appendChild(del);
+      }
+      u.list.appendChild(row);
     });
+  },
+  syncCaw:function(){
+    var lib=CawTracks.list(); var cur=this.playlist[this.idx];
+    var out=[], seen={};
+    this.playlist.forEach(function(it){
+      if(it.kind==='caw'){ if(CawTracks.get(it.cawId) && !seen[it.cawId]){ seen[it.cawId]=1; out.push(it); } }
+      else out.push(it);
+    });
+    lib.forEach(function(t){ if(!seen[t.id]) out.push({ kind:'caw', cawId:t.id }); });
+    this.playlist=out;
+    if(cur){
+      var ni=-1; for(var i=0;i<out.length;i++){ if(out[i]===cur){ ni=i; break; } }
+      if(ni>=0) this.idx=ni;
+    }
+    if(this.idx>=out.length) this.idx=0;
+    if(this.ui){ this.renderList(); this.updateUI(); }
+  },
+  removeCawTrack:function(id){
+    var cur=this.playlist[this.idx];
+    var wasCur=!!(cur && cur.kind==='caw' && cur.cawId===id);
+    if(wasCur){ this.pause(); }
+    CawTracks.remove(id);
+    this.syncCaw();
+    if(wasCur){
+      this.offset=0; this.playing=false; this.mode='builtin'; this.stopBuiltin(); if(this.audio) try{ this.audio.pause(); }catch(e){}
+      this.updateUI();
+    }
+  },
+  addLocalAudio:function(file){
+    this.ensureCtx();
+    var rec={ kind:'file', name:file.name, size:file.size, url:URL.createObjectURL(file), artist:'로컬 음원' };
+    this.playlist.push(rec);
+    if(this.ui) this.renderList();
+    this.loadTrack(this.playlist.length-1, true);
+    return rec;
   },
   pickFiles:function(){ if(this.ui && this.ui.fileInput){ this.ui.fileInput.value=''; this.ui.fileInput.click(); } }
 };
@@ -4279,6 +4481,8 @@ function mountMusic(body, w){
       '<canvas id="muViz" width="300" height="44"></canvas>'+
       '<div class="mu-seek" id="muSeek"><i><span id="muSeekFill" style="display:block;height:100%;width:0;background:var(--accent);position:absolute;left:0;top:0;border-radius:99px"></span></i></div>'+
       '<div class="mu-time"><span id="muCur">0:00</span><span id="muTot">0:00</span></div>'+
+      '<div class="mu-lyrhead" id="muLyrHead" style="display:none"><span>가사</span><button type="button" class="mu-lyrbtn pressable" id="muLyrBtn">가사 보기</button></div>'+
+      '<div class="mu-lyrics" id="muLyrics" style="display:none"></div>'+
       '<div class="mu-ctl">'+
         '<button type="button" class="mu-btn pressable" id="muPrev" aria-label="이전 곡">'+ico('prev',22)+'</button>'+
         '<button type="button" class="mu-play pressable" id="muPlay" aria-label="재생 또는 일시정지"></button>'+
@@ -4286,16 +4490,17 @@ function mountMusic(body, w){
       '</div>'+
       '<div class="mu-vol"><span>'+ico('vollo',17)+'</span><input type="range" class="rng" id="muVol" min="0" max="100" aria-label="볼륨"><span>'+ico('volhi',17)+'</span></div>'+
       '<button type="button" class="mu-add pressable" id="muAdd">'+ico('plus',16)+'파일 추가</button>'+
+      '<div class="mu-note">.mp3도 재생되지만, .caw는 당근 OS에 맞게 최적화된 오디오 파일이라 더 가볍고 아티스트·커버·가사까지 함께 담겨 있어요. [파일]의 [.caw · .mp3 가져오기]나 음악 목록의 .caw 곡을 눌러 추가할 수 있어요.</div>'+
       '<div id="muList"></div>'+
-      '<input type="file" id="muFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" multiple hidden>'+
+      '<input type="file" id="muFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.caw" multiple hidden>'+
     '</div></div>';
   var cv=$('#muViz', body);
   var u={ canvas:cv, gctx:cv.getContext('2d'), art:$('#muArt',body), title:$('#muTitle',body), sub:$('#muSub',body),
     seek:$('#muSeek',body), seekFill:$('#muSeekFill',body), tCur:$('#muCur',body), tTot:$('#muTot',body), playBtn:$('#muPlay',body), list:$('#muList',body),
-    fileInput:$('#muFile',body), vol:$('#muVol',body) };
+    fileInput:$('#muFile',body), vol:$('#muVol',body), lyrHead:$('#muLyrHead',body), lyrBtn:$('#muLyrBtn',body), lyrBox:$('#muLyrics',body) };
   Radio.ui=u;
   u.vol.value=String(Math.round(Radio.vol*100));
-  Radio.renderList();
+  Radio.syncCaw();
   Radio.updateUI();
   if(Radio.playing){ Radio.kickViz(); } else Radio.drawIdle();
 
@@ -4303,7 +4508,15 @@ function mountMusic(body, w){
   $('#muPrev',body).addEventListener('click', function(){ Sfx.play('tap'); Radio.prev(); });
   $('#muNext',body).addEventListener('click', function(){ Sfx.play('tap'); Radio.next(); });
   $('#muAdd',body).addEventListener('click', function(){ Sfx.play('tap'); u.fileInput.value=''; u.fileInput.click(); });
-  u.fileInput.addEventListener('change', function(){ if(u.fileInput.files && u.fileInput.files.length) Radio.addFiles(u.fileInput.files); });
+  u.lyrBtn.addEventListener('click', function(){ Sfx.play('tap'); Radio.lyrOpen=!Radio.lyrOpen; Radio.updateUI(); });
+  u.fileInput.addEventListener('change', function(){
+    var fs=u.fileInput.files; if(!fs||!fs.length) return;
+    var cawF=null, aud=[];
+    for(var i=0;i<fs.length;i++){ if(/\.caw$/i.test(fs[i].name||'')){ if(!cawF) cawF=fs[i]; } else aud.push(fs[i]); }
+    if(aud.length) Radio.addFiles(aud);
+    if(cawF){ var fr=new FileReader(); fr.onload=function(){ CawTracks.openFromText(String(fr.result||''), cawF.name); }; fr.readAsText(cawF); }
+    u.fileInput.value='';
+  });
   u.vol.addEventListener('input', function(){ Radio.setVol(Number(u.vol.value)/100); });
   u.seek.addEventListener('pointerdown', function(e){ var r=u.seek.getBoundingClientRect(); Radio.seekTo((e.clientX-r.left)/r.width); });
   return {};
@@ -7599,6 +7812,155 @@ var CasApps={
   }
 };
 
+
+/* ============================================================
+   2.4.2: .caw(Carrot Audio Wave) — 당근 OS 전용 오디오 파일
+   .mp3도 재생되지만 .caw는 당근 OS에 최적화돼 있고(가벼운 JSON 신스),
+   아티스트·커버·가사 정보까지 함께 담는다.
+   ============================================================ */
+var CAW_STORE_KEY='cawTracks';
+var CAW_DEF_GRAD='linear-gradient(145deg,#fb923c,#e11d48)';
+var CAW_WAVES={sine:1,square:1,sawtooth:1,triangle:1};
+var CawTracks={
+  list:function(){ var a=LS.get(CAW_STORE_KEY, []); return Array.isArray(a)?a:[]; },
+  save:function(a){ return LS.set(CAW_STORE_KEY, a); },
+  get:function(id){ var a=this.list(); for(var i=0;i<a.length;i++){ if(a[i] && a[i].id===id) return a[i]; } return null; },
+  cleanText:function(v, max){ return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0, max||80); },
+  validId:function(id){ return /^[a-z0-9][a-z0-9._-]{1,39}$/.test(String(id||'')); },
+  slugId:function(s){
+    var id=String(s||'').toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^[-.]+|[-.]+$/g,'').slice(0,36);
+    if(!this.validId(id)) id='caw-'+Date.now().toString(36);
+    return id;
+  },
+  safeGrad:function(g){ g=String(g||''); return /^linear-gradient\([^;"'<>{}]{1,160}\)$/.test(g)?g:CAW_DEF_GRAD; },
+  label:function(t){
+    if(t.audioType==='synth') return '신스'+(t.bpm?(' · '+t.bpm+' BPM'):'')+' · '+((t.notes||[]).length)+'음';
+    return '오디오 파일';
+  },
+  parse:function(text){
+    var bad={ok:false, error:'파일을 읽을 수 없습니다. .caw(Carrot Audio Wave) 파일인지 확인해 주세요.'};
+    var o=null;
+    try{ o=JSON.parse(String(text==null?'':text)); }catch(e){ return bad; }
+    if(!o || typeof o!=='object' || Array.isArray(o)) return bad;
+    if(String(o.format||'')!=='caw') return {ok:false, error:'당근 OS 오디오(.caw) 파일이 아닙니다.'};
+    if(Number(o.version)!==1) return {ok:false, error:'이 버전에서 지원하지 않는 .caw 파일입니다.'};
+    var title=this.cleanText(o.title,60);
+    if(!title) return {ok:false, error:'곡 제목(title)이 비어 있습니다.'};
+    var id=String(o.id||'').trim().toLowerCase();
+    if(!this.validId(id)) id=this.slugId(id||title);
+    var artist=this.cleanText(o.artist,40)||'알 수 없음';
+    var bpm=Number(o.bpm); if(!isFinite(bpm)||bpm<20||bpm>400) bpm=0;
+    var arr=Array.isArray(o.notes)?o.notes:[];
+    var audioType=String(o.audioType||'');
+    if(audioType!=='dataUrl' && audioType!=='synth') audioType=(!arr.length && o.audioData)?'dataUrl':'synth';
+    if(audioType==='synth' && !arr.length && o.audioData) audioType='dataUrl';
+    var lyrics=String(o.lyrics==null?'':o.lyrics).replace(/\r\n/g,'\n').slice(0,4000).trim();
+    var track={ format:'caw', version:1, id:id, title:title, artist:artist, bpm:bpm, grad:this.safeGrad(o.grad), lyrics:lyrics, audioType:audioType };
+    if(audioType==='dataUrl'){
+      var ad=String(o.audioData||'');
+      if(!/^data:audio\/(mpeg|mp3|wav|wave|x-wav|ogg|webm|mp4|m4a|x-m4a|aac)[;,]/i.test(ad)) return {ok:false, error:'오디오 데이터(audioData)가 올바르지 않습니다.'};
+      if(ad.length>3500000) return {ok:false, error:'오디오 파일이 너무 큽니다. (약 2.5MB 이하만 넣을 수 있어요)'};
+      var dd=Number(o.duration); if(!isFinite(dd)||dd<=0) dd=0;
+      track.audioData=ad; track.notes=[]; track.duration=Math.round(clamp(dd, 0, 1200)*100)/100;
+    } else {
+      if(!arr.length) return {ok:false, error:'연주할 음(notes)이 없습니다.'};
+      if(arr.length>4000) arr=arr.slice(0,4000);
+      var notes=[];
+      for(var i=0;i<arr.length;i++){
+        var n=arr[i]; if(!n || typeof n!=='object') continue;
+        var nt=Number(n.t), nd=Number(n.d), nf=Number(n.f), nv=Number(n.v), nw=String(n.w||'triangle').toLowerCase();
+        if(!isFinite(nt)||!isFinite(nd)||!isFinite(nf)) continue;
+        if(nt<0||nt>3600||nd<=0||nd>16||nf<20||nf>12000) continue;
+        if(!CAW_WAVES[nw]) nw='triangle';
+        if(!isFinite(nv)||nv<=0) nv=0.25; nv=clamp(nv, 0.02, 1);
+        notes.push({ t:Math.round(nt*1000)/1000, d:Math.round(nd*1000)/1000, f:Math.round(nf*100)/100, w:nw, v:Math.round(nv*100)/100 });
+      }
+      if(!notes.length) return {ok:false, error:'연주할 음(notes)이 없습니다.'};
+      notes.sort(function(a,b){ return a.t-b.t; });
+      var maxEnd=0; for(var j=0;j<notes.length;j++){ if(notes[j].t+notes[j].d>maxEnd) maxEnd=notes[j].t+notes[j].d; }
+      var d0=Number(o.duration); if(!isFinite(d0)||d0<=0) d0=maxEnd;
+      d0=Math.min(Math.max(d0, maxEnd, 0.5), 600);
+      track.notes=notes; track.duration=Math.round(d0*100)/100;
+    }
+    return {ok:true, track:track};
+  },
+  openFromText:function(text, sourceName){
+    var r=this.parse(text);
+    if(!r.ok){
+      try{ Sfx.play('err'); }catch(e){}
+      askDialog({ title:'열 수 없습니다', message:r.error, ok:'확인', cancel:false });
+      return false;
+    }
+    this.openSheet(r.track, sourceName||'');
+    return true;
+  },
+  openSheet:function(t, sourceName){
+    if(hasActiveDialog() || document.getElementById('cawSheet')) return;
+    var inLib=!!this.get(t.id);
+    var durTxt=fmtTime(t.duration||0);
+    var layer=document.createElement('div'); layer.className='sheet-layer'; layer.id='cawSheet';
+    layer.innerHTML='<div class="sheet caw-sheet" role="dialog" aria-modal="true" aria-label=".caw 곡 정보">'+
+      '<div class="sheet-grip"></div>'+
+      '<div class="caw-head"><span class="caw-cover" style="background:'+esc(this.safeGrad(t.grad))+'">'+ico('music',32)+'</span>'+
+        '<div class="caw-meta"><span class="caw-badge">.caw · Carrot Audio Wave</span><b>'+esc(t.title)+'</b><span>'+esc(t.artist)+'</span><span>'+esc(durTxt+' · '+this.label(t))+'</span></div></div>'+
+      (t.lyrics?('<div class="caw-lyrlabel">가사</div><div class="caw-lyrics">'+esc(t.lyrics)+'</div>'):'')+
+      '<div class="caw-note">'+ico('info',15)+'<span>.mp3도 음악 앱에서 재생되지만, .caw는 당근 OS에 최적화돼 더 가볍고 아티스트·커버·가사까지 함께 담긴 오디오 파일이에요.</span></div>'+
+      '<div class="cas-acts">'+
+        '<button type="button" class="pill ghost pressable" data-caw-act="cancel">닫기</button>'+
+        (inLib?'<button type="button" class="pill danger pressable" data-caw-act="remove">라이브러리에서 빼기</button>':'')+
+        '<button type="button" class="pill accent pressable" data-caw-act="add">'+(inLib?'음악에서 재생':'라이브러리에 추가 및 재생')+'</button>'+
+      '</div>'+
+    '</div>';
+    var closed=false;
+    function close(){ if(closed) return; closed=true; document.removeEventListener('keydown', key, true); Invite.closeSheet(layer); }
+    function key(e){ if(e.key==='Escape'){ e.preventDefault(); close(); } }
+    document.addEventListener('keydown', key, true);
+    layer.addEventListener('pointerdown', function(e){ if(e.target===layer) close(); });
+    layer.addEventListener('click', function(e){
+      var b=e.target.closest('[data-caw-act]'); if(!b) return;
+      var act=b.getAttribute('data-caw-act');
+      if(act==='cancel'){ try{ Sfx.play('tap'); }catch(err){} close(); return; }
+      if(act==='remove'){
+        try{ Sfx.play('ok'); }catch(err){}
+        Radio.removeCawTrack(t.id); close(); toast(t.title+'을(를) 라이브러리에서 뺐습니다'); return;
+      }
+      if(act==='add'){ try{ Sfx.play('ok'); }catch(err){} close(); CawTracks.addAndPlay(t); return; }
+    });
+    document.body.appendChild(layer);
+    InputLock.shield(280);
+  },
+  add:function(t){
+    var a=this.list(), idx=-1, now=new Date().toISOString();
+    for(var i=0;i<a.length;i++){ if(a[i] && a[i].id===t.id){ idx=i; break; } }
+    var rec={ format:'caw', version:1, id:t.id, title:t.title, artist:t.artist, bpm:t.bpm||0, duration:t.duration||0,
+      grad:this.safeGrad(t.grad), lyrics:t.lyrics||'', audioType:t.audioType,
+      audioData:(t.audioType==='dataUrl'?(t.audioData||''):''), notes:(t.audioType==='synth'?(t.notes||[]):[]),
+      addedAt:(idx>=0 && a[idx].addedAt)?a[idx].addedAt:now };
+    if(idx>=0) a[idx]=rec; else a.push(rec);
+    if(!this.save(a)) return {ok:false, error:'저장 공간이 부족해 라이브러리에 추가하지 못했습니다.'};
+    Radio.syncCaw();
+    return {ok:true, updated:idx>=0, track:rec};
+  },
+  addAndPlay:function(t){
+    var r=this.add(t);
+    if(!r.ok){ toast(r.error||'라이브러리에 추가하지 못했습니다'); return; }
+    var tries=8;
+    function go(){
+      var w=openApp('music');
+      if(!w && tries-->0){ setTimeout(go, 160); return; }
+      var idx=-1;
+      for(var i=0;i<Radio.playlist.length;i++){ var it=Radio.playlist[i]; if(it.kind==='caw' && it.cawId===t.id){ idx=i; break; } }
+      if(idx>=0) Radio.loadTrack(idx, true);
+    }
+    setTimeout(go, 40);
+  },
+  remove:function(id){
+    var a=this.list().filter(function(t){ return t && t.id!==id; });
+    this.save(a);
+    return true;
+  }
+};
+
 /* ============================================================
    init
    ============================================================ */
@@ -7610,7 +7972,7 @@ window.CarrotOS={
   FilesStore:FilesStore, PhoneStore:PhoneStore, MsgStore:MsgStore, askDialog:askDialog, askForm:askForm, runAnimPreview:runAnimPreview,
   Store:{ catalog:STORE_CATALOG, data:storeData, installed:storeIsInstalled },
   TalkStore:TalkStore, TimerStore:TimerStore, CalcPlus:CalcPlus, AccountStore:AccountStore, CloudAuth:CloudAuth,
-  CloudTalk:CloudTalk, Notif:Notif, Invite:Invite, CasApps:CasApps
+  CloudTalk:CloudTalk, Notif:Notif, Invite:Invite, CasApps:CasApps, CawTracks:CawTracks
 };
 
 /* 2.4: 예전에 기기에 남아 있던 기본 예시 대화/연락처(정확히 시드 ID와 일치하는 항목)만 1회 정리한다.
@@ -7641,6 +8003,7 @@ function initOS(){
   }
   Diary.load();
   Radio.init();
+  Radio.syncCaw();
   if(Usb.has()){
     try{ if(typeof CarrotNative.isBiometricGate==='function'){ settings.bio=String(CarrotNative.isBiometricGate())==='true'; } }catch(e){}
     try{ if(Usb.hasFn('isSecureScreen')) settings.protectRecents=String(CarrotNative.isSecureScreen())==='true'; }catch(e){}

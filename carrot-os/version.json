@@ -1,21 +1,21 @@
 {
   "app": "carrot-os",
-  "version": "2.4.1",
-  "webVersion": "2.4.1",
-  "webVersionCode": 2004001,
+  "version": "2.4.2",
+  "webVersion": "2.4.2",
+  "webVersionCode": 2004002,
   "minApkVersionCode": 6,
   "minVersion": "2.4.0",
   "buildDate": "2026-12-31",
   "changelog": [
-    "설정 → 계정과 당근톡 친구 화면에 초대 버튼을 추가했습니다 (당근 OS 설치 링크와 당근톡 초대 문구를 복사·공유)",
-    "초대 문구나 ?add=아이디 링크로 받은 @아이디를 당근톡 친구 추가 칸에 바로 채워 줍니다",
-    "새 앱 설치 파일 .cas(Carrot os App Seed)를 내 파일에서 눌러 설치하거나 .cas 가져오기로 고를 수 있습니다",
-    ".cas 앱은 홈 화면에 아이콘이 생기고 격리된 화면에서 실행되며, 길게 눌러 제거하거나 설정 → 앱에서 지울 수 있습니다",
-    "내 파일에 테스트용 샘플 메모 패드.cas를 넣었습니다"
+    "당근 OS 전용 오디오 파일 .caw(Carrot Audio Wave)를 추가했습니다 — .mp3보다 더 가볍고 아티스트·커버·가사까지 함께 담는 오디오 형식입니다",
+    "파일 → 음악과 내 파일(USB)의 샘플 노을 러너.caw를 누르면 곡 정보 시트가 열리고 [라이브러리에 추가 및 재생]으로 음악 앱에서 바로 들을 수 있습니다",
+    "음악 앱에 .caw 트랙 라이브러리를 연결했습니다 — 재생·일시정지·진행 바·가사 보기·삭제, 신스 트랙은 실시간 이퀄라이저와 함께 연주됩니다",
+    "파일의 [.caw · .mp3 가져오기] 버튼으로 .caw 파일과 .mp3도 가져와 바로 재생할 수 있습니다 (.mp3는 파일명이 제목, 아티스트는 로컬 음원)",
+    "이전 기능([초대] 버튼, .cas 앱 씨앗 설치, 상단 알림, 실시간 당근톡)은 그대로 유지됩니다"
   ],
   "notes": [
-    "Carrot OS 2.4.1 (웹 핫 업데이트 · APK는 그대로)",
-    "초대 버튼과 .cas 앱 씨앗 설치 기능을 담았습니다"
+    "Carrot OS 2.4.2 (웹 핫 업데이트 · APK는 그대로)",
+    ".caw(Carrot Audio Wave) 오디오 파일과 음악 앱 연동을 담았습니다"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
   "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",
