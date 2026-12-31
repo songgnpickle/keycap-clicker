@@ -920,6 +920,29 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .bk-stage{flex:1;min-height:0;margin:0 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line2);overflow:hidden;display:flex}
 .bk-stage canvas{display:block;touch-action:none}
 .bk-ctl{flex:none;display:flex;justify-content:center;padding:12px 12px calc(14px + env(safe-area-inset-bottom,0px))}
+
+/* ---- 2.2.0: 로컬 계정 화면 · 계정 로그인 게이트 ---- */
+.acc-head{display:flex;align-items:center;gap:12px;padding:16px}
+.acc-ava{width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,var(--accent-hi),var(--accent));display:grid;place-items:center;color:#fff;flex:none}
+.acc-who{flex:1;min-width:0}
+.acc-who b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-who span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-badge{flex:none;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:999px}
+#acctGate{position:fixed;inset:0;z-index:245;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:var(--bg);color:var(--text)}
+#acctGate[hidden]{display:none}
+.ag-in{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center}
+.ag-emblem{width:46px;height:46px;color:var(--accent);margin-bottom:10px}
+.ag-emblem svg{width:100%;height:100%}
+.ag-title{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.ag-sub{font-size:13px;color:var(--muted);margin:6px 0 16px;text-align:center;line-height:1.5}
+.ag-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.ag-list:empty{display:none}
+.ag-chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600}
+.ag-chip.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.ag-form{width:100%;display:flex;flex-direction:column;gap:8px}
+.ag-go{width:100%;height:46px;margin-top:2px}
+.ag-links{display:flex;gap:18px;margin-top:8px}
+.ag-links .linkbtn{margin-top:8px}
 </style>
 </head>
 <body data-theme="orange" class="dark">
@@ -1027,6 +1050,24 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
   <button class="linkbtn" id="lockForgot" type="button" hidden>PIN을 잊으셨습니까?</button>
 </div>
 
+<div id="acctGate" hidden>
+  <div class="ag-in">
+    <div class="ag-emblem" id="agEmblem"></div>
+    <div class="ag-title">계정 로그인</div>
+    <div class="ag-sub" id="agSub">이 기기에 저장된 계정으로 로그인하세요.</div>
+    <div class="ag-list" id="agList"></div>
+    <div class="ag-form">
+      <input class="inp" id="agUser" placeholder="아이디" autocomplete="off" spellcheck="false">
+      <input class="inp" id="agPass" type="password" placeholder="비밀번호" autocomplete="off">
+      <button class="pill accent pressable ag-go" id="agLogin" type="button">로그인</button>
+    </div>
+    <div class="ag-links">
+      <button class="linkbtn" id="agSignup" type="button">회원가입</button>
+      <button class="linkbtn" id="agSkip" type="button">계정 없이 계속</button>
+    </div>
+  </div>
+</div>
+
 <div id="boot" hidden>
   <div class="boot-in">
     <div class="boot-emblem" id="bootEmblem"></div>
@@ -1039,9 +1080,9 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.1.5
+   Carrot OS 2.2.0
    ============================================================ */
-var APP_VERSION='2.1.5';
+var APP_VERSION='2.2.0';
 var APP_BUILD='2026-12-31';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 var LS_PREFIX='carrotOS.v1.';
@@ -1100,7 +1141,7 @@ var DEF_SETTINGS={
   name:'김송근', homeCols:4, wgClock:true, wgMusic:true,
   contrast:false, clock24:true, showSeconds:false, dateFmt:'ko', bio:false,
   ease:'easeOutCubic', sfxProfile:'tick', protectRecents:true, blurRecents:true,
-  gesturePull:true, usbAutoClose:true, storeTheme:''
+  gesturePull:true, usbAutoClose:true, storeTheme:'', allowScreenshot:false
 };
 var settings=Object.assign({}, DEF_SETTINGS, LS.get('settings', {})||{});
 if(typeof settings.pin!=='string') settings.pin='';
@@ -1325,6 +1366,12 @@ var Usb={
   canHotUpdate:function(){ return this.hasFn('downloadHotUpdate'); },
   setSecure:function(v){ if(this.hasFn('setSecureScreen')){ try{ CarrotNative.setSecureScreen(!!v); }catch(e){} } },
   setUsbAutoClose:function(v){ if(this.hasFn('setUsbAutoClose')){ try{ CarrotNative.setUsbAutoClose(!!v); }catch(e){} } },
+  /* 2.2: 화면 캡처 허용(FLAG_SECURE 제어) */
+  setAllowScreenshot:function(v){ if(this.hasFn('setScreenshotAllowed')){ try{ CarrotNative.setScreenshotAllowed(!!v); }catch(e){} } },
+  getAllowScreenshot:function(){ if(this.hasFn('isScreenshotAllowed')){ try{ return String(CarrotNative.isScreenshotAllowed())==='true'; }catch(e){} } return null; },
+  /* 2.2: 문자 직접 발송 / 전화 바로 발신 (권한 있으면 네이티브가 직접 실행, 결과는 window.__carrotSms / __carrotCall) */
+  sendSmsDirect:function(num, body){ if(this.hasFn('sendSmsDirect')){ try{ return String(CarrotNative.sendSmsDirect(String(num||''), String(body||''))||''); }catch(e){} } return ''; },
+  callPhoneDirect:function(num){ if(this.hasFn('callPhoneDirect')){ try{ return String(CarrotNative.callPhoneDirect(String(num||''))||''); }catch(e){} } return ''; },
   writeUserFile:function(name, text){ if(!this.linked() || !this.hasFn('writeUserFile')) return false; try{ return String(CarrotNative.writeUserFile(name, text)).indexOf('ok')===0; }catch(e){ return false; } },
   deleteUserFile:function(name){ if(!this.linked() || !this.hasFn('deleteUserFile')) return false; try{ return String(CarrotNative.deleteUserFile(name)).indexOf('ok')===0; }catch(e){ return false; } },
   pull:function(){
@@ -1349,6 +1396,23 @@ window.__carrotFolder=function(name, reason){
   else { toast('연결이 취소되었습니다'); }
   if(SettingsApp.isOpen()) SettingsApp.rerender();
   try{ if(typeof wins!=='undefined' && wins.files && wins.files.appState && wins.files.appState.refresh) wins.files.appState.refresh(); }catch(e){}
+};
+/* 2.2: 네이티브 문자 직접 발송 / 전화 바로 발신 결과 콜백 */
+window.__carrotSms=function(ev){
+  var st=ev&&ev.status?String(ev.status):'';
+  var num=ev&&ev.number?String(ev.number):'';
+  if(st==='sent'){ Sfx.play('ok'); toast('문자를 보냈습니다'+(num?': '+num:'')); }
+  else if(st==='denied'){ Sfx.play('err'); toast('문자 권한이 없어 문자 앱으로 엽니다'); }
+  else if(st==='fallback'){ toast('문자 앱을 엽니다'); }
+  else if(st==='empty'){ toast('받는 사람 번호가 없습니다'); }
+};
+window.__carrotCall=function(ev){
+  var st=ev&&ev.status?String(ev.status):'';
+  var num=ev&&ev.number?String(ev.number):'';
+  if(st==='calling'){ Sfx.play('ok'); toast('전화를 겁니다'+(num?': '+num:'')); }
+  else if(st==='denied'){ Sfx.play('err'); toast('전화 권한이 없어 전화 앱으로 엽니다'); }
+  else if(st==='dial'){ toast('전화 앱을 엽니다'); }
+  else if(st==='empty'){ toast('전화번호를 입력해 주세요'); }
 };
 
 /* ---------------- 2.1.1: real USB folder files (내 파일) ----------------
@@ -1535,7 +1599,7 @@ function applySettings(){
   applyStoreSkin();
   applyWall(settings.wall);
   Sfx.vol();
-  try{ Usb.setSecure(!!settings.protectRecents); Usb.setUsbAutoClose(!!settings.usbAutoClose); }catch(e){}
+  try{ Usb.setSecure(!!settings.protectRecents); Usb.setUsbAutoClose(!!settings.usbAutoClose); Usb.setAllowScreenshot(!!settings.allowScreenshot); }catch(e){}
   renderQS();
   updateWidgets();
   refreshSettingsViews();
@@ -2280,6 +2344,7 @@ function finishBoot(skipped){
     document.body.classList.add('ready');
     tickClock();
     if(settings.pin || (settings.bio && !Usb.has())) lockNow();
+    else maybeShowAccountGate();
     Sfx.play('tap');
   }, canAnim()?340:0);
 }
@@ -2326,6 +2391,7 @@ function unlockNow(){
   var l=$('#lock'); l.classList.add('out');
   setTimeout(function(){ l.hidden=true; l.classList.remove('out'); }, canAnim()?280:0);
   Sfx.play('ok'); tickClock();
+  maybeShowAccountGate();
 }
 $('#lockPad').addEventListener('click', function(e){
   var b=e.target.closest('.pk'); if(!b) return;
@@ -3285,9 +3351,18 @@ function mountPhone(body, w){
     if(!n){ toast('전화번호를 입력해 주세요'); return; }
     PhoneStore.addLog(n, favName(n));
     Sfx.play('ok');
+    render();
+    /* 2.2: 전화 바로 발신 브리지가 있으면 직접 발신을 시도한다. 결과는 window.__carrotCall 콜백으로도 온다. */
+    if(Usb.hasFn('callPhoneDirect')){
+      var r=Usb.callPhoneDirect(n);
+      if(r==='permission'){ toast('전화 권한을 허용해 주세요'); }
+      else if(r==='empty'){ toast('전화번호를 입력해 주세요'); }
+      else if(r==='dialing'){ /* 콜백이 '전화를 겁니다: 번호' 토스트를 띄운다 */ }
+      else { Usb.launchDialer(n); toast('전화 앱을 엽니다: '+n); }
+      return;
+    }
     Usb.launchDialer(n);
     toast('전화 앱을 엽니다: '+n);
-    render();
   }
   function updateNum(){
     numEl.textContent=num||'전화번호 입력';
@@ -3465,8 +3540,17 @@ function mountMessages(body, w, opts){
       if(logEl){ var em=$('.ms-empty', logEl); if(em) logEl.innerHTML=''; var b=document.createElement('div'); b.className='ms-bub me'; b.innerHTML=esc(text)+'<time>'+esc(fmtStamp(t.updated))+'</time>'; logEl.appendChild(b); logEl.scrollTop=logEl.scrollHeight; }
       renderList();
       Sfx.play('ok');
-      Usb.sendSms(t.to, text);
-      toast('문자 앱을 엽니다');
+      /* 2.2: 문자 직접 발송 브리지가 있으면 직접 발송을 시도한다. 결과는 window.__carrotSms 콜백으로도 온다. */
+      if(Usb.hasFn('sendSmsDirect')){
+        var sr=Usb.sendSmsDirect(t.to, text);
+        if(sr==='permission'){ toast('문자 권한을 허용해 주세요'); }
+        else if(sr==='empty'){ toast('받는 사람 번호가 없습니다'); }
+        else if(sr==='started'){ toast('문자를 보내는 중…'); }
+        else { Usb.sendSms(t.to, text); toast('문자 앱을 엽니다'); }
+      } else {
+        Usb.sendSms(t.to, text);
+        toast('문자 앱을 엽니다');
+      }
     }
     send.addEventListener('click', doSend);
     $('#msBack', chatEl).addEventListener('click', function(){ Sfx.play('tap'); root.classList.remove('show-chat'); });
@@ -4826,12 +4910,215 @@ function mountBricks(body, w){
 APPS.bricks.onClose=function(w){ try{ w.appState.cleanup(); }catch(e){} };
 
 /* ============================================================
+   2.2: 로컬 계정 (회원가입 / 로그인 / 로그아웃 / 계정 전환)
+   - 계정은 이 기기의 localStorage에만 저장한다. (아이디 + 소금 + 해시 비밀번호)
+   - 계정을 만들거나 전환하거나 로그아웃해도 일기·설정·스토어 데이터는 지우지 않는다.
+   ============================================================ */
+function utf8Bytes(str){
+  var out=[];
+  for(var i=0;i<str.length;i++){
+    var c=str.charCodeAt(i);
+    if(c<0x80) out.push(c);
+    else if(c<0x800){ out.push(0xC0|(c>>6),0x80|(c&63)); }
+    else if(c>=0xD800 && c<=0xDBFF && i+1<str.length){
+      var c2=str.charCodeAt(i+1); var cp=0x10000+((c-0xD800)<<10)+(c2-0xDC00);
+      out.push(0xF0|(cp>>18),0x80|((cp>>12)&63),0x80|((cp>>6)&63),0x80|(cp&63)); i++;
+    } else { out.push(0xE0|(c>>12),0x80|((c>>6)&63),0x80|(c&63)); }
+  }
+  return out;
+}
+/* 순수 JS SHA-256 (file:// · https 모두에서 동작) */
+function sha256Hex(str){
+  var bytes=utf8Bytes(String(str));
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var len=bytes.length*8;
+  bytes.push(0x80);
+  while(bytes.length%64!==56) bytes.push(0);
+  bytes.push(0,0,0,0);
+  bytes.push((len>>>24)&255,(len>>>16)&255,(len>>>8)&255,len&255);
+  var w=new Array(64);
+  for(var off=0; off<bytes.length; off+=64){
+    for(var i=0;i<16;i++) w[i]=((bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3])|0;
+    for(var j=16;j<64;j++){
+      var x=w[j-15], y=w[j-2];
+      var s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3);
+      var s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);
+      w[j]=(w[j-16]+s0+w[j-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(var k=0;k<64;k++){
+      var S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+      var ch=(e&f)^(~e&g);
+      var t1=(h+S1+ch+K[k]+w[k])|0;
+      var S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+      var maj=(a&b)^(a&c)^(b&c);
+      var t2=(S0+maj)|0;
+      h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+  }
+  var hex='';
+  for(var n=0;n<8;n++){ hex+=('00000000'+(H[n]>>>0).toString(16)).slice(-8); }
+  return hex;
+}
+var AccountStore={
+  accounts:function(){ var a=LS.get('accounts', []); return Array.isArray(a)?a:[]; },
+  saveAccounts:function(a){ LS.set('accounts', a); },
+  sessionId:function(){ var s=LS.get('session', ''); return (typeof s==='string')?s:''; },
+  current:function(){
+    var id=this.sessionId(); if(!id) return null;
+    var a=this.accounts();
+    for(var i=0;i<a.length;i++){ if(a[i].id===id) return a[i]; }
+    return null;
+  },
+  findByName:function(username){
+    var u=String(username||'').trim().toLowerCase(); var a=this.accounts();
+    for(var i=0;i<a.length;i++){ if(String(a[i].username||'').toLowerCase()===u) return a[i]; }
+    return null;
+  },
+  hashPw:function(salt, pw){ return sha256Hex(String(salt)+'|'+String(pw)); },
+  validUsername:function(u){ return /^[A-Za-z0-9_가-힣.]{2,20}$/.test(String(u||'')); },
+  signup:function(username, pw, name){
+    username=String(username||'').trim(); pw=String(pw||''); name=String(name||'').trim();
+    if(!this.validUsername(username)) return {ok:false, error:'아이디는 한글·영문·숫자로 2~20자여야 합니다'};
+    if(pw.length<4) return {ok:false, error:'비밀번호는 4자 이상이어야 합니다'};
+    if(this.findByName(username)) return {ok:false, error:'이미 사용 중인 아이디입니다'};
+    var salt='';
+    try{
+      var rnd=new Uint8Array(8); (window.crypto||window.msCrypto).getRandomValues(rnd);
+      for(var i=0;i<rnd.length;i++) salt+=('0'+rnd[i].toString(16)).slice(-2);
+    }catch(e){ salt=Date.now().toString(36)+Math.floor(Math.random()*1e9).toString(36); }
+    var acc={ id:'a'+Date.now()+Math.floor(Math.random()*1000), username:username, name:(name||username), salt:salt, hash:this.hashPw(salt, pw), createdAt:new Date().toISOString() };
+    var a=this.accounts(); a.push(acc); this.saveAccounts(a);
+    this.setSession(acc.id);
+    return {ok:true, account:acc};
+  },
+  login:function(username, pw){
+    var acc=this.findByName(username);
+    if(!acc) return {ok:false, error:'등록되지 않은 아이디입니다'};
+    if(this.hashPw(acc.salt, String(pw||''))!==acc.hash) return {ok:false, error:'비밀번호가 일치하지 않습니다'};
+    this.setSession(acc.id);
+    return {ok:true, account:acc};
+  },
+  logout:function(){ LS.del('session'); this.applyProfile(); },
+  setSession:function(id){ LS.set('session', id); this.applyProfile(); },
+  applyProfile:function(){
+    var acc=this.current();
+    if(acc && acc.name && settings.name!==acc.name){ settings.name=acc.name; saveSettings(); }
+    try{ applySettings(); }catch(e){}
+  }
+};
+
+function accountLoginFlow(prefillUser){
+  return askForm({ title:'로그인', ok:'로그인', cancel:'취소', fields:[
+    { id:'username', label:'아이디', value:prefillUser||'', placeholder:'아이디' },
+    { id:'password', label:'비밀번호', type:'password', placeholder:'비밀번호' }
+  ]}).then(function(v){
+    if(!v) return null;
+    var r=AccountStore.login(v.username, v.password);
+    if(!r.ok){ Sfx.play('err'); toast(r.error); return null; }
+    Sfx.play('ok'); toast(r.account.username+' 계정으로 로그인했습니다');
+    if(SettingsApp.isOpen()) SettingsApp.render();
+    return r.account;
+  });
+}
+function accountSignupFlow(){
+  return askForm({ title:'회원가입', ok:'계정 만들기', cancel:'취소', fields:[
+    { id:'username', label:'아이디 (한글·영문·숫자 2~20자)', placeholder:'예: songgeun' },
+    { id:'name', label:'표시 이름', value:settings.name||'', placeholder:'이름' },
+    { id:'password', label:'비밀번호 (4자 이상)', type:'password', placeholder:'비밀번호' },
+    { id:'password2', label:'비밀번호 확인', type:'password', placeholder:'비밀번호 다시 입력' }
+  ]}).then(function(v){
+    if(!v) return null;
+    if(String(v.password||'')!==String(v.password2||'')){ Sfx.play('err'); toast('비밀번호가 일치하지 않습니다'); return null; }
+    var r=AccountStore.signup(v.username, v.password, v.name);
+    if(!r.ok){ Sfx.play('err'); toast(r.error); return null; }
+    Sfx.play('ok'); toast(r.account.username+' 계정을 만들었습니다');
+    if(SettingsApp.isOpen()) SettingsApp.render();
+    return r.account;
+  });
+}
+
+/* 2.2: 첫 화면·잠금 해제 후 계정 로그인 게이트 — 이 기기에 계정이 있고 로그인된 계정이 없을 때만 보여 준다. */
+var AcctGate={ open:false, el:null };
+function acctGateEl(){
+  if(!AcctGate.el){ AcctGate.el=$('#acctGate'); }
+  return AcctGate.el;
+}
+function renderAcctGate(){
+  var el=acctGateEl(); if(!el) return;
+  var list=$('#agList', el), userEl=$('#agUser', el), passEl=$('#agPass', el);
+  if(!list) return;
+  var accs=AccountStore.accounts(), cur=AccountStore.current();
+  if(userEl && !userEl.value && accs.length===1) userEl.value=accs[0].username;
+  if(passEl) passEl.value='';
+  list.innerHTML='';
+  accs.forEach(function(a){
+    var b=document.createElement('button'); b.type='button';
+    b.className='ag-chip pressable'+(cur && cur.id===a.id?' on':'');
+    b.textContent=(a.name||a.username)+' (@'+a.username+')';
+    b.addEventListener('click', function(){
+      Sfx.play('tap');
+      if(userEl) userEl.value=a.username;
+      try{ if(passEl) passEl.focus(); }catch(e){}
+    });
+    list.appendChild(b);
+  });
+}
+function maybeShowAccountGate(){
+  if(AccountStore.accounts().length>0 && !AccountStore.current()) showAccountGate();
+}
+function showAccountGate(){
+  var el=acctGateEl(); if(!el) return;
+  AcctGate.open=true; el.hidden=false; renderAcctGate();
+  var em=$('#agEmblem', el); if(em && !em.innerHTML) em.innerHTML=emblem(46);
+  Sfx.play('tap');
+}
+function hideAccountGate(){
+  var el=acctGateEl(); if(!el) return;
+  AcctGate.open=false; el.hidden=true;
+}
+function acctGateLogin(){
+  var el=acctGateEl(); if(!el) return;
+  var u=$('#agUser', el) ? String($('#agUser', el).value||'').trim() : '';
+  var p=$('#agPass', el) ? String($('#agPass', el).value||'') : '';
+  if(!u){ toast('아이디를 입력해 주세요'); return; }
+  if(!p){ toast('비밀번호를 입력해 주세요'); return; }
+  var r=AccountStore.login(u, p);
+  if(!r.ok){ Sfx.play('err'); toast(r.error); var ps=$('#agPass', el); if(ps){ ps.value=''; try{ ps.focus(); }catch(e){} } return; }
+  Sfx.play('ok'); toast(r.account.username+' 계정으로 로그인했습니다');
+  hideAccountGate();
+}
+function initAccountGate(){
+  var el=acctGateEl(); if(!el) return;
+  var em=$('#agEmblem', el); if(em) em.innerHTML=emblem(46);
+  var login=$('#agLogin', el); if(login) login.addEventListener('click', function(){ if(InputLock.shielded()) return; acctGateLogin(); });
+  var pass=$('#agPass', el); if(pass) pass.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); acctGateLogin(); } });
+  var user=$('#agUser', el); if(user) user.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); var ps=$('#agPass', el); if(ps) ps.focus(); } });
+  var su=$('#agSignup', el); if(su) su.addEventListener('click', function(){
+    if(InputLock.shielded()) return; Sfx.play('tap');
+    accountSignupFlow().then(function(acc){ if(acc){ hideAccountGate(); } });
+  });
+  var sk=$('#agSkip', el); if(sk) sk.addEventListener('click', function(){ if(InputLock.shielded()) return; Sfx.play('tap'); hideAccountGate(); });
+}
+
+/* ============================================================
    설정
    ============================================================ */
 var SET_GROUPS=[
   { items:[
     { id:'connect', label:'연결', icon:'wifi', color:'#3b82f6', kw:'네트워크 인터넷 오프라인 온라인 연결 상태' },
-    { id:'usb', label:'USB 데이터', icon:'usb', color:'#14b8a6', kw:'usb 폴더 저장 불러오기 연결 열쇠 잠금 해제' }
+    { id:'usb', label:'USB 데이터', icon:'usb', color:'#14b8a6', kw:'usb 폴더 저장 불러오기 연결 열쇠 잠금 해제' },
+    { id:'account', label:'계정', icon:'user', color:'#0ea5e9', kw:'계정 로그인 회원가입 로그아웃 비밀번호 아이디 프로필 전환' }
   ]},
   { items:[
     { id:'sound', label:'소리 및 진동', icon:'speaker', color:'#8b5cf6', kw:'효과음 볼륨 진동 소리 우드 탭 소프트 클릭 미세 틱' },
@@ -4886,6 +5173,7 @@ function setVal(id){
   switch(id){
     case 'connect': return navigator.onLine?'온라인':'오프라인';
     case 'usb': return Usb.linked()?Usb.folder():'연결 안 됨';
+    case 'account': var ac=AccountStore.current(); return ac?('@'+ac.username):'로그인 안 함';
     case 'sound': return settings.sfx?(sfxProfileName(settings.sfxProfile)+' · '+settings.vol+'%'):'꺼짐';
     case 'notify': return settings.notify?'켜짐':'꺼짐';
     case 'motion': return settings.anim?(TEMPO_LABEL[settings.tempo]||'기본'):'꺼짐';
@@ -4894,7 +5182,7 @@ function setVal(id){
     case 'home': return settings.homeCols+'열';
     case 'features': return settings.gesturePull?'제스처 켜짐':'기본';
     case 'lock': return settings.pin?'PIN 사용':(settings.bio?'지문':'꺼짐');
-    case 'privacy': return settings.protectRecents?'화면 보호 켜짐':'꺼짐';
+    case 'privacy': return settings.allowScreenshot?'화면 캡처 허용':(settings.protectRecents?'화면 보호 켜짐':'꺼짐');
     case 'storage': return fmtBytes(lsBytes().total);
     case 'care': return (battLevel!=null?('배터리 '+battLevel+'%'):'정상');
     case 'apps': return homeAppList().length+'개';
@@ -5022,6 +5310,7 @@ var SettingsApp={
     $$('[data-tog]', b).forEach(function(t){ var on=switchOn(t.getAttribute('data-tog')); t.classList.toggle('on', on); t.setAttribute('aria-checked', on?'true':'false'); });
     $$('.set-row[data-page]', b).forEach(function(r){ var v=$('.set-val', r); if(v) v.textContent=setVal(r.getAttribute('data-page')); });
     var nm=$('.sp-info b', b); if(nm) nm.textContent=settings.name;
+    var ac=AccountStore.current(); var sp=$('.sp-info span', b); if(sp) sp.textContent=ac?('@'+ac.username):'로그인하지 않음';
   },
   groupsHTML:function(q){
     var out='';
@@ -5056,10 +5345,12 @@ var SettingsApp={
   },
   renderRoot:function(){
     var b=this.body;
+    var ac=AccountStore.current();
+    var sub=ac?('@'+ac.username):'로그인하지 않음';
     b.innerHTML=
       '<div class="set-scroll"><div class="set-inner">'+
         '<button type="button" class="set-profile pressable" data-page="account">'+
-          '<div class="sp-info"><b>'+esc(settings.name)+'</b><span>Carrot ID</span></div>'+
+          '<div class="sp-info"><b>'+esc(settings.name)+'</b><span>'+esc(sub)+'</span></div>'+
           '<div class="sp-avatar">'+emblem(30)+'</div>'+
         '</button>'+
         '<div id="setGroups">'+this.groupsHTML('')+'</div>'+
@@ -5077,12 +5368,48 @@ var SettingsApp={
   renderSub:function(p){
     var b=this.body, html='';
     if(p==='account'){
-      html=this.subHTML('프로필',
-        '<div class="set-sec">표시 이름</div>'+
+      var acc=AccountStore.current(), accs=AccountStore.accounts();
+      var ah='';
+      if(acc){
+        ah+='<div class="set-sec">내 계정</div>'+
+          '<div class="set-group">'+
+            '<div class="acc-head"><span class="acc-ava">'+ico('user',22)+'</span><div class="acc-who"><b>'+esc(acc.name||acc.username)+'</b><span>@'+esc(acc.username)+'</span></div><span class="acc-badge">로그인됨</span></div>'+
+            kv('아이디', acc.username)+
+            kv('가입일', acc.createdAt?fmtStamp(acc.createdAt):'—')+
+            kv('에디션','USB')+
+            kv('일기', Diary.entries.length+'개')+
+          '</div>'+
+          '<div class="btnrow">'+
+            '<button type="button" class="pill ghost pressable" data-act="acctSwitch">계정 전환</button>'+
+            '<button type="button" class="pill ghost pressable" data-act="acctAdd">새 계정 만들기</button>'+
+            '<button type="button" class="pill danger pressable" data-act="acctLogout">로그아웃</button>'+
+          '</div>';
+      } else {
+        ah+='<div class="set-sec">계정</div>'+
+          '<div class="set-group">'+
+            '<div class="acc-head"><span class="acc-ava">'+ico('user',22)+'</span><div class="acc-who"><b>로그인하지 않았습니다</b><span>계정을 만들거나 로그인하세요</span></div></div>'+
+            kv('에디션','USB')+
+            kv('일기', Diary.entries.length+'개')+
+          '</div>'+
+          '<div class="btnrow">'+
+            '<button type="button" class="pill accent pressable" data-act="acctLogin">로그인</button>'+
+            '<button type="button" class="pill ghost pressable" data-act="acctSignup">회원가입</button>'+
+          '</div>';
+      }
+      if(accs.length){
+        ah+='<div class="set-sec">이 기기의 계정</div><div class="set-group">';
+        accs.forEach(function(a, i){
+          var isCur=acc && a.id===acc.id;
+          if(i>0) ah+='<div class="set-div"></div>';
+          ah+='<button type="button" class="opt-row pressable" data-acct="'+esc(a.id)+'"><span class="t-dot" style="--tc:#0ea5e9;--tc2:#7dd3fc"></span><span class="set-label">'+esc(a.name||a.username)+' <small style="color:var(--muted);font-weight:500">@'+esc(a.username)+'</small></span>'+(isCur?'<span class="opt-check">'+ico('check',18)+'</span>':'')+'</button>';
+        });
+        ah+='</div>';
+      }
+      ah+='<div class="set-sec">표시 이름</div>'+
         '<div class="set-group"><div style="padding:14px 16px"><input class="inp" id="setNameIn" maxlength="20" value="'+esc(settings.name)+'" placeholder="이름"></div></div>'+
         '<div class="btnrow"><button type="button" class="pill accent pressable" data-act="nameSave">저장</button></div>'+
-        '<div class="set-sec">계정</div>'+
-        '<div class="set-group">'+kv('Carrot ID','kimsonggeun')+kv('에디션','USB')+kv('일기',Diary.entries.length+'개')+'</div>');
+        '<p class="set-hint">계정은 이 기기에만 저장됩니다. 계정을 전환하거나 로그아웃해도 일기·설정·스토어 데이터는 그대로 유지됩니다.</p>';
+      html=this.subHTML('계정', ah);
     }
     else if(p==='connect'){
       html=this.subHTML('연결',
@@ -5245,18 +5572,22 @@ var SettingsApp={
     }
     else if(p==='privacy'){
       html=this.subHTML('개인정보 및 보안',
+        '<div class="set-sec">화면</div>'+
         '<div class="set-group">'+
+          srow('화면 캡처','허용하면 화면 캡처와 최근 항목 미리보기에 Carrot OS 화면이 그대로 보입니다. 끄면 캡처를 차단합니다.', swHTML('allowScreenshot'))+
+          '<div class="set-div"></div>'+
           srow('최근 앱에서 숨기기','최근 앱 목록과 미리보기에서 Carrot OS 화면을 가립니다. (화면 보호)', swHTML('protectRecents'))+
           '<div class="set-div"></div>'+
           srow('최근 항목 미리보기 흐림','앱 전환 화면의 카드 미리보기를 흐리게 표시합니다.', swHTML('blurRecents'))+
         '</div>'+
         '<div class="set-sec">보호 상태</div>'+
         '<div class="set-group">'+
+          kv('화면 캡처', settings.allowScreenshot?'허용':'차단')+
           kv('화면 보호', settings.protectRecents?'켜짐':'꺼짐')+
-          kv('최근 앱 숨김', Usb.has()?'켜짐':'브라우저에서는 지원되지 않음')+
+          kv('최근 항목', '계속 표시')+
           kv('저장 위치', Usb.linked()?('USB · '+Usb.folder()):'기기 저장소')+
         '</div>'+
-        '<p class="set-hint">화면 보호를 켜면 최근 앱 화면과 화면 캡처에 Carrot OS 내용이 나타나지 않습니다.</p>');
+        '<p class="set-hint">화면 캡처를 허용하면 이 기기에서 Carrot OS 화면을 그대로 캡처할 수 있습니다. 차단하면 캡처와 최근 앱 미리보기에 내용이 나타나지 않습니다.</p>');
     }
     else if(p==='care'){
       var cu=lsBytes(), cpct=clamp(cu.total/(5*1024*1024)*100, 0.6, 100);
@@ -5384,6 +5715,8 @@ var SettingsApp={
     if(seg){ this.setSeg(seg.getAttribute('data-seg'), seg.getAttribute('data-v')); return; }
     var tg=e.target.closest('[data-tog]');
     if(tg){ this.toggleKey(tg.getAttribute('data-tog')); return; }
+    var acctB=e.target.closest('[data-acct]');
+    if(acctB && b.contains(acctB)){ this.chooseAccount(acctB.getAttribute('data-acct')); return; }
     var skinB=e.target.closest('[data-skin]');
     if(skinB && b.contains(skinB)){ settings.storeTheme=skinB.getAttribute('data-skin')||''; saveSettings(); Sfx.play('tap'); applySettings(); this.render(); return; }
     var themeB=e.target.closest('[data-theme]');
@@ -5415,6 +5748,10 @@ var SettingsApp={
       settings.anim=!settings.anim;
     } else if(k==='bigText'){
       settings.textScale=(settings.textScale==='large')?'normal':'large';
+    } else if(k==='allowScreenshot'){
+      settings.allowScreenshot=!settings.allowScreenshot;
+      try{ Usb.setAllowScreenshot(!!settings.allowScreenshot); }catch(e){}
+      toast(settings.allowScreenshot?'화면 캡처를 허용했습니다':'화면 캡처를 차단했습니다');
     } else {
       settings[k]=!settings[k];
     }
@@ -5460,6 +5797,16 @@ var SettingsApp={
   },
   doAct:function(act, el){
     var self=this;
+    if(act==='acctLogin'){ Sfx.play('tap'); accountLoginFlow(''); return; }
+    if(act==='acctSignup' || act==='acctAdd'){ Sfx.play('tap'); accountSignupFlow(); return; }
+    if(act==='acctLogout'){
+      AccountStore.logout(); Sfx.play('ok'); toast('로그아웃했습니다'); this.render(); return;
+    }
+    if(act==='acctSwitch'){
+      var accs=AccountStore.accounts();
+      if(accs.length<2){ Sfx.play('tap'); accountSignupFlow(); return; }
+      Sfx.play('tap'); toast('아래 계정 목록에서 전환할 계정을 눌러 주세요'); return;
+    }
     if(act==='nameSave'){
       var inp=$('#setNameIn', this.body); var v=inp?String(inp.value||'').trim():'';
       settings.name=v||'김송근'; saveSettings(); applySettings(); Sfx.play('ok');
@@ -5488,7 +5835,7 @@ var SettingsApp={
     if(act==='reset'){
       askDialog({ title:'전체 초기화', message:'일기, 설정, 배경, PIN이 모두 삭제되고 초기 상태로 돌아갑니다.\n계속하시겠습니까?', ok:'초기화', cancel:'취소', danger:true }).then(function(yes){
         if(!yes) return;
-        ['settings','diary','iconOrder','radioVol','updateUrl','lastUpdate','store','talkThreads','bricksBest','calcplusHistory','timerCd','timerSw'].forEach(function(k){ LS.del(k); });
+        ['settings','diary','iconOrder','radioVol','updateUrl','lastUpdate','store','talkThreads','bricksBest','calcplusHistory','timerCd','timerSw','accounts','session'].forEach(function(k){ LS.del(k); });
         toast('초기화가 완료되었습니다');
         setTimeout(function(){ location.reload(); }, 500);
       });
@@ -5521,6 +5868,15 @@ var SettingsApp={
       return;
     }
   },
+  chooseAccount:function(id){
+    var accs=AccountStore.accounts(), target=null;
+    for(var i=0;i<accs.length;i++){ if(accs[i].id===id) target=accs[i]; }
+    if(!target) return;
+    var cur=AccountStore.current();
+    if(cur && cur.id===id){ toast('이미 로그인한 계정입니다'); return; }
+    Sfx.play('tap');
+    accountLoginFlow(target.username);
+  },
   renderUpdate:function(){
     var b=this.body;
     b.innerHTML=
@@ -5534,7 +5890,7 @@ var SettingsApp={
             '<div class="upd-art" id="updArt">'+updArt()+'</div>'+
             '<div class="upd-failmsg" id="updFailMsg">업데이트를 불러오지 못했어요.</div>'+
             '<div class="upd-donemsg" id="updDoneMsg">최신 버전입니다.</div>'+
-            '<div class="upd-title">Carrot <b>OS</b> 2.1</div>'+
+            '<div class="upd-title">Carrot <b>OS</b> 2.2</div>'+
             '<div class="upd-ver">현재 버전 '+APP_VERSION+'</div>'+
           '</div>'+
           '<div class="upd-result" id="updResult"></div>'+
@@ -5786,7 +6142,7 @@ window.CarrotOS={
   SettingsApp:SettingsApp, checkForUpdate:checkForUpdate, version:APP_VERSION,
   FilesStore:FilesStore, PhoneStore:PhoneStore, MsgStore:MsgStore, askDialog:askDialog, askForm:askForm, runAnimPreview:runAnimPreview,
   Store:{ catalog:STORE_CATALOG, data:storeData, installed:storeIsInstalled },
-  TalkStore:TalkStore, TimerStore:TimerStore, CalcPlus:CalcPlus
+  TalkStore:TalkStore, TimerStore:TimerStore, CalcPlus:CalcPlus, AccountStore:AccountStore
 };
 
 function initOS(){
@@ -5796,6 +6152,7 @@ function initOS(){
     try{ if(typeof CarrotNative.isBiometricGate==='function'){ settings.bio=String(CarrotNative.isBiometricGate())==='true'; } }catch(e){}
     try{ if(Usb.hasFn('isSecureScreen')) settings.protectRecents=String(CarrotNative.isSecureScreen())==='true'; }catch(e){}
     try{ if(Usb.hasFn('isUsbAutoClose')) settings.usbAutoClose=String(CarrotNative.isUsbAutoClose())==='true'; }catch(e){}
+    try{ if(Usb.hasFn('isScreenshotAllowed')) settings.allowScreenshot=String(CarrotNative.isScreenshotAllowed())==='true'; }catch(e){}
   }
   iconOrder=normalizeIconOrder(LS.get('iconOrder', null));
   if(settings.storeTheme && (storeData().themes.indexOf(settings.storeTheme)<0 || !activeStoreTheme())) settings.storeTheme='';
@@ -5826,6 +6183,7 @@ function initOS(){
     }catch(e){}
   }
   showBoot();
+  initAccountGate();
 }
 initOS();
 })();
