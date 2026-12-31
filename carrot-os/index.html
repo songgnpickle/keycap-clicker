@@ -1080,9 +1080,9 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.2.0
+   Carrot OS 2.2.1
    ============================================================ */
-var APP_VERSION='2.2.0';
+var APP_VERSION='2.2.1';
 var APP_BUILD='2026-12-31';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 var LS_PREFIX='carrotOS.v1.';
@@ -1138,7 +1138,7 @@ var DEF_SETTINGS={
   theme:'orange', wall:'teal', anim:!reduced, sfx:true, vol:80, haptic:false,
   notify:true, notifySound:false, tempo:'normal',
   pin:'', dark:true, bright:85, textScale:'normal',
-  name:'김송근', homeCols:4, wgClock:true, wgMusic:true,
+  name:'', homeCols:4, wgClock:true, wgMusic:true,
   contrast:false, clock24:true, showSeconds:false, dateFmt:'ko', bio:false,
   ease:'easeOutCubic', sfxProfile:'tick', protectRecents:true, blurRecents:true,
   gesturePull:true, usbAutoClose:true, storeTheme:'', allowScreenshot:false
@@ -1146,7 +1146,13 @@ var DEF_SETTINGS={
 var settings=Object.assign({}, DEF_SETTINGS, LS.get('settings', {})||{});
 if(typeof settings.pin!=='string') settings.pin='';
 if(settings.wall==='grass') settings.wall='sage';
-if(!settings.name) settings.name='김송근';
+/* 2.2.1: 예전 기본값으로 저장된 표시 이름 1회성 정리 (값은 해시로만 비교) */
+var LEGACY_NAME_SHA=['5e9b26d4370a92257d27cdcce3c6beab315ccef28a7e05014eb9e9780ddecfbe'];
+function isLegacyName(v){
+  if(!v) return false;
+  try{ return LEGACY_NAME_SHA.indexOf(sha256Hex(String(v).trim()))>=0; }catch(e){ return false; }
+}
+if(isLegacyName(settings.name)){ settings.name=''; LS.set('settings', settings); }
 if(['small','normal','large'].indexOf(settings.textScale)<0) settings.textScale='normal';
 if(['fast','normal','smooth'].indexOf(settings.tempo)<0) settings.tempo='normal';
 settings.homeCols=Number(settings.homeCols); if([3,4,5].indexOf(settings.homeCols)<0) settings.homeCols=4;
@@ -1162,6 +1168,13 @@ function animOn(){ return canAnim(); }
 function animMs(ms){ return canAnim()?ms:0; }
 function activeEase(){ return canAnim()?easeActive():'linear'; }
 function saveSettings(){ LS.set('settings', settings); Usb.pushSettingsSoon(); }
+function displayName(){
+  var a=null;
+  try{ a=AccountStore.current(); }catch(e){}
+  if(a) return a.name || a.username || '사용자';
+  if(settings.name) return settings.name;
+  return '사용자';
+}
 
 /* ---------------- icon pack ---------------- */
 var IC={
@@ -1385,6 +1398,9 @@ var Usb={
       Object.keys(DEF_SETTINGS).forEach(function(k){ if(st[k]!==undefined) settings[k]=st[k]; });
       if(settings.wall==='grass') settings.wall='sage';
       settings.theme=themeById(settings.theme).id;
+      if(isLegacyName(settings.name)) settings.name='';
+      var pa=LS.get('accounts', []);
+      if(Array.isArray(pa)){ var pch=false; pa.forEach(function(a){ if(a && isLegacyName(a.name)){ a.name=''; pch=true; } }); if(pch) LS.set('accounts', pa); }
       LS.set('settings', settings); applySettings(); found.push('설정');
     }catch(e){} }
     return {ok:true, changed:found.length>0, msg:found.length?('USB에서 불러왔습니다: '+found.join(', ')):'USB에 저장된 데이터가 없습니다'};
@@ -2205,7 +2221,7 @@ $('#recClear').addEventListener('click', function(){
 });
 function buildStartMenu(){
   var el=$('#startMenu');
-  var html='<div class="sm-head"><div class="sm-ava">'+emblem(22)+'</div><div><div class="sm-name">'+esc(settings.name)+'</div><div class="sm-sub">Carrot OS '+APP_VERSION+'</div></div></div>';
+  var html='<div class="sm-head"><div class="sm-ava">'+emblem(22)+'</div><div><div class="sm-name">'+esc(displayName())+'</div><div class="sm-sub">Carrot OS '+APP_VERSION+'</div></div></div>';
   iconOrder.forEach(function(id){
     var a=APPS[id]; if(!a) return;
     html+='<button type="button" class="sm-row pressable" data-sm="app:'+id+'"><span class="sm-ico" style="background:'+a.grad+'">'+ico(a.icon,15)+'</span>'+esc(a.title)+'</button>';
@@ -2570,7 +2586,7 @@ function getArt(i){
 var FS_DATA={
   '문서':[
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.1.5 — 사용설명서\n\n'+
+'Carrot OS 2.2.1 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -2582,7 +2598,7 @@ var FS_DATA={
 '9. 전화 · 메시지 앱은 기기의 전화 · 문자 앱으로 연결합니다.\n\n'+
 '10. [파일 → 내 파일 (USB)]에서 USB 저장장치의 내 파일을 직접 보고 고칩니다.\n\n'+
 '11. [스토어]에서 앱과 테마를 받아 설치하고 바탕 화면에 추가할 수 있습니다.\n\n'+
-'— Carrot OS · 송근'},
+'— Carrot OS'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
 '- 오늘의 임무: Carrot OS 2.0 구석구석 탐험\n'+
@@ -2616,7 +2632,7 @@ var FS_DATA={
     { icon:'download', name:'일기 백업 내보내기', kind:'act', act:'diary-export' },
     { icon:'upload', name:'일기 백업 가져오기', kind:'act', act:'diary-import' },
     { icon:'doc', name:'쪽지.txt', kind:'text', text:
-'송근에게\n\n'+
+'안녕하세요\n\n'+
 '이 공간은 전부 네 것입니다.\n'+
 'USB를 연결하면 언제 어디서든 일기, 음악, 그림이 그대로 이어집니다.\n\n'+
 '일기와 설정은 연결한 USB 폴더에 자동 저장됩니다.\n'+
@@ -5013,7 +5029,12 @@ var AccountStore={
   setSession:function(id){ LS.set('session', id); this.applyProfile(); },
   applyProfile:function(){
     var acc=this.current();
-    if(acc && acc.name && settings.name!==acc.name){ settings.name=acc.name; saveSettings(); }
+    if(acc){
+      var dn=acc.name||acc.username||'';
+      if(settings.name!==dn){ settings.name=dn; saveSettings(); }
+    } else if(settings.name){
+      settings.name=''; saveSettings();
+    }
     try{ applySettings(); }catch(e){}
   }
 };
@@ -5033,7 +5054,7 @@ function accountLoginFlow(prefillUser){
 }
 function accountSignupFlow(){
   return askForm({ title:'회원가입', ok:'계정 만들기', cancel:'취소', fields:[
-    { id:'username', label:'아이디 (한글·영문·숫자 2~20자)', placeholder:'예: songgeun' },
+    { id:'username', label:'아이디 (한글·영문·숫자 2~20자)', placeholder:'예: user01' },
     { id:'name', label:'표시 이름', value:settings.name||'', placeholder:'이름' },
     { id:'password', label:'비밀번호 (4자 이상)', type:'password', placeholder:'비밀번호' },
     { id:'password2', label:'비밀번호 확인', type:'password', placeholder:'비밀번호 다시 입력' }
@@ -5309,7 +5330,7 @@ var SettingsApp={
     var b=this.body; if(!b || !document.body.contains(b)) return;
     $$('[data-tog]', b).forEach(function(t){ var on=switchOn(t.getAttribute('data-tog')); t.classList.toggle('on', on); t.setAttribute('aria-checked', on?'true':'false'); });
     $$('.set-row[data-page]', b).forEach(function(r){ var v=$('.set-val', r); if(v) v.textContent=setVal(r.getAttribute('data-page')); });
-    var nm=$('.sp-info b', b); if(nm) nm.textContent=settings.name;
+    var nm=$('.sp-info b', b); if(nm) nm.textContent=displayName();
     var ac=AccountStore.current(); var sp=$('.sp-info span', b); if(sp) sp.textContent=ac?('@'+ac.username):'로그인하지 않음';
   },
   groupsHTML:function(q){
@@ -5350,7 +5371,7 @@ var SettingsApp={
     b.innerHTML=
       '<div class="set-scroll"><div class="set-inner">'+
         '<button type="button" class="set-profile pressable" data-page="account">'+
-          '<div class="sp-info"><b>'+esc(settings.name)+'</b><span>'+esc(sub)+'</span></div>'+
+          '<div class="sp-info"><b>'+esc(displayName())+'</b><span>'+esc(sub)+'</span></div>'+
           '<div class="sp-avatar">'+emblem(30)+'</div>'+
         '</button>'+
         '<div id="setGroups">'+this.groupsHTML('')+'</div>'+
@@ -5809,7 +5830,10 @@ var SettingsApp={
     }
     if(act==='nameSave'){
       var inp=$('#setNameIn', this.body); var v=inp?String(inp.value||'').trim():'';
-      settings.name=v||'김송근'; saveSettings(); applySettings(); Sfx.play('ok');
+      settings.name=v;
+      var curAcc=AccountStore.current();
+      if(curAcc){ var allAccs=AccountStore.accounts(); for(var ai=0;ai<allAccs.length;ai++){ if(allAccs[ai].id===curAcc.id) allAccs[ai].name=v; } AccountStore.saveAccounts(allAccs); }
+      saveSettings(); applySettings(); Sfx.play('ok');
       toast('이름이 저장되었습니다'); this.render(); return;
     }
     if(act==='pinSet'){ pinSetFlow(); return; }
@@ -6146,6 +6170,12 @@ window.CarrotOS={
 };
 
 function initOS(){
+  var storedAccs=LS.get('accounts', []);
+  if(Array.isArray(storedAccs)){
+    var accCh=false;
+    storedAccs.forEach(function(a){ if(a && isLegacyName(a.name)){ a.name=''; accCh=true; } });
+    if(accCh) LS.set('accounts', storedAccs);
+  }
   Diary.load();
   Radio.init();
   if(Usb.has()){
