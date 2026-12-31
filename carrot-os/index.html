@@ -1050,6 +1050,24 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .ag-go{width:100%;height:46px;margin-top:2px}
 .ag-links{display:flex;gap:18px;margin-top:8px}
 .ag-links .linkbtn{margin-top:8px}
+
+/* ---- 2.5.0: 당근 콜 통화 화면 ---- */
+.call-layer{position:fixed;inset:0;z-index:330;display:flex;flex-direction:column;align-items:center;color:#fff;background:#0b0b0e;padding:calc(26px + env(safe-area-inset-top,0px)) 22px calc(30px + env(safe-area-inset-bottom,0px))}
+.call-layer[hidden]{display:none}
+.call-bg{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,rgba(255,122,26,.28),transparent 60%),linear-gradient(180deg,#18181c 0%,#0b0b0e 70%);pointer-events:none}
+.call-inner{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;max-width:420px;gap:4px}
+.call-ava{width:96px;height:96px;border-radius:50%;background:linear-gradient(145deg,var(--accent-hi),var(--accent));display:grid;place-items:center;font-size:38px;font-weight:750;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.45);margin-bottom:14px}
+.call-name{font-size:24px;font-weight:750;letter-spacing:-.02em}
+.call-id{font-size:14px;color:rgba(255,255,255,.62);min-height:18px}
+.call-state{font-size:15px;color:rgba(255,255,255,.8);margin-top:14px;min-height:20px}
+.call-time{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;color:#fff;margin-top:2px}
+.call-acts{position:relative;display:flex;justify-content:center;gap:30px;width:100%;max-width:420px;min-height:90px}
+.call-act{display:flex;flex-direction:column;align-items:center;gap:8px;width:78px}
+.call-act span{font-size:12.5px;color:rgba(255,255,255,.72);font-weight:600}
+.call-btn{width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}
+.call-btn.on{background:#fff;color:#111}
+.call-btn.accept{background:#22c55e;color:#fff}
+.call-btn.hangup{background:#e5484d;color:#fff}
 </style>
 </head>
 <body data-theme="orange" class="dark">
@@ -1187,9 +1205,9 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.4.5
+   Carrot OS 2.5.0
    ============================================================ */
-var APP_VERSION='2.4.5';
+var APP_VERSION='2.5.0';
 var APP_BUILD='2026-12-31';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 /* 2.4.4: 초대 문구에 넣는 설치 파일 주소 — USB 열쇠 없이 바로 설치하는 표준(배포)판 APK (화면에는 날것으로 보여 주지 않는다) */
@@ -1210,6 +1228,12 @@ var SFX_PROFILES=[
   { id:'wood', name:'우드 탭', desc:'따뜻하고 둔탁한 나무 두드림' },
   { id:'soft', name:'소프트 클릭', desc:'부드럽고 낮은 스위치 느낌' },
   { id:'vibrate', name:'진동만 (무음)', desc:'소리 없이 짧게 진동합니다' }
+];
+/* 2.5.0: 수신 전화 벨소리 3종 (설정 → 소리 및 진동에서 고름, Web Audio로 생성) */
+var RINGTONE_KINDS=[
+  { id:'melody', name:'기본 멜로디', desc:'밝은 두 음이 반복되는 기본 벨소리' },
+  { id:'classic', name:'클래식 벨', desc:'두 음이 빠르게 엮이는 전화벨 소리' },
+  { id:'chime', name:'부드러운 차임', desc:'낮고 포근하게 내려앉는 차임 소리' }
 ];
 var TEMPO={ fast:{t1:220,t2:250,t3:280}, normal:{t1:280,t2:320,t3:360}, smooth:{t1:360,t2:420,t3:480} };
 
@@ -1251,7 +1275,7 @@ var DEF_SETTINGS={
   name:'', homeCols:4, wgClock:true, wgMusic:true,
   contrast:false, clock24:true, showSeconds:false, dateFmt:'ko', bio:false,
   ease:'easeOutCubic', sfxProfile:'tick', protectRecents:true, blurRecents:true,
-  gesturePull:true, usbAutoClose:true, storeTheme:'', allowScreenshot:false, bioGrace:'1m'
+  gesturePull:true, usbAutoClose:true, storeTheme:'', allowScreenshot:false, bioGrace:'1m', ringtone:'melody'
 };
 var settings=Object.assign({}, DEF_SETTINGS, LS.get('settings', {})||{});
 if(typeof settings.pin!=='string') settings.pin='';
@@ -1273,6 +1297,8 @@ settings.theme=themeById(settings.theme).id;
 function easeById(id){ for(var i=0;i<EASES.length;i++){ if(EASES[i].id===id) return EASES[i]; } return EASES[1]; }
 if(!settings.ease || !easeById(settings.ease) || !EASES.some(function(e){ return e.id===settings.ease; })) settings.ease='easeOutCubic';
 if(!SFX_PROFILES.some(function(p){ return p.id===settings.sfxProfile; })) settings.sfxProfile='tick';
+/* 2.5.0: 벨소리 값 확인 */
+if(!RINGTONE_KINDS.some(function(r){ return r.id===settings.ringtone; })) settings.ringtone='melody';
 function easeActive(){ return easeById(settings.ease).css; }
 function canAnim(){ return !!settings.anim && settings.ease!=='off' && !document.body.classList.contains('no-anim'); }
 function animOn(){ return canAnim(); }
@@ -1345,6 +1371,11 @@ var IC={
   finger:'<path d="M12 11.5a3 3 0 0 1 3 3V17M9 14.5a6 6 0 0 1 2-4.5M15.8 19.5c.5-1.2.7-2.4.7-3.8V14a4.5 4.5 0 0 0-7.7-3.2M6 17.5a13 13 0 0 1 .3-8.4A7.6 7.6 0 0 1 19.3 13.5v1.2a9 9 0 0 1-1.1 4.3M12 14.5v4.5"',
   phone:'<path d="M7 4.2l2.4-.5a1.3 1.3 0 0 1 1.5.85l.9 2.5a1.3 1.3 0 0 1-.45 1.5l-1.5 1.1a11.5 11.5 0 0 0 5.5 5.5l1.1-1.5a1.3 1.3 0 0 1 1.5-.45l2.5.9a1.3 1.3 0 0 1 .85 1.5L20.8 18a1.7 1.7 0 0 1-1.75 1.3C10.2 18.9 5.1 13.8 4.7 5.0A1.7 1.7 0 0 1 6 4.3z"',
   chat:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 8.5h8M8 11.5h5"/>',
+  /* 2.5.0: 당근 콜 — 마이크 · 음소거 · 스피커 끄기 · 전화 끊기 */
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  micOff:'<path d="M9 9v2a3 3 0 0 0 4.6 2.5M15 10.5V6a3 3 0 0 0-5.7-1.3"/><path d="M5.5 11a6.5 6.5 0 0 0 10.9 4.8M12 17.5V21M8.5 21h7M4 4l16 16"/>',
+  speakerOff:'<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/>',
+  phoneOff:'<path d="M3.5 4.5l16 15"/><path d="M6.6 4.6l1.6-.3a1.2 1.2 0 0 1 1.4.8l.8 2.3a1.2 1.2 0 0 1-.4 1.4l-1.4 1a10.6 10.6 0 0 0 4.4 4.4l1-1.4a1.2 1.2 0 0 1 1.4-.4l2.3.8a1.2 1.2 0 0 1 .8 1.4l-.3 1.6a1.6 1.6 0 0 1-1.6 1.2c-3.9-.2-7.5-1.7-10.2-4.4S4.6 8.5 4.4 4.6a1.6 1.6 0 0 1 1.2-1.6"/>',
   shield:'<path d="M12 3l7 3v5.5c0 4.4-2.9 7.6-7 9.5-4.1-1.9-7-5.1-7-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
   care:'<path d="M3 12h4l2.2-5.5 4 11L15.5 12H21"/>',
   spark:'<path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9z"/><path d="M18.5 16.5l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>',
@@ -1547,6 +1578,12 @@ var Usb={
   hasNotificationPermission:function(){ if(this.hasFn('hasNotificationPermission')){ try{ return String(CarrotNative.hasNotificationPermission())==='true'; }catch(e){} } return false; },
   requestNotificationPermission:function(){ if(this.hasFn('requestNotificationPermission')){ try{ return String(CarrotNative.requestNotificationPermission()||''); }catch(e){} } return ''; },
   showNotification:function(title, body, tag){ if(this.hasFn('showNotification')){ try{ return String(CarrotNative.showNotification(String(title||''), String(body||''), String(tag||''))||''); }catch(e){} } return ''; },
+  /* 2.5: 당근 콜 — 마이크 권한 · 통화 오디오 라우팅 · 알림 취소 */
+  hasMicPermission:function(){ if(this.hasFn('hasMicPermission')){ try{ return String(CarrotNative.hasMicPermission())==='true'; }catch(e){} } return null; },
+  requestMicPermission:function(){ if(this.hasFn('requestMicPermission')){ try{ return String(CarrotNative.requestMicPermission()||''); }catch(e){} } return ''; },
+  setCallAudioMode:function(mode){ if(this.hasFn('setCallAudioMode')){ try{ return String(CarrotNative.setCallAudioMode(String(mode||'normal'))||''); }catch(e){} } return ''; },
+  setSpeaker:function(on){ if(this.hasFn('setSpeaker')){ try{ return CarrotNative.setSpeaker(!!on)!==false; }catch(e){} } return false; },
+  cancelNotification:function(tag){ if(this.hasFn('cancelNotification')){ try{ return CarrotNative.cancelNotification(String(tag||''))!==false; }catch(e){} } return false; },
   writeUserFile:function(name, text){ if(!this.linked() || !this.hasFn('writeUserFile')) return false; try{ return String(CarrotNative.writeUserFile(name, text)).indexOf('ok')===0; }catch(e){ return false; } },
   deleteUserFile:function(name){ if(!this.linked() || !this.hasFn('deleteUserFile')) return false; try{ return String(CarrotNative.deleteUserFile(name)).indexOf('ok')===0; }catch(e){ return false; } },
   pull:function(){
@@ -1597,6 +1634,10 @@ var Notif={
 window.__carrotNotifyPermission=function(granted){
   try{ Notif._resolve(!!granted); }catch(e){}
   try{ if(SettingsApp.isOpen()) SettingsApp.refreshNotify(); }catch(e){}
+};
+/* 2.5: 마이크 권한 요청 결과 (CarrotNative.requestMicPermission → 당근 콜) */
+window.__carrotMicPermission=function(granted){
+  try{ if(typeof CloudCall!=='undefined' && CloudCall.resolveMic) CloudCall.resolveMic(!!granted); }catch(e){}
 };
 window.__carrotFolder=function(name, reason){
   if(name){ toast('저장장치에 연결되었습니다: '+name); Usb.pushDiary(); Usb.pushSettings(); }
@@ -2802,7 +2843,7 @@ var FS_DATA={
   '문서':[
     { icon:'seed', name:'메모 패드.cas', kind:'cas', text:CAS_SAMPLE_MEMO_TEXT },
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.4.3 — 사용설명서\n\n'+
+'Carrot OS 2.5.0 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -2818,6 +2859,7 @@ var FS_DATA={
 '13. [파일 → 내 파일]에서 .cas(Carrot os App Seed) 파일을 누르거나 [.cas 가져오기]로 골라 앱을 설치할 수 있습니다.\n\n'+
 '14. [파일 → 음악]의 .caw(Carrot Audio Wave) 곡을 누르면 곡 정보 시트가 열리고, [라이브러리에 추가 및 재생]으로 음악 앱에서 들을 수 있습니다. .caw는 .mp3보다 더 가볍고 아티스트·커버·가사까지 담고 있습니다.\n\n'+
 '15. .caw 트랙 라이브러리는 별도 저장소(IndexedDB)에 보관되어 변환 후 최대 45MB의 대용량 .caw도 저장하고 재생할 수 있습니다.\n\n'+
+'16. [당근톡] 대화방 위의 전화 버튼을 누르면 상대에게 당근 콜(음성 통화)을 겁니다. 상대가 받으면 바로 통화가 연결되고, 음소거 · 스피커 · 끊기를 쓸 수 있습니다. 벨소리는 [설정 → 소리 및 진동]에서 바꿉니다.\n\n'+
 '— Carrot OS'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
@@ -5341,6 +5383,711 @@ var GlobalTalkWatch={
   }
 };
 
+/* ============================================================
+   2.5.0: 수신 전화 벨소리 (Ringtone) — Web Audio로 만드는 3가지 벨소리
+   - 설정 → 소리 및 진동에서 고른 벨소리(settings.ringtone)를 수신 전화 때 재생
+   - 소리: 효과음 볼륨(settings.vol)을 따르고 '진동만(무음)'이면 소리 없이 진동만
+   ============================================================ */
+var Ringtone=(function(){
+  var ctx=null, master=null, timer=0, cur='';
+  function ensure(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+      if(!ctx){ ctx=new AC(); master=ctx.createGain(); master.gain.value=0.4; master.connect(ctx.destination); }
+      if(ctx.state==='suspended'){ try{ ctx.resume(); }catch(e){} }
+      return ctx;
+    }catch(e){ return null; }
+  }
+  function level(){ return 0.44*(clamp(Number(settings.vol)||0,0,100)/100); }
+  function tone(c, freq, at, dur, gain, type){
+    try{
+      var o=c.createOscillator(), g=c.createGain();
+      o.type=type||'sine'; o.frequency.setValueAtTime(freq, at);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(Math.max(0.0002,gain), at+0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, at+dur);
+      o.connect(g); g.connect(master);
+      o.start(at); o.stop(at+dur+0.04);
+    }catch(e){}
+  }
+  function bell(c, freq, at, dur, gain){
+    tone(c, freq, at, dur, gain, 'sine');
+    tone(c, freq*2.01, at, dur*0.55, gain*0.32, 'sine');
+    tone(c, freq*3.02, at, dur*0.28, gain*0.14, 'sine');
+  }
+  function playOnce(kind){
+    var c=ensure(); if(!c) return;
+    try{ master.gain.value=level(); }catch(e){}
+    var t=c.currentTime+0.04;
+    if(kind==='classic'){
+      /* 클래식 벨: 두 음이 빠르게 엇갈리는 링-링 패턴 두 번 */
+      for(var b=0;b<2;b++){
+        var base=t+b*1.5;
+        for(var i=0;i<15;i++){
+          var f=(i%2===0)?880:1175;
+          tone(c, f, base+i*0.052, 0.05, 0.34, 'triangle');
+          tone(c, f*2, base+i*0.052, 0.03, 0.07, 'sine');
+        }
+      }
+    } else if(kind==='chime'){
+      /* 부드러운 차임: 내려가는 세 음(E5→C5→G4)을 두 번 */
+      for(var r=0;r<2;r++){
+        var b2=t+r*1.7;
+        bell(c, 659.25, b2, 1.0, 0.5);
+        bell(c, 523.25, b2+0.30, 1.1, 0.44);
+        bell(c, 392.00, b2+0.60, 1.4, 0.4);
+      }
+    } else {
+      /* 기본 멜로디: 통통 튀는 E5–A5 반복 뒤 B5로 마무리 */
+      var seq=[[659.25,0],[880.00,0.16],[659.25,0.32],[880.00,0.48],[987.77,0.70],[880.00,0.90],[659.25,1.10]];
+      for(var r2=0;r2<2;r2++){
+        var b3=t+r2*1.6;
+        for(var j=0;j<seq.length;j++){
+          tone(c, seq[j][0], b3+seq[j][1], 0.30, 0.4, 'triangle');
+          tone(c, seq[j][0]*2, b3+seq[j][1], 0.2, 0.09, 'sine');
+        }
+      }
+    }
+  }
+  return {
+    kinds:RINGTONE_KINDS,
+    soundOn:function(){ return (Number(settings.vol)||0)>0 && settings.sfxProfile!=='vibrate'; },
+    /* 수신 전화는 항상 진동으로도 알린다 (전화벨처럼) — '진동만 (무음)'이면 소리 없이 진동만 */
+    vibOn:function(){ return true; },
+    start:function(kind){
+      this.stop();
+      cur=(kind && RINGTONE_KINDS.some(function(x){ return x.id===kind; })) ? kind : 'melody';
+      if(!this.soundOn()) return;
+      playOnce(cur);
+      timer=setInterval(function(){ playOnce(cur); }, 3900);
+    },
+    stop:function(){ if(timer){ clearInterval(timer); timer=0; } cur=''; },
+    /* 미리 듣기: 한 번 재생 ('진동만' 설정과 관계없이 버튼으로 직접 부를 때는 소리를 냅니다) */
+    preview:function(kind){
+      try{ this.stop(); }catch(e){}
+      cur=(kind && RINGTONE_KINDS.some(function(x){ return x.id===kind; })) ? kind : 'melody';
+      if((Number(settings.vol)||0)<=0) return false;
+      playOnce(cur);
+      return true;
+    },
+    current:function(){ return cur; }
+  };
+})();
+
+/* ============================================================
+   2.5.0: 당근 콜 (CloudCall) — Firestore REST 시그널링 + WebRTC 1:1 음성 통화
+   - calls/{callId} 문서 + callerCandidates / calleeCandidates 서브컬렉션 (기존 보안 규칙 그대로)
+   - 발신: getUserMedia → offer → calls 문서 생성(ringing) → 0.9초마다 상태 확인
+   - 수신: GlobalCallWatch가 내 uid의 ringing 문서를 찾으면 수신 화면 → 받기(answer) / 거절
+   - 35초 무응답이면 status 'missed'로 정리, 끊기·상대 종료 시 스트림/연결/벨소리/타이머 정리
+   ============================================================ */
+var CloudCall={
+  RING_TIMEOUT_MS:35000,
+  CONNECT_TIMEOUT_MS:18000,
+  POLL_MS:900,
+  CAND_POLL_MS:800,
+  ICE:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}],
+  state:'idle',           /* idle | incoming | outgoing | connecting | incall */
+  role:'', callId:'', callDoc:null,
+  peer:{uid:'',username:'',displayName:''},
+  pc:null, localStream:null, remoteStream:null, audioEl:null, root:null,
+  muted:false, speakerOn:false,
+  _tok:0, _pollBusy:false, _candBusy:false, _micWaiters:[], _micOnce:null,
+  timers:{ poll:0, cand:0, dur:0, ringto:0, connto:0, ui:0, vib:0 },
+  startedAt:0, seenCands:{}, pendingRemote:[],
+
+  /* ---------- 공통 도우미 ---------- */
+  hasFn:function(n){ try{ return !!(window.CarrotNative && typeof CarrotNative[n]==='function'); }catch(e){ return false; } },
+  stopTimer:function(k){ if(this.timers[k]){ clearInterval(this.timers[k]); clearTimeout(this.timers[k]); this.timers[k]=0; } },
+  sv:function(v){ return CloudTalk.sv(v); },
+  tv:function(d){ return CloudTalk.tv(d); },
+  sdpMap:function(type, sdp){ return CloudTalk.mv({type:CloudTalk.sv(type), sdp:CloudTalk.sv(sdp)}); },
+  fs:function(m,p,b){ return CloudTalk.fs(m,p,b); },
+  getCall:function(callId){ return this.fs('GET','calls/'+encodeURIComponent(callId)); },
+  createCall:function(callId, fields){ return this.fs('POST','calls?documentId='+encodeURIComponent(callId), {fields:fields}); },
+  patchCall:function(callId, fields, mask){
+    var qs=''; (mask||[]).forEach(function(m){ qs+='&updateMask.fieldPaths='+m; });
+    return this.fs('PATCH','calls/'+encodeURIComponent(callId)+'?'+qs.slice(1), {fields:fields});
+  },
+  addCandidate:function(callId, side, cand){
+    var id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    var json={candidate:cand.candidate, sdpMid:cand.sdpMid, sdpMLineIndex:cand.sdpMLineIndex};
+    return this.fs('POST','calls/'+encodeURIComponent(callId)+'/'+side+'?documentId='+encodeURIComponent(id),
+      {fields:{candidate:this.sv(JSON.stringify(json)), at:this.tv(new Date())}});
+  },
+  callAudio:function(mode){
+    try{ if(this.hasFn('setCallAudioMode')) CarrotNative.setCallAudioMode(mode==='call'?'call':'normal'); }catch(e){}
+  },
+
+  /* ---------- 마이크 권한 ---------- */
+  ensureMic:function(){
+    var self=this;
+    return new Promise(function(resolve){
+      try{
+        if(self.hasFn('hasMicPermission')){
+          if(String(CarrotNative.hasMicPermission())==='true'){ resolve(true); return; }
+          if(!self.hasFn('requestMicPermission')){ resolve(false); return; }
+          self._micWaiters.push(function(ok){ resolve(!!ok); });
+          var r=String(CarrotNative.requestMicPermission()||'');
+          if(r==='granted'){ self._micWaiters=[]; resolve(true); }
+          else if(r!=='requesting'){ self._micWaiters=[]; resolve(false); }
+          return;
+        }
+      }catch(e){}
+      resolve(true);   /* 브라우저에서는 getUserMedia가 직접 묻는다 */
+    });
+  },
+  resolveMic:function(granted){
+    var ws=this._micWaiters||[]; this._micWaiters=[];
+    ws.forEach(function(fn){ try{ fn(!!granted); }catch(e){} });
+  },
+  openStream:async function(){
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw new Error('unsupported');
+    return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  },
+
+  /* ---------- WebRTC 연결 ---------- */
+  newPC:function(){
+    var self=this;
+    var pc=new RTCPeerConnection({iceServers:this.ICE});
+    pc.onconnectionstatechange=function(){ self.onConnState(); };
+    pc.ontrack=function(ev){
+      try{
+        if(ev && ev.streams && ev.streams[0]){ self.attachRemote(ev.streams[0]); }
+        else if(ev && ev.track && self.audioEl){
+          if(!self.audioEl.srcObject) self.audioEl.srcObject=new MediaStream();
+          try{ self.audioEl.srcObject.addTrack(ev.track); }catch(e){}
+          var p=self.audioEl.play(); if(p && p.catch) p.catch(function(){});
+        }
+      }catch(e){}
+    };
+    return pc;
+  },
+  attachRemote:function(stream){
+    this.remoteStream=stream;
+    try{
+      if(this.audioEl && stream){
+        this.audioEl.srcObject=stream;
+        var p=this.audioEl.play(); if(p && p.catch) p.catch(function(){});
+      }
+    }catch(e){}
+  },
+  onConnState:function(){
+    var pc=this.pc; if(!pc) return;
+    var cs=pc.connectionState || pc.iceConnectionState;
+    if(cs==='connected' || cs==='completed'){
+      if(this.state==='connecting') this.enterCall();
+    } else if(cs==='failed'){
+      if(this.state==='connecting' || this.state==='incall'){
+        if(this.callId) this.patchCall(this.callId, {status:this.sv('ended'), endedAt:this.tv(new Date()), endReason:this.sv('failed')}, ['status','endedAt','endReason']);
+        this.endCall('통화를 연결하지 못했습니다.');
+      }
+    } else if(cs==='disconnected'){
+      var self=this;
+      setTimeout(function(){
+        if(!self.pc || self.state==='idle') return;
+        var s=self.pc.connectionState || self.pc.iceConnectionState;
+        if(s==='disconnected' || s==='failed') self.endCall('통화가 종료되었습니다.');
+      }, 5000);
+    }
+  },
+  enterCall:function(){
+    if(this.state==='incall') return;
+    this.state='incall';
+    this.stopTimer('connto'); this.stopTimer('ringto');
+    this.startedAt=Date.now();
+    this.renderState(); this.renderActs();
+    var self=this;
+    this.stopTimer('dur');
+    this.timers.dur=setInterval(function(){ self.tickDur(); }, 500);
+    this.tickDur();
+    try{ Sfx.play('ok'); }catch(e){}
+    try{
+      if(this.pc && this.audioEl && !this.audioEl.srcObject && this.pc.getReceivers){
+        var rs=this.pc.getReceivers(), st=new MediaStream();
+        rs.forEach(function(r){ if(r.track) try{ st.addTrack(r.track); }catch(e){} });
+        if(st.getTracks().length) this.attachRemote(st);
+      }
+    }catch(e){}
+  },
+  tickDur:function(){
+    if(!this.root) return;
+    var el=this.root.querySelector('#callTime'); if(!el) return;
+    var sec=Math.max(0, Math.floor((Date.now()-this.startedAt)/1000));
+    var mm=Math.floor(sec/60), ss=sec%60;
+    el.textContent=(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
+    el.hidden=false;
+  },
+  armConnectTimeout:function(){
+    var self=this;
+    this.stopTimer('connto');
+    this.timers.connto=setTimeout(function(){
+      if(self.state==='connecting') self.endCall('통화를 연결하지 못했습니다.');
+    }, this.CONNECT_TIMEOUT_MS);
+  },
+
+  /* ---------- 시그널링 (calls 문서 · ICE 후보) ---------- */
+  startCallPoll:function(){
+    var self=this;
+    this.stopTimer('poll');
+    this.timers.poll=setInterval(function(){ self.pollOnce(); }, this.POLL_MS);
+  },
+  pollOnce:async function(){
+    if(this.state==='idle' || !this.callId) return;
+    if(this._pollBusy) return; this._pollBusy=true;
+    try{
+      var r=await this.getCall(this.callId);
+      if(r.ok && r.json && r.json.fields){
+        var d=CloudTalk.decodeDoc(r.json);
+        if(d && d.id===this.callId) await this.onCallDoc(d);
+      } else if(r.status===404 || r.status===403){
+        if(this.state!=='idle') this.endCall('통화가 종료되었습니다.');
+      }
+    }catch(e){}
+    this._pollBusy=false;
+  },
+  onCallDoc:async function(d){
+    if(!d || this.state==='idle' || d.id!==this.callId) return;
+    var st=String(d.status||'');
+    if(this.role==='caller'){
+      if(this.state==='outgoing'){
+        if(st==='accepted'){ await this.onAccepted(d); return; }
+        if(st==='rejected'){ this.endCall('상대방이 전화를 거절했습니다.'); return; }
+        if(st==='canceled' || st==='ended' || st==='missed'){ this.endCall('통화가 종료되었습니다.'); return; }
+      } else if(this.state==='connecting' || this.state==='incall'){
+        if(st==='ended' || st==='rejected'){ this.endCall('통화가 종료되었습니다.'); return; }
+      }
+    } else {
+      if(this.state==='incoming'){
+        if(st!=='ringing'){
+          this.stopRing();
+          var msg=(st==='canceled') ? '상대방이 전화를 취소했습니다.' : (st==='missed' ? '부재중 전화가 왔습니다.' : '통화가 종료되었습니다.');
+          this.endCall(msg);
+          return;
+        }
+      } else if(this.state==='connecting' || this.state==='incall'){
+        if(st==='ended' || st==='canceled' || st==='missed'){ this.endCall('통화가 종료되었습니다.'); return; }
+      }
+    }
+  },
+  startCandPoll:function(){
+    var self=this;
+    this.stopTimer('cand');
+    this.pollCandidates();
+    this.timers.cand=setInterval(function(){ self.pollCandidates(); }, this.CAND_POLL_MS);
+  },
+  pollCandidates:async function(){
+    if(!this.callId || !this.pc || !this.pc.remoteDescription) return;
+    if(this._candBusy) return; this._candBusy=true;
+    var side=(this.role==='caller') ? 'calleeCandidates' : 'callerCandidates';
+    try{
+      var r=await this.fs('GET','calls/'+encodeURIComponent(this.callId)+'/'+side+'?pageSize=100');
+      if(r.ok && r.json && Array.isArray(r.json.documents)){
+        var self=this;
+        r.json.documents.forEach(function(doc){
+          var d=CloudTalk.decodeDoc(doc);
+          if(!d || !d.candidate || self.seenCands[d.id]) return;
+          self.seenCands[d.id]=true;
+          var c=null; try{ c=JSON.parse(d.candidate); }catch(e){}
+          if(c) self.addRemoteCandidate(c);
+        });
+      }
+    }catch(e){}
+    this._candBusy=false;
+  },
+  addRemoteCandidate:function(c){
+    if(!this.pc || !c) return;
+    if(!this.pc.remoteDescription){ this.pendingRemote.push(c); return; }
+    try{ var p=this.pc.addIceCandidate(c); if(p && p.catch) p.catch(function(){}); }catch(e){}
+  },
+  flushRemote:function(){
+    var q=this.pendingRemote||[]; this.pendingRemote=[];
+    for(var i=0;i<q.length;i++) this.addRemoteCandidate(q[i]);
+  },
+
+  /* ---------- 발신 ---------- */
+  startCall:async function(peer){
+    var s=CloudAuth.session();
+    if(!s){ Sfx.play('err'); toast('온라인 계정에 로그인해 주세요'); return false; }
+    if(!peer || !peer.uid){ Sfx.play('err'); toast('상대를 찾을 수 없습니다'); return false; }
+    if(String(peer.uid)===String(s.uid)){ toast('자기 자신에게는 전화를 걸 수 없습니다'); return false; }
+    if(this.state!=='idle'){ toast('이미 통화 중입니다'); return false; }
+    if(navigator.onLine===false){ Sfx.play('err'); toast('인터넷에 연결되어 있지 않습니다'); return false; }
+    var tok=++this._tok;
+    this.state='outgoing'; this.role='caller'; this.callId=''; this.callDoc=null;
+    this.peer={uid:String(peer.uid), username:String(peer.username||''), displayName:String(peer.displayName||peer.username||'친구')};
+    this.muted=false; this.speakerOn=false; this.seenCands={}; this.pendingRemote=[]; this.callDoc=null;
+    this.showUI();
+    try{ Sfx.play('tap'); }catch(e){}
+    var ok=await this.ensureMic();
+    if(tok!==this._tok || this.state!=='outgoing') return false;
+    if(!ok){ this.endCall('마이크 권한을 허용해 주세요.'); return false; }
+    var stream;
+    try{ stream=await this.openStream(); }
+    catch(e){ if(tok===this._tok) this.endCall('마이크를 사용할 수 없습니다.'); return false; }
+    if(tok!==this._tok || this.state!=='outgoing'){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} return false; }
+    this.localStream=stream;
+    try{
+      var pc=this.newPC(); this.pc=pc;
+      var self=this;
+      var candQ=[], docReady=false;
+      pc.onicecandidate=function(ev){
+        if(!ev || !ev.candidate) return;
+        var c=ev.candidate.toJSON ? ev.candidate.toJSON() : {candidate:ev.candidate.candidate, sdpMid:ev.candidate.sdpMid, sdpMLineIndex:ev.candidate.sdpMLineIndex};
+        if(!docReady){ candQ.push(c); return; }
+        self.addCandidate(self.callId,'callerCandidates',c);
+      };
+      stream.getTracks().forEach(function(t){ pc.addTrack(t, stream); });
+      var offer=await pc.createOffer({offerToReceiveAudio:true});
+      await pc.setLocalDescription(offer);
+      var sdp=String((pc.localDescription && pc.localDescription.sdp) || offer.sdp || '');
+      var callId='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+      var r=await this.createCall(callId, {
+        callerId:this.sv(s.uid), calleeId:this.sv(this.peer.uid),
+        callerName:this.sv(s.displayName||s.username||''), calleeName:this.sv(this.peer.displayName||''),
+        status:this.sv('ringing'),
+        offer:this.sdpMap('offer', sdp),
+        createdAt:this.tv(new Date())
+      });
+      if(tok!==this._tok || this.state!=='outgoing'){
+        if(r.ok) this.patchCall(callId, {status:this.sv('canceled'), endedAt:this.tv(new Date()), endReason:this.sv('canceled')}, ['status','endedAt','endReason']);
+        return false;
+      }
+      if(!r.ok){ this.endCall('전화를 걸지 못했습니다.'); return false; }
+      this.callId=callId; docReady=true;
+      for(var i=0;i<candQ.length;i++) this.addCandidate(callId,'callerCandidates',candQ[i]);
+      this.renderState();
+      this.startCallPoll();
+      this.timers.ringto=setTimeout(function(){ self.onRingTimeout(); }, this.RING_TIMEOUT_MS);
+      return true;
+    }catch(e){ if(tok===this._tok) this.endCall('전화를 걸지 못했습니다.'); return false; }
+  },
+  onRingTimeout:function(){
+    if(this.state!=='outgoing' || this.role!=='caller' || !this.callId) return;
+    this.patchCall(this.callId, {status:this.sv('missed'), endedAt:this.tv(new Date()), endReason:this.sv('timeout')}, ['status','endedAt','endReason']);
+    this.endCall('상대방이 받지 않았습니다.');
+  },
+  onAccepted:async function(d){
+    if(this.state!=='outgoing' || !this.pc) return;
+    this.state='connecting';
+    this.renderState();
+    this.callAudio('call');
+    try{
+      var ans=d.answer||{};
+      await this.pc.setRemoteDescription({type:'answer', sdp:String(ans.sdp||'')});
+    }catch(e){ this.endCall('통화를 연결하지 못했습니다.'); return; }
+    this.flushRemote();
+    this.startCandPoll();
+    this.armConnectTimeout();
+  },
+
+  /* ---------- 수신 ---------- */
+  beginIncoming:function(d, s){
+    if(this.state!=='idle' || !d || !d.id) return;
+    this.state='incoming'; this.role='callee'; this.callId=d.id; this.callDoc=d;
+    this.peer={uid:String(d.callerId||''), username:'', displayName:String(d.callerName||'친구')};
+    this.muted=false; this.speakerOn=false; this.seenCands={}; this.pendingRemote=[];
+    ++this._tok;
+    this.showUI();
+    this.startRing();
+    try{ if(typeof Notif!=='undefined') Notif.show('당근 콜', String(d.callerName||'친구')+'님의 음성 통화', 'call_'+d.id); }catch(e){}
+    var self=this;
+    (async function(){
+      try{
+        var pr=await self.fs('GET','profiles/'+encodeURIComponent(self.peer.uid));
+        if(pr.ok && pr.json && pr.json.fields){
+          var pd=CloudTalk.decodeDoc(pr.json);
+          if(self.state==='incoming' && self.callId===d.id && pd && pd.username){
+            self.peer.username=String(pd.username);
+            self.renderPeer();
+          }
+        }
+      }catch(e){}
+    })();
+    this.startCallPoll();
+    this.timers.ringto=setTimeout(function(){
+      if(self.state==='incoming') self.endCall('부재중 전화가 왔습니다.');
+    }, this.RING_TIMEOUT_MS+1000);
+  },
+  accept:async function(){
+    if(this.state!=='incoming' || !this.callId) return;
+    var tok=++this._tok, callId=this.callId;
+    this.stopRing();
+    try{ Sfx.play('tap'); }catch(e){}
+    var ok=await this.ensureMic();
+    if(tok!==this._tok || this.state!=='incoming') return;
+    if(!ok){ toast('마이크 권한을 허용해 주세요.'); this.startRing(); return; }
+    var stream;
+    try{ stream=await this.openStream(); }
+    catch(e){ if(tok===this._tok){ toast('마이크를 사용할 수 없습니다.'); this.startRing(); } return; }
+    if(tok!==this._tok || this.state!=='incoming'){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} return; }
+    this.localStream=stream;
+    var g=await this.getCall(callId);
+    if(tok!==this._tok || this.state!=='incoming') return;
+    if(!g.ok || !g.json || !g.json.fields){ this.endCall('통화 정보를 불러오지 못했습니다.'); return; }
+    var d=CloudTalk.decodeDoc(g.json);
+    if(d.status!=='ringing'){ this.endCall((d.status==='canceled'||d.status==='missed')?'상대방이 전화를 취소했습니다.':'통화가 종료되었습니다.'); return; }
+    this.state='connecting';
+    this.callAudio('call');
+    this.renderState(); this.renderActs();
+    try{
+      var pc=this.newPC(); this.pc=pc;
+      var self=this;
+      pc.onicecandidate=function(ev){
+        if(!ev || !ev.candidate) return;
+        var c=ev.candidate.toJSON ? ev.candidate.toJSON() : {candidate:ev.candidate.candidate, sdpMid:ev.candidate.sdpMid, sdpMLineIndex:ev.candidate.sdpMLineIndex};
+        self.addCandidate(callId,'calleeCandidates',c);
+      };
+      stream.getTracks().forEach(function(t){ pc.addTrack(t, stream); });
+      var offer=d.offer||{};
+      await pc.setRemoteDescription({type:'offer', sdp:String(offer.sdp||'')});
+      var ans=await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      var sdp=String((pc.localDescription && pc.localDescription.sdp) || ans.sdp || '');
+      var pr=await this.patchCall(callId, {status:this.sv('accepted'), answer:this.sdpMap('answer', sdp), acceptedAt:this.tv(new Date())}, ['status','answer','acceptedAt']);
+      if(tok!==this._tok || (this.state!=='connecting' && this.state!=='incall')) return;
+      if(!pr.ok){ this.endCall('통화를 연결하지 못했습니다.'); return; }
+      this.flushRemote();
+      this.startCandPoll();
+      this.armConnectTimeout();
+    }catch(e){ if(tok===this._tok) this.endCall('통화를 연결하지 못했습니다.'); }
+  },
+  reject:function(){
+    if(this.state!=='incoming' || !this.callId) return;
+    var id=this.callId;
+    try{ Sfx.play('tap'); }catch(e){}
+    this.stopRing();
+    ++this._tok;
+    this.patchCall(id, {status:this.sv('rejected'), endedAt:this.tv(new Date()), endReason:this.sv('rejected')}, ['status','endedAt','endReason']);
+    this.endCall('전화를 거절했습니다.');
+  },
+  hangup:function(){
+    if(this.state==='idle') return;
+    if(this.state==='incoming'){ this.reject(); return; }
+    try{ Sfx.play('tap'); }catch(e){}
+    var id=this.callId;
+    if(this.state==='outgoing' && this.role==='caller' && id){
+      this.patchCall(id, {status:this.sv('canceled'), endedAt:this.tv(new Date()), endReason:this.sv('canceled')}, ['status','endedAt','endReason']);
+      this.endCall('전화를 취소했습니다.');
+      return;
+    }
+    if((this.state==='connecting' || this.state==='incall') && id){
+      this.patchCall(id, {status:this.sv('ended'), endedAt:this.tv(new Date()), endReason:this.sv('hangup')}, ['status','endedAt','endReason']);
+      this.endCall('통화가 종료되었습니다.');
+      return;
+    }
+    this.endCall('');
+  },
+
+  /* ---------- 정리 ---------- */
+  cleanup:function(){
+    this.stopRing();
+    this.stopTimer('poll'); this.stopTimer('cand'); this.stopTimer('dur'); this.stopTimer('ringto'); this.stopTimer('connto'); this.stopTimer('vib');
+    try{ if(this.pc){ this.pc.onicecandidate=null; this.pc.onconnectionstatechange=null; this.pc.ontrack=null; try{ this.pc.close(); }catch(e){} } }catch(e){}
+    this.pc=null;
+    try{ if(this.localStream){ this.localStream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); } }catch(e){}
+    this.localStream=null; this.remoteStream=null;
+    try{ if(this.audioEl){ this.audioEl.pause(); this.audioEl.srcObject=null; } }catch(e){}
+    this.callAudio('normal');
+    try{ if(this.callId && this.hasFn('cancelNotification')) CarrotNative.cancelNotification('call_'+this.callId); }catch(e){}
+    this.seenCands={}; this.pendingRemote=[]; this._pollBusy=false; this._candBusy=false;
+  },
+  endCall:function(msg){
+    var wasActive=this.state!=='idle';
+    ++this._tok;
+    this.cleanup();
+    this.state='idle';
+    this.callId=''; this.callDoc=null;
+    if(wasActive && msg) this.showResult(msg);
+    else if(!msg) this.hideUI();
+    return true;
+  },
+
+  /* ---------- 벨소리 · 진동 ---------- */
+  startRing:function(){
+    var self=this;
+    this.stopRing();
+    try{ if(Ringtone.soundOn()) Ringtone.start(settings.ringtone); }catch(e){}
+    if(Ringtone.vibOn()){
+      var burst=function(){ try{ Vib.fire([420,220,420,220,420,800]); }catch(e){} };
+      burst();
+      this.timers.vib=setInterval(burst, 2200);
+    }
+  },
+  stopRing:function(){
+    this.stopTimer('vib');
+    try{ Ringtone.stop(); }catch(e){}
+  },
+
+  /* ---------- 통화 화면 ---------- */
+  ensureUI:function(){
+    if(this.root && document.body.contains(this.root)) return this.root;
+    var el=document.createElement('div');
+    el.className='call-layer'; el.id='callLayer'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','당근 콜');
+    el.innerHTML='<div class="call-bg"></div>'+
+      '<div class="call-inner">'+
+        '<div class="call-ava" id="callAva"></div>'+
+        '<div class="call-name" id="callName"></div>'+
+        '<div class="call-id" id="callIdTxt"></div>'+
+        '<div class="call-state" id="callState"></div>'+
+        '<div class="call-time" id="callTime" hidden>00:00</div>'+
+      '</div>'+
+      '<div class="call-acts" id="callActs"></div>'+
+      '<audio id="callAudio" autoplay playsinline></audio>';
+    document.body.appendChild(el);
+    this.root=el; this.audioEl=el.querySelector('#callAudio');
+    var self=this;
+    el.addEventListener('click', function(ev){
+      var b=ev.target && ev.target.closest ? ev.target.closest('[data-callact]') : null;
+      if(!b) return;
+      if(InputLock.shielded()) return;
+      var act=b.getAttribute('data-callact');
+      if(act==='accept') self.accept();
+      else if(act==='reject') self.reject();
+      else if(act==='hangup') self.hangup();
+      else if(act==='mute') self.toggleMute();
+      else if(act==='speaker') self.toggleSpeaker();
+    });
+    return el;
+  },
+  showUI:function(){
+    var el=this.ensureUI();
+    this.stopTimer('ui');
+    el.hidden=false;
+    this.renderPeer(); this.renderState(); this.renderActs();
+  },
+  hideUI:function(){ if(this.root) this.root.hidden=true; },
+  showResult:function(msg){
+    try{ toast(msg); }catch(e){}
+    if(this.root){
+      this.root.hidden=false;
+      this.setStateText(msg);
+      var acts=this.root.querySelector('#callActs'); if(acts) acts.innerHTML='';
+      var tm=this.root.querySelector('#callTime'); if(tm) tm.hidden=true;
+    }
+    var self=this;
+    this.stopTimer('ui');
+    this.timers.ui=setTimeout(function(){ if(self.state==='idle') self.hideUI(); }, 1600);
+  },
+  renderPeer:function(){
+    if(!this.root) return;
+    var name=this.peer.displayName||'친구';
+    var ava=this.root.querySelector('#callAva'); if(ava) ava.textContent=String(name).slice(0,1);
+    var nm=this.root.querySelector('#callName'); if(nm) nm.textContent=name;
+    var idEl=this.root.querySelector('#callIdTxt'); if(idEl) idEl.textContent=this.peer.username?('@'+this.peer.username):'';
+  },
+  setStateText:function(t){ if(!this.root) return; var el=this.root.querySelector('#callState'); if(el) el.textContent=t||''; },
+  renderState:function(){
+    if(!this.root) return;
+    var tm=this.root.querySelector('#callTime');
+    if(this.state==='incoming'){ this.setStateText('수신 통화'); if(tm) tm.hidden=true; }
+    else if(this.state==='connecting'){ this.setStateText('연결 중…'); if(tm) tm.hidden=true; }
+    else if(this.state==='outgoing'){ this.setStateText('연결 중…'); if(tm) tm.hidden=true; }
+    else if(this.state==='incall'){ this.setStateText('통화 중'); if(tm) tm.hidden=false; }
+  },
+  renderActs:function(){
+    if(!this.root) return;
+    var box=this.root.querySelector('#callActs'); if(!box) return;
+    if(this.state==='incoming'){
+      box.innerHTML=
+        '<div class="call-act"><button type="button" class="call-btn hangup pressable" id="callReject" data-callact="reject" aria-label="거절">'+ico('phoneOff',26)+'</button><span>거절</span></div>'+
+        '<div class="call-act"><button type="button" class="call-btn accept pressable" id="callAccept" data-callact="accept" aria-label="받기">'+ico('phone',26)+'</button><span>받기</span></div>';
+      return;
+    }
+    box.innerHTML=
+      '<div class="call-act"><button type="button" class="call-btn'+(this.muted?' on':'')+'" id="callMute" data-callact="mute" aria-label="음소거" aria-pressed="'+(this.muted?'true':'false')+'">'+ico(this.muted?'micOff':'mic',24)+'</button><span>음소거</span></div>'+
+      '<div class="call-act"><button type="button" class="call-btn'+(this.speakerOn?' on':'')+'" id="callSpeaker" data-callact="speaker" aria-label="스피커" aria-pressed="'+(this.speakerOn?'true':'false')+'">'+ico(this.speakerOn?'speaker':'speakerOff',24)+'</button><span>스피커</span></div>'+
+      '<div class="call-act"><button type="button" class="call-btn hangup pressable" id="callHangup" data-callact="hangup" aria-label="끊기">'+ico('phoneOff',26)+'</button><span>끊기</span></div>';
+  },
+  toggleMute:function(){
+    if(this.state==='idle') return;
+    this.muted=!this.muted;
+    try{ if(this.localStream) this.localStream.getAudioTracks().forEach(function(t){ t.enabled=!CloudCall.muted; }); }catch(e){}
+    try{ Sfx.play('tap'); }catch(e){}
+    this.renderActs();
+  },
+  toggleSpeaker:function(){
+    if(this.state==='idle') return;
+    this.speakerOn=!this.speakerOn;
+    try{ if(this.hasFn('setSpeaker')) CarrotNative.setSpeaker(!!this.speakerOn); }catch(e){}
+    try{ Sfx.play('tap'); }catch(e){}
+    this.renderActs();
+  }
+};
+
+/* ============================================================
+   2.5.0: 전역 수신 전화 감시기 (GlobalCallWatch)
+   - 로그인돼 있고 당근 OS가 화면에 보이면 2.5초마다 calls에서
+     calleeId == 내 uid && status == 'ringing' 문서를 찾는다.
+   - 찾으면 CloudCall.beginIncoming → 수신 화면 + 진동 + 벨소리 + 상단 알림
+   - document.hidden이면 쉬고, 로그아웃하면 멈춘다.
+   ============================================================ */
+var GlobalCallWatch={
+  POLL_MS:2500,
+  _timer:0, _busy:false, _handled:'', _inited:false,
+  init:function(){
+    if(this._inited) return;
+    this._inited=true;
+    var self=this;
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden){ self.pause(); return; }
+      self.tick();
+    });
+    this.onAuthChange();
+  },
+  onAuthChange:function(){
+    var s=null; try{ s=CloudAuth.session(); }catch(e){}
+    if(!s){ this.stop(); try{ if(CloudCall.state!=='idle') CloudCall.endCall(''); }catch(e){} return; }
+    this.start();
+    if(!this._busy) this.tick();
+  },
+  sync:function(){ this.onAuthChange(); },
+  isRunning:function(){ return !!this._timer; },
+  start:function(){
+    var self=this;
+    if(this._timer) return;
+    if(document.hidden) return;
+    this._timer=setInterval(function(){ self.tick(); }, this.POLL_MS);
+  },
+  pause:function(){ if(this._timer){ clearInterval(this._timer); this._timer=0; } },
+  stop:function(){ this.pause(); this._handled=''; },
+  tick:async function(){
+    if(document.hidden) return;
+    var s=null; try{ s=CloudAuth.session(); }catch(e){}
+    if(!s){ this.stop(); return; }
+    if(!this._timer) this.start();
+    if(this._busy || CloudCall.state!=='idle') return;
+    this._busy=true;
+    try{ await this.poll(s); }catch(e){}
+    this._busy=false;
+  },
+  poll:async function(s){
+    var q={structuredQuery:{
+      from:[{collectionId:'calls'}],
+      where:{compositeFilter:{op:'AND', filters:[
+        {fieldFilter:{field:{fieldPath:'calleeId'}, op:'EQUAL', value:{stringValue:String(s.uid)}}},
+        {fieldFilter:{field:{fieldPath:'status'}, op:'EQUAL', value:{stringValue:'ringing'}}}
+      ]}},
+      limit:5
+    }};
+    var r=await CloudTalk.fs('POST', ':runQuery', q);
+    if(!r.ok || !Array.isArray(r.json)) return;
+    var now=Date.now();
+    for(var i=0;i<r.json.length;i++){
+      var row=r.json[i];
+      if(!row || !row.document) continue;
+      var c=CloudTalk.decodeDoc(row.document);
+      if(!c || !c.id || c.status!=='ringing' || c.calleeId!==s.uid || c.callerId===s.uid) continue;
+      if(this._handled===c.id) continue;
+      var created=c.createdAt ? new Date(c.createdAt).getTime() : 0;
+      if(created && now-created > 45000){ this._handled=c.id; continue; }
+      this._handled=c.id;
+      try{ CloudCall.beginIncoming(c, s); }catch(e){}
+      return;
+    }
+  }
+};
+
 function mountTalk(body, w){
   var inst={ alive:true, timer:0, view:'list', curChatId:null };
   var root=null, pollBusy=false;
@@ -5506,7 +6253,12 @@ function mountTalk(body, w){
     }
     send.addEventListener('click', doSend);
     $('#tkBack', chatEl).addEventListener('click', function(){ Sfx.play('tap'); inst.view='list'; inst.curChatId=null; openChat=null; msgs=[]; GlobalTalkWatch.setViewing(''); root.classList.remove('show-chat'); renderChat(); renderList(); });
-    $('#tkCall', chatEl).addEventListener('click', function(){ Sfx.play('tap'); toast('음성 통화 기능은 다음 업데이트에서 열립니다.'); });
+    $('#tkCall', chatEl).addEventListener('click', function(){
+      if(InputLock.shielded()) return;
+      Sfx.play('tap');
+      var p=peerOf(openChat);
+      if(typeof CloudCall!=='undefined') CloudCall.startCall(p);
+    });
     if(scrollBottom){ var logEl=$('#tkLog', chatEl); if(logEl) logEl.scrollTop=logEl.scrollHeight; }
   }
   function redrawChatKeepDraft(){
@@ -6240,6 +6992,8 @@ var CloudAuth={
     if(s) LS.set('cloudSession', s); else LS.del('cloudSession');
     /* 2.4.5: 로그인하면 전역 당근톡 알림 감시기를 시작하고, 로그아웃하면 멈춘다 */
     try{ if(typeof GlobalTalkWatch!=='undefined') GlobalTalkWatch.onAuthChange(); }catch(e){}
+    /* 2.5.0: 당근 콜 수신 감시기 + 통화 중 로그아웃 정리 */
+    try{ if(typeof GlobalCallWatch!=='undefined') GlobalCallWatch.onAuthChange(); }catch(e){}
   },
   emailFor:function(username){
     var l=String(username||'').trim().toLowerCase();
@@ -6877,6 +7631,12 @@ var SettingsApp={
         if(i>0) sfxRows+='<div class="set-div"></div>';
         sfxRows+='<button type="button" class="sfx-opt pressable'+(settings.sfxProfile===pr.id?' on':'')+'" data-sfxprof="'+pr.id+'"><div style="flex:1;min-width:0"><b>'+esc(pr.name)+'</b><span>'+esc(pr.desc)+'</span></div>'+(settings.sfxProfile===pr.id?'<span class="opt-check">'+ico('check',18)+'</span>':'')+'</button>';
       });
+      /* 2.5.0: 수신 전화 벨소리 3종 */
+      var ringRows='';
+      RINGTONE_KINDS.forEach(function(rk, i){
+        if(i>0) ringRows+='<div class="set-div"></div>';
+        ringRows+='<button type="button" class="sfx-opt pressable'+(settings.ringtone===rk.id?' on':'')+'" data-ringtone="'+rk.id+'"><div style="flex:1;min-width:0"><b>'+esc(rk.name)+'</b><span>'+esc(rk.desc)+'</span></div>'+(settings.ringtone===rk.id?'<span class="opt-check">'+ico('check',18)+'</span>':'')+'</button>';
+      });
       html=this.subHTML('소리 및 진동',
         '<div class="set-group">'+
           srow('효과음','버튼을 누를 때 짧은 소리를 재생합니다.', swHTML('sfx'))+
@@ -6888,7 +7648,11 @@ var SettingsApp={
         '<div class="set-sec">터치 소리</div>'+
         '<div class="set-group">'+sfxRows+'</div>'+
         '<div class="btnrow"><button type="button" class="pill ghost pressable" data-act="sfxTest">소리 듣기</button></div>'+
-        '<p class="set-hint">효과음은 버튼, 창 전환, 저장 알림에만 사용됩니다. 항목을 고르면 바로 소리가 재생됩니다.</p>');
+        '<p class="set-hint">효과음은 버튼, 창 전환, 저장 알림에만 사용됩니다. 항목을 고르면 바로 소리가 재생됩니다.</p>'+
+        '<div class="set-sec">벨소리</div>'+
+        '<div class="set-group">'+ringRows+'</div>'+
+        '<div class="btnrow"><button type="button" class="pill ghost pressable" data-act="ringPreview">미리 듣기</button></div>'+
+        '<p class="set-hint">당근 콜 수신 전화가 올 때 이 벨소리가 울립니다. 수신 전화는 진동과 함께 울리며, 소리는 효과음 볼륨을 따르고 터치 소리에서 "진동만 (무음)"을 고르면 소리 없이 진동으로만 알립니다.</p>');
     }
     else if(p==='notify'){
       var ns=Notif.state();
@@ -7160,6 +7924,8 @@ var SettingsApp={
     if(easeB){ this.chooseEase(easeB.getAttribute('data-ease')); return; }
     var sfxB=e.target.closest('[data-sfxprof]');
     if(sfxB){ this.chooseSfx(sfxB.getAttribute('data-sfxprof')); return; }
+    var ringB=e.target.closest('[data-ringtone]');
+    if(ringB){ this.chooseRingtone(ringB.getAttribute('data-ringtone')); return; }
     var seg=e.target.closest('[data-seg]');
     if(seg){ this.setSeg(seg.getAttribute('data-seg'), seg.getAttribute('data-v')); return; }
     var tg=e.target.closest('[data-tog]');
@@ -7244,6 +8010,20 @@ var SettingsApp={
     });
     this.refreshValues();
     Sfx.play('tap');
+  },
+  /* 2.5.0: 벨소리 선택 — 바로 저장하고 한 번 미리 들려준다 */
+  chooseRingtone:function(id){
+    if(!RINGTONE_KINDS.some(function(r){ return r.id===id; })) return;
+    settings.ringtone=id; saveSettings(); applySettings();
+    var b=this.body;
+    $$('[data-ringtone]', b).forEach(function(el){
+      var on=el.getAttribute('data-ringtone')===id;
+      el.classList.toggle('on', on);
+      var chk=$('.opt-check', el);
+      if(on && !chk){ var s=document.createElement('span'); s.className='opt-check'; s.innerHTML=ico('check',18); el.appendChild(s); }
+      else if(!on && chk){ chk.parentNode.removeChild(chk); }
+    });
+    try{ Ringtone.preview(id); }catch(e){}
   },
   doAct:function(act, el){
     var self=this;
@@ -7337,6 +8117,12 @@ var SettingsApp={
       return;
     }
     if(act==='sfxTest'){ Sfx.play('tap'); return; }
+    if(act==='ringPreview'){
+      Sfx.play('tap');
+      var rpOk=false; try{ rpOk=Ringtone.preview(settings.ringtone); }catch(e){}
+      if(!rpOk) toast('효과음 볼륨이 0%입니다. 볼륨을 올려 주세요.');
+      return;
+    }
     if(act==='memClean'){ Sfx.play('ok'); toast('메모리를 정리했습니다'); self.render(); return; }
     if(act==='careRefresh'){ Sfx.play('ok'); toast('디바이스 상태를 다시 확인했습니다'); self.render(); return; }
     if(act==='openOsApp'){
@@ -7381,7 +8167,7 @@ var SettingsApp={
             '<div class="upd-art" id="updArt">'+updArt()+'</div>'+
             '<div class="upd-failmsg" id="updFailMsg">업데이트를 불러오지 못했어요.</div>'+
             '<div class="upd-donemsg" id="updDoneMsg">최신 버전입니다.</div>'+
-            '<div class="upd-title">Carrot <b>OS</b> 2.4</div>'+
+            '<div class="upd-title">Carrot <b>OS</b> 2.5</div>'+
             '<div class="upd-ver">현재 버전 '+APP_VERSION+'</div>'+
           '</div>'+
           '<div class="upd-result" id="updResult"></div>'+
@@ -8326,7 +9112,8 @@ window.CarrotOS={
   FilesStore:FilesStore, PhoneStore:PhoneStore, MsgStore:MsgStore, askDialog:askDialog, askForm:askForm, runAnimPreview:runAnimPreview,
   Store:{ catalog:STORE_CATALOG, data:storeData, installed:storeIsInstalled },
   TalkStore:TalkStore, TimerStore:TimerStore, CalcPlus:CalcPlus, AccountStore:AccountStore, CloudAuth:CloudAuth,
-  CloudTalk:CloudTalk, Notif:Notif, Invite:Invite, CasApps:CasApps, CawTracks:CawTracks, GlobalTalkWatch:GlobalTalkWatch
+  CloudTalk:CloudTalk, Notif:Notif, Invite:Invite, CasApps:CasApps, CawTracks:CawTracks, GlobalTalkWatch:GlobalTalkWatch,
+  CloudCall:CloudCall, GlobalCallWatch:GlobalCallWatch, Ringtone:Ringtone
 };
 
 /* 2.4: 예전에 기기에 남아 있던 기본 예시 대화/연락처(정확히 시드 ID와 일치하는 항목)만 1회 정리한다.
@@ -8370,6 +9157,7 @@ function initOS(){
   Invite.readUrl();
   CasApps.sync();
   try{ GlobalTalkWatch.init(); }catch(e){}
+  try{ GlobalCallWatch.init(); }catch(e){}
   iconOrder=normalizeIconOrder(LS.get('iconOrder', null));
   if(settings.storeTheme && (storeData().themes.indexOf(settings.storeTheme)<0 || !activeStoreTheme())) settings.storeTheme='';
   buildIcons();

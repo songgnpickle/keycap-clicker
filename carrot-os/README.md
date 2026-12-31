@@ -1,13 +1,13 @@
-# Carrot OS 2.4.4
+# Carrot OS 2.5.0
 
 USB 기반 개인용 미니 OS의 단일 파일 배포본입니다.
 
 ## 파일
 
-- `index.html` — Carrot OS 2.4.4 본체 (단일 파일, 오프라인 실행 · 2.1.x 이상 앱의 핫 업데이트용)
+- `index.html` — Carrot OS 2.5.0 본체 (단일 파일, 오프라인 실행 · 2.1.x 이상 앱의 핫 업데이트용)
 - `version.json` — 소프트웨어 업데이트 확인용 버전 정보
-- `carrot-os.apk` — USB 보안판 앱 (패키지 `com.carrotos.shell`, 버전 2.4.0, versionCode 6) · USB 열쇠 파일이 있어야 열립니다
-- `carrot-os-public.apk` — 표준(배포)판 앱 (패키지 `com.carrotos.public`, 버전 2.4.3, versionCode 1) · USB 열쇠 없이 APK만 설치하면 바로 열리고 홈 화면에 Carrot OS 아이콘이 표시됩니다. USB 보안판과 같은 폰에 함께 설치할 수 있습니다
+- `carrot-os.apk` — USB 보안판 앱 (패키지 `com.carrotos.shell`, 버전 2.5.0, versionCode 7) · USB 열쇠 파일이 있어야 열립니다
+- `carrot-os-public.apk` — 표준(배포)판 앱 (패키지 `com.carrotos.public`, 버전 2.5.0, versionCode 2) · USB 열쇠 없이 APK만 설치하면 바로 열리고 홈 화면에 Carrot OS 아이콘이 표시됩니다. USB 보안판과 같은 폰에 함께 설치할 수 있습니다
 - `invite.html` — 당근톡 초대 전용 페이지 (`?add=아이디`)
 
 ## 업데이트 서버 주소
@@ -15,6 +15,16 @@ USB 기반 개인용 미니 OS의 단일 파일 배포본입니다.
 `https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json`
 
 2.1.0 이상 앱은 설치된 버전보다 `minApkVersionCode`가 높으면 소프트웨어 업데이트 화면에 안내 문구와 다운로드 링크를 표시합니다.
+
+## 2.5.0 변경 사항 (큰 업데이트 · APK 덮어쓰기 설치)
+
+- **당근 콜 — 1:1 음성 통화** — 당근톡 대화방 상단의 수화기 버튼을 누르면 상대(`@아이디`)에게 음성 통화를 겁니다. 연결되면 통화 화면에 상대 이름·`@아이디`·통화 시간이 표시되고 `음소거` · `스피커` · `끊기`를 쓸 수 있습니다
+- **전역 수신 전화 감시** — 당근 OS가 켜져 있으면 홈·다른 앱 화면에 있어도 2.5초마다 수신 전화를 확인해, 수신 통화 전체 화면 + 진동 + 벨소리 + 상단 알림(`당근 콜`)으로 알려 줍니다. `받기` / `거절`을 누르면 됩니다
+- **정리 동작** — 거절·끊기·상대 종료·35초 무응답(부재중) 시 통화 상태를 서버에 기록하고 스트림·연결·벨소리·타이머를 모두 정리합니다
+- **벨소리 3종** — `설정 → 소리 및 진동`에 `벨소리`(기본 멜로디 · 클래식 벨 · 부드러운 차임) 선택과 `미리 듣기` 버튼을 추가했습니다. 수신 전화는 항상 진동과 함께 울리고, `진동만 (무음)`을 고르면 소리 없이 진동만 울립니다
+- **앱 권한** — 두 APK 모두 `RECORD_AUDIO` · `MODIFY_AUDIO_SETTINGS` 권한과 마이크 권한 요청(`CarrotNative.hasMicPermission` / `requestMicPermission`), WebView 마이크 승인(`onPermissionRequest`), 통화 오디오 모드·스피커 전환(`setCallAudioMode` / `setSpeaker`), 알림 취소(`cancelNotification`)를 추가했습니다
+- 기존 기능(USB 열쇠 게이트 · 지문 유예 · 빠른 설정 타일 · 상단 알림 · 진동 · 문자·전화 직접 실행 · 화면 보호 · 당근톡 전역 알림 · 읽음 배지 · `.caw`/`.cas` · 초대 링크)은 그대로입니다
+- `minApkVersionCode 7` · `publicApkVersionCode 2` — v2.4.x 앱 사용자는 `설정 → 소프트웨어 업데이트`에서 업데이트 안내와 함께 `carrot-os.apk`(USB 보안판) 또는 `carrot-os-public.apk`(표준판) 링크를 받습니다
 
 ## 2.4.4 변경 사항 (웹 핫 업데이트)
 
@@ -34,6 +44,8 @@ USB 기반 개인용 미니 OS의 단일 파일 배포본입니다.
 
 ## 이전 변경 사항
 
+- 2.4.5 · 2026-12-31 — 전역 당근톡 알림 감시 · 읽음(1) 배지 즉시 수정
+- 2.4.4 · 2026-12-31 — 표준(배포)판 앱 · 초대 링크 표준판 연결
 - 2.3.0 · 2026-12-31 — 바깥 잎사귀 로고 통일, 큰 빠른 설정 타일 아이콘, `VIBRATE` + 네이티브 진동, 지문 다시 묻기 유예, 연락처 꾹 누르기 메뉴, 온라인 계정
 - 2.2.2 · 2026-12-31 — 새 버전 발견 애니메이션, 진동 길이 강화(설정 존중)
 - 2.2.1 · 2026-12-31 — 개인 이름 하드코딩 제거, 표시 이름 정리
