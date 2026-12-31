@@ -1187,13 +1187,14 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.4.2
+   Carrot OS 2.4.3
    ============================================================ */
-var APP_VERSION='2.4.2';
+var APP_VERSION='2.4.3';
 var APP_BUILD='2026-12-31';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 /* 2.4.1: 초대 문구에 넣는 최신 설치 파일 주소 (화면에는 날것으로 보여 주지 않는다) */
 var INVITE_APK_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk';
+var INVITE_PAGE_URL='https://songgnpickle.github.io/keycap-clicker/carrot-os/invite.html';
 var LS_PREFIX='carrotOS.v1.';
 var EASE_OUT='cubic-bezier(0,0,.58,1)';
 var EASE_OUT_CUBIC='cubic-bezier(.33,1,.68,1)';
@@ -2796,7 +2797,7 @@ var FS_DATA={
   '문서':[
     { icon:'seed', name:'메모 패드.cas', kind:'cas', text:CAS_SAMPLE_MEMO_TEXT },
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.4.2 — 사용설명서\n\n'+
+'Carrot OS 2.4.3 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -2811,6 +2812,7 @@ var FS_DATA={
 '12. [설정 → 계정]이나 [당근톡 → 친구]의 [초대] 버튼으로 설치 링크와 초대 문구를 복사하거나 공유할 수 있습니다.\n\n'+
 '13. [파일 → 내 파일]에서 .cas(Carrot os App Seed) 파일을 누르거나 [.cas 가져오기]로 골라 앱을 설치할 수 있습니다.\n\n'+
 '14. [파일 → 음악]의 .caw(Carrot Audio Wave) 곡을 누르면 곡 정보 시트가 열리고, [라이브러리에 추가 및 재생]으로 음악 앱에서 들을 수 있습니다. .caw는 .mp3보다 더 가볍고 아티스트·커버·가사까지 담고 있습니다.\n\n'+
+'15. .caw 트랙 라이브러리는 별도 저장소(IndexedDB)에 보관되어 변환 후 최대 45MB의 대용량 .caw도 저장하고 재생할 수 있습니다.\n\n'+
 '— Carrot OS'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
@@ -5287,6 +5289,7 @@ function mountTalk(body, w){
       '<aside class="ms-list">'+
         '<div class="ms-listhead"><span>당근톡</span><span class="tk-hbtns">'+
           '<button type="button" class="pill ghost pressable tk-hbtn" id="tkFriends">친구</button>'+
+          '<button type="button" class="pill ghost pressable tk-hbtn" id="tkInvite">초대</button>'+
           '<button type="button" class="pill accent pressable tk-hbtn" id="tkNew">새 대화</button>'+
         '</span></div>'+
         '<div class="ms-items" id="tkItems"></div>'+
@@ -5294,6 +5297,8 @@ function mountTalk(body, w){
       '<section class="ms-chat" id="tkChat"></section>';
     $('#tkNew', root).addEventListener('click', function(){ if(InputLock.shielded()) return; Sfx.play('tap'); newChatFlow(); });
     $('#tkFriends', root).addEventListener('click', function(){ if(InputLock.shielded()) return; Sfx.play('tap'); inst.view='friends'; root.classList.add('show-chat'); renderFriends(); });
+    var tkInvHead=$('#tkInvite', root);
+    if(tkInvHead) tkInvHead.addEventListener('click', function(){ if(InputLock.shielded()) return; Sfx.play('tap'); Invite.openSheet(); });
   }
   function renderList(){
     var itemsEl=$('#tkItems', root); if(!itemsEl) return;
@@ -7136,6 +7141,7 @@ var SettingsApp={
       askDialog({ title:'전체 초기화', message:'일기, 설정, 배경, PIN이 모두 삭제되고 초기 상태로 돌아갑니다.\n계속하시겠습니까?', ok:'초기화', cancel:'취소', danger:true }).then(function(yes){
         if(!yes) return;
         ['settings','diary','iconOrder','radioVol','updateUrl','lastUpdate','store','talkThreads','bricksBest','calcplusHistory','timerCd','timerSw','accounts','session'].forEach(function(k){ LS.del(k); });
+        try{ CawTracks.resetAll(); }catch(e){}
         toast('초기화가 완료되었습니다');
         setTimeout(function(){ location.reload(); }, 500);
       });
@@ -7477,6 +7483,7 @@ window.__carrotOta=function(ev){
    2.4.1: 초대 — 당근 OS 설치 링크 · 당근톡 초대 문구
    ============================================================ */
 function inviteApkUrl(){ return INVITE_APK_URL; }
+function inviteTalkUrl(username){ return INVITE_PAGE_URL+'?add='+encodeURIComponent(String(username||'')); }
 var Invite={
   pending:'',
   /* 문구·링크·아이디 어디서든 @아이디 하나를 뽑아 낸다 */
@@ -7509,12 +7516,12 @@ var Invite={
     return this.pending;
   },
   osText:function(){
-    return '당근 OS 초대\n같이 써 보자. 폰에 설치하면 돼.\n'+inviteApkUrl();
+    return '당근 OS를 소개합니다. 아래 링크에서 설치해 보세요.\n'+inviteApkUrl();
   },
   talkText:function(){
     var s=CloudAuth.session();
     if(!s) return '';
-    return '당근톡에서 @'+s.username+' 친구 추가해서 같이 대화하자!\n설치: '+inviteApkUrl();
+    return '@'+s.username+'님이 당근톡으로 당신을 초대합니다!\n'+inviteTalkUrl(s.username)+'\n만약 당근 OS가 설치되어 있지 않다면 아래 링크로 들어가 당근 OS를 다운로드해 주세요.\n\n>> '+inviteApkUrl();
   },
   shareText:function(text, title){
     var self=this;
@@ -7556,7 +7563,7 @@ var Invite={
     if(s){
       talkCard='<div class="inv-card" data-inv-card="talk">'+
         '<div class="inv-head"><span class="inv-badge">'+ico('talk',20)+'</span><div class="inv-who"><b>당근톡</b><span>@'+esc(s.username)+'</span></div></div>'+
-        '<div class="inv-msg">당근톡에서 @'+esc(s.username)+' 친구 추가해서 같이 대화하자!</div>'+
+        '<div class="inv-msg">'+esc(Invite.talkText())+'</div>'+
         '<div class="inv-acts">'+
           '<button type="button" class="pill accent pressable" data-inv-act="copyTalk">초대 문구 복사</button>'+
           '<button type="button" class="pill ghost pressable" data-inv-act="shareTalk">공유</button>'+
@@ -7819,12 +7826,79 @@ var CasApps={
    아티스트·커버·가사 정보까지 함께 담는다.
    ============================================================ */
 var CAW_STORE_KEY='cawTracks';
+var CAW_META_KEY='cawTracksMeta';
+var CAW_DB_NAME='carrot_os_caw_db';
+var CAW_DB_VER=1;
+var CAW_DB_STORE='tracks';
+var CAW_DATAURL_MAX=45*1024*1024;
 var CAW_DEF_GRAD='linear-gradient(145deg,#fb923c,#e11d48)';
 var CAW_WAVES={sine:1,square:1,sawtooth:1,triangle:1};
+
+/* ---- 2.4.3: IndexedDB 저장소 ----
+   DB 이름 carrot_os_caw_db (버전 1), 오브젝트 스토어 tracks (keyPath: id).
+   대용량 .caw 트랙은 여기에 저장하고, localStorage에는 가벼운 메타데이터만 둔다.
+   IndexedDB가 차단/미지원이면 메모리 배열로 대체한다(에러 없음). */
+var CawDb={
+  _openPromise:null, _db:null, _mode:'pending',
+  supported:function(){
+    try{ return typeof indexedDB!=='undefined' && !!indexedDB && typeof indexedDB.open==='function'; }catch(e){ return false; }
+  },
+  open:function(){
+    var self=this;
+    if(this._openPromise) return this._openPromise;
+    this._openPromise=new Promise(function(resolve){
+      if(!self.supported()){ self._mode='mem'; resolve(null); return; }
+      var settled=false;
+      function fin(db, mode){ if(settled) return; settled=true; self._db=db||null; self._mode=mode; resolve(self._db); }
+      try{
+        var req=indexedDB.open(CAW_DB_NAME, CAW_DB_VER);
+        req.onupgradeneeded=function(ev){
+          var db=ev.target.result;
+          try{ if(!db.objectStoreNames.contains(CAW_DB_STORE)) db.createObjectStore(CAW_DB_STORE, { keyPath:'id' }); }catch(e){}
+        };
+        req.onsuccess=function(){
+          var db=req.result;
+          try{ db.onversionchange=function(){ try{ db.close(); }catch(e){} self._db=null; }; }catch(e){}
+          fin(db, 'idb');
+        };
+        req.onerror=function(){ fin(null, 'mem'); };
+        req.onblocked=function(){ fin(null, 'mem'); };
+        setTimeout(function(){ if(!settled) fin(null, 'mem'); }, 3000);
+      }catch(e){ fin(null, 'mem'); }
+    });
+    return this._openPromise;
+  },
+  _tx:function(mode, fn){
+    return this.open().then(function(db){
+      if(!db) return {ok:false, mem:true};
+      return new Promise(function(resolve){
+        var settled=false, out;
+        function fin(r){ if(settled) return; settled=true; resolve(r); }
+        try{
+          var tx=db.transaction(CAW_DB_STORE, mode);
+          var req=fn(tx.objectStore(CAW_DB_STORE));
+          if(req) req.onsuccess=function(){ out=req.result; };
+          tx.oncomplete=function(){ fin({ok:true, result:out}); };
+          tx.onerror=function(){ fin({ok:false}); };
+          tx.onabort=function(){ fin({ok:false}); };
+        }catch(e){ fin({ok:false}); }
+      });
+    }).catch(function(){ return {ok:false}; });
+  },
+  getAll:function(){
+    return this._tx('readonly', function(s){ return s.getAll(); }).then(function(r){
+      return (r && r.ok && Array.isArray(r.result)) ? r.result : [];
+    });
+  },
+  put:function(track){ return this._tx('readwrite', function(s){ return s.put(track); }); },
+  remove:function(id){ return this._tx('readwrite', function(s){ return s.delete(id); }); },
+  clear:function(){ return this._tx('readwrite', function(s){ return s.clear(); }); }
+};
+
 var CawTracks={
-  list:function(){ var a=LS.get(CAW_STORE_KEY, []); return Array.isArray(a)?a:[]; },
-  save:function(a){ return LS.set(CAW_STORE_KEY, a); },
-  get:function(id){ var a=this.list(); for(var i=0;i<a.length;i++){ if(a[i] && a[i].id===id) return a[i]; } return null; },
+  _mem:[], _mode:'pending', _ready:false, _initPromise:null,
+  list:function(){ return this._mem.slice(); },
+  get:function(id){ var a=this._mem; for(var i=0;i<a.length;i++){ if(a[i] && a[i].id===id) return a[i]; } return null; },
   cleanText:function(v, max){ return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0, max||80); },
   validId:function(id){ return /^[a-z0-9][a-z0-9._-]{1,39}$/.test(String(id||'')); },
   slugId:function(s){
@@ -7859,7 +7933,7 @@ var CawTracks={
     if(audioType==='dataUrl'){
       var ad=String(o.audioData||'');
       if(!/^data:audio\/(mpeg|mp3|wav|wave|x-wav|ogg|webm|mp4|m4a|x-m4a|aac)[;,]/i.test(ad)) return {ok:false, error:'오디오 데이터(audioData)가 올바르지 않습니다.'};
-      if(ad.length>3500000) return {ok:false, error:'오디오 파일이 너무 큽니다. (약 2.5MB 이하만 넣을 수 있어요)'};
+      if(ad.length>CAW_DATAURL_MAX) return {ok:false, error:'오디오 파일이 너무 큽니다. (약 45MB 이하만 넣을 수 있어요)'};
       var dd=Number(o.duration); if(!isFinite(dd)||dd<=0) dd=0;
       track.audioData=ad; track.notes=[]; track.duration=Math.round(clamp(dd, 0, 1200)*100)/100;
     } else {
@@ -7878,11 +7952,90 @@ var CawTracks={
       if(!notes.length) return {ok:false, error:'연주할 음(notes)이 없습니다.'};
       notes.sort(function(a,b){ return a.t-b.t; });
       var maxEnd=0; for(var j=0;j<notes.length;j++){ if(notes[j].t+notes[j].d>maxEnd) maxEnd=notes[j].t+notes[j].d; }
-      var d0=Number(o.duration); if(!isFinite(d0)||d0<=0) d0=maxEnd;
+      var d0=Number(o.duration); if(!isFinite(d0)||d0<=0) d0=Math.max(maxEnd, 0.5);
       d0=Math.min(Math.max(d0, maxEnd, 0.5), 600);
       track.notes=notes; track.duration=Math.round(d0*100)/100;
     }
     return {ok:true, track:track};
+  },
+  _metaOf:function(t){ return { id:t.id, title:t.title, artist:t.artist, audioType:t.audioType, duration:t.duration||0, bpm:t.bpm||0, addedAt:t.addedAt||'' }; },
+  _writeMetaCache:function(){
+    try{
+      var self=this;
+      var meta=this._mem.map(function(t){ return self._metaOf(t); });
+      if(!LS.set(CAW_META_KEY, meta)) LS.del(CAW_META_KEY);
+    }catch(e){}
+  },
+  _sanitize:function(t){
+    if(!t || typeof t!=='object') return null;
+    if(String(t.format||'caw')!=='caw') return null;
+    if(!this.validId(t.id)) return null;
+    var at=String(t.audioType||'');
+    if(at==='dataUrl'){ if(typeof t.audioData!=='string' || !/^data:audio\//i.test(t.audioData)) return null; }
+    else if(at==='synth'){ if(!Array.isArray(t.notes) || !t.notes.length) return null; }
+    else return null;
+    var title=this.cleanText(t.title,60)||String(t.id);
+    var dur=Number(t.duration); if(!isFinite(dur)||dur<0) dur=0;
+    var bpm=Number(t.bpm); if(!isFinite(bpm)||bpm<0) bpm=0;
+    var added=(t.addedAt && isFinite(Date.parse(t.addedAt))) ? new Date(t.addedAt).toISOString() : new Date().toISOString();
+    return { format:'caw', version:1, id:String(t.id), title:title, artist:this.cleanText(t.artist,40)||'알 수 없음', bpm:bpm,
+      duration:Math.round(clamp(dur,0,1200)*100)/100, grad:this.safeGrad(t.grad),
+      lyrics:String(t.lyrics==null?'':t.lyrics).replace(/\r\n/g,'\n').slice(0,4000), audioType:at,
+      audioData:(at==='dataUrl'?t.audioData:''), notes:(at==='synth'?t.notes:[]), addedAt:added };
+  },
+  _readLegacy:function(){
+    var out=[]; var arr=LS.get(CAW_STORE_KEY, null);
+    if(!Array.isArray(arr)) return out;
+    for(var i=0;i<arr.length;i++){ var t=this._sanitize(arr[i]); if(t) out.push(t); }
+    return out;
+  },
+  /* 시작할 때 1회 실행: IndexedDB를 열고, 예전 localStorage의 cawTracks 배열을 자동 이관한다. */
+  init:function(){
+    var self=this;
+    if(this._initPromise) return this._initPromise;
+    this._mem=this._readLegacy();
+    this._initPromise=CawDb.open().then(function(db){
+      if(!db){
+        self._mode='mem'; self._ready=true; self._notify();
+        return self;
+      }
+      self._mode='idb';
+      return CawDb.getAll().then(function(existing){
+        var byId={};
+        (existing||[]).forEach(function(x){ var t=self._sanitize(x); if(t) byId[t.id]=t; });
+        var legacy=self._readLegacy();
+        var chain=Promise.resolve();
+        var failed=0;
+        legacy.forEach(function(t){
+          chain=chain.then(function(){
+            return CawDb.put(t).then(function(r){
+              if(r && r.ok){ byId[t.id]=t; }
+              else { failed++; if(r && r.mem) byId[t.id]=t; }
+            });
+          });
+        });
+        return chain.then(function(){
+          var finalList=Object.keys(byId).map(function(k){ return byId[k]; });
+          self._mem.forEach(function(t){ if(t && !byId[t.id]){ finalList.push(t); byId[t.id]=1; } });
+          finalList.sort(function(a,b){ return String(a.addedAt||'').localeCompare(String(b.addedAt||'')); });
+          self._mem=finalList;
+          if(legacy.length && failed===0){
+            /* 이관 완료: localStorage에는 가벼운 메타데이터 캐시만 남기고 원본은 비운다 */
+            LS.set(CAW_STORE_KEY, []);
+            self._writeMetaCache();
+          }
+          self._ready=true;
+          self._notify();
+          return self;
+        });
+      });
+    }).catch(function(){
+      self._mode='mem'; self._ready=true; self._notify(); return self;
+    });
+    return this._initPromise;
+  },
+  _notify:function(){
+    try{ if(typeof Radio!=='undefined' && Radio && typeof Radio.syncCaw==='function') Radio.syncCaw(); }catch(e){}
   },
   openFromText:function(text, sourceName){
     var r=this.parse(text);
@@ -7930,34 +8083,69 @@ var CawTracks={
     InputLock.shield(280);
   },
   add:function(t){
-    var a=this.list(), idx=-1, now=new Date().toISOString();
+    var self=this;
+    var a=this._mem, idx=-1, now=new Date().toISOString();
     for(var i=0;i<a.length;i++){ if(a[i] && a[i].id===t.id){ idx=i; break; } }
     var rec={ format:'caw', version:1, id:t.id, title:t.title, artist:t.artist, bpm:t.bpm||0, duration:t.duration||0,
       grad:this.safeGrad(t.grad), lyrics:t.lyrics||'', audioType:t.audioType,
       audioData:(t.audioType==='dataUrl'?(t.audioData||''):''), notes:(t.audioType==='synth'?(t.notes||[]):[]),
       addedAt:(idx>=0 && a[idx].addedAt)?a[idx].addedAt:now };
-    if(idx>=0) a[idx]=rec; else a.push(rec);
-    if(!this.save(a)) return {ok:false, error:'저장 공간이 부족해 라이브러리에 추가하지 못했습니다.'};
-    Radio.syncCaw();
-    return {ok:true, updated:idx>=0, track:rec};
+    var prev=this._mem.slice();
+    if(idx>=0) this._mem[idx]=rec; else this._mem.push(rec);
+    var res={ok:true, updated:idx>=0, track:rec};
+    if(this._mode==='mem'){ this._writeMetaCache(); this._notify(); return res; }
+    res.promise=CawDb.put(rec).then(function(r){
+      if(r && r.ok){ self._writeMetaCache(); self._notify(); return {ok:true}; }
+      if(r && r.mem){ self._mode='mem'; self._writeMetaCache(); self._notify(); return {ok:true, mem:true}; }
+      self._mem=prev; self._writeMetaCache(); self._notify();
+      return {ok:false, error:'저장 공간이 부족해 라이브러리에 추가하지 못했습니다.'};
+    }).catch(function(){
+      self._mem=prev; self._writeMetaCache(); self._notify();
+      return {ok:false, error:'저장 공간이 부족해 라이브러리에 추가하지 못했습니다.'};
+    });
+    return res;
   },
   addAndPlay:function(t){
+    var go=function(){
+      var tries=8;
+      function go2(){
+        var w=openApp('music');
+        if(!w && tries-->0){ setTimeout(go2, 160); return; }
+        try{ Radio.syncCaw(); }catch(e){}
+        var idx=-1;
+        for(var i=0;i<Radio.playlist.length;i++){ var it=Radio.playlist[i]; if(it.kind==='caw' && it.cawId===t.id){ idx=i; break; } }
+        if(idx>=0) Radio.loadTrack(idx, true);
+      }
+      setTimeout(go2, 40);
+    };
     var r=this.add(t);
     if(!r.ok){ toast(r.error||'라이브러리에 추가하지 못했습니다'); return; }
-    var tries=8;
-    function go(){
-      var w=openApp('music');
-      if(!w && tries-->0){ setTimeout(go, 160); return; }
-      var idx=-1;
-      for(var i=0;i<Radio.playlist.length;i++){ var it=Radio.playlist[i]; if(it.kind==='caw' && it.cawId===t.id){ idx=i; break; } }
-      if(idx>=0) Radio.loadTrack(idx, true);
-    }
-    setTimeout(go, 40);
+    if(r.promise){
+      if(r.track.audioType==='dataUrl' && (r.track.audioData||'').length>4500000) toast('대용량 트랙을 저장하는 중…');
+      r.promise.then(function(pr){
+        if(!pr || !pr.ok){ toast((pr && pr.error)||'저장 공간이 부족해 라이브러리에 추가하지 못했습니다'); return; }
+        go();
+      });
+    } else go();
   },
   remove:function(id){
-    var a=this.list().filter(function(t){ return t && t.id!==id; });
-    this.save(a);
+    var prev=this._mem.slice();
+    this._mem=this._mem.filter(function(t){ return t && t.id!==id; });
+    this._writeMetaCache();
+    if(this._mode==='mem') return true;
+    var self=this;
+    CawDb.remove(id).then(function(r){
+      if(r && (r.ok || r.mem)) return;
+      self._mem=prev; self._writeMetaCache(); self._notify();
+      try{ toast('트랙을 삭제하지 못했습니다'); }catch(e){}
+    }).catch(function(){ self._mem=prev; self._writeMetaCache(); self._notify(); });
     return true;
+  },
+  resetAll:function(){
+    this._mem=[];
+    try{ LS.del(CAW_STORE_KEY); LS.del(CAW_META_KEY); }catch(e){}
+    try{ CawDb.clear(); }catch(e){}
+    this._notify();
   }
 };
 
@@ -7995,6 +8183,7 @@ function migrateLegacySeeds(){
 }
 function initOS(){
   migrateLegacySeeds();
+  try{ CawTracks.init(); }catch(e){}
   var storedAccs=LS.get('accounts', []);
   if(Array.isArray(storedAccs)){
     var accCh=false;
