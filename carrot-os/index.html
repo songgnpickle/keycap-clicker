@@ -513,6 +513,35 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .sheet-item.danger svg{color:#e5484d}
 .sheet-item.down{background:var(--surface2)}
 .sheet-cancel{margin-top:8px;width:100%;height:46px;border-radius:999px;border:0;background:var(--surface2);color:var(--text);font:inherit;font-size:14.5px;font-weight:650}
+/* ---- 2.4.1: 초대 시트 · .cas 앱 설치 시트 ---- */
+.inv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 10px}
+.inv-title{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.inv-close{width:34px;height:34px;border-radius:50%;border:0;background:var(--surface2);color:var(--text2);display:grid;place-items:center;flex:none}
+.inv-card{background:var(--surface2);border-radius:18px;padding:14px;margin-bottom:10px}
+.inv-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.inv-badge{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.inv-card.off .inv-badge{background:var(--surface);color:var(--muted)}
+.inv-who{flex:1;min-width:0}
+.inv-who b{display:block;font-size:14.5px;font-weight:700}
+.inv-who span{display:block;font-size:12px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv-msg{font-size:12.5px;line-height:1.6;color:var(--text2);background:var(--surface);border-radius:12px;padding:10px 12px;margin-bottom:10px;word-break:break-word;white-space:pre-line}
+.inv-acts{display:flex;gap:8px}
+.inv-acts .pill{flex:1;height:38px;padding:0 8px;font-size:13px}
+.cas-ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;color:#fff;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.cas-ico svg{width:27px;height:27px}
+.cas-title{font-size:17px;font-weight:800;letter-spacing:-.02em;padding:0 6px 10px}
+.cas-card{display:flex;align-items:center;gap:12px;background:var(--surface2);border-radius:18px;padding:14px}
+.cas-who{flex:1;min-width:0}
+.cas-who b{display:block;font-size:15.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cas-who span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.cas-desc{font-size:13px;line-height:1.65;color:var(--text2);padding:12px 6px 0;white-space:pre-line;word-break:break-word}
+.cas-warn{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.55;color:var(--muted);background:var(--surface2);border-radius:12px;padding:10px 12px;margin-top:12px}
+.cas-warn svg{width:15px;height:15px;flex:none;margin-top:1px;color:var(--accent)}
+.cas-acts{display:flex;gap:8px;margin-top:14px}
+.cas-acts .pill{flex:1;height:44px;padding:0 8px;font-size:14px}
+.cas-frame{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--bg)}
+.cas-missing{padding:28px;text-align:center;font-size:13.5px;color:var(--muted)}
+@media(max-width:400px){ .cas-acts{gap:6px} .cas-acts .pill{font-size:13px;padding:0 4px} }
 .pl-item.lp{background:var(--surface2)}
 .pin-msg{font-size:13.5px;color:var(--text2);text-align:center;margin-bottom:14px}
 .pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:16px}
@@ -1136,11 +1165,13 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.4.0
+   Carrot OS 2.4.1
    ============================================================ */
-var APP_VERSION='2.4.0';
+var APP_VERSION='2.4.1';
 var APP_BUILD='2026-12-31';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
+/* 2.4.1: 초대 문구에 넣는 최신 설치 파일 주소 (화면에는 날것으로 보여 주지 않는다) */
+var INVITE_APK_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk';
 var LS_PREFIX='carrotOS.v1.';
 var EASE_OUT='cubic-bezier(0,0,.58,1)';
 var EASE_OUT_CUBIC='cubic-bezier(.33,1,.68,1)';
@@ -1265,6 +1296,9 @@ var IC={
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   trash:'<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>',
+  share:'<circle cx="6" cy="12" r="2.4"/><circle cx="17.5" cy="5.5" r="2.4"/><circle cx="17.5" cy="18.5" r="2.4"/><path d="M8.2 10.9l7.1-4M8.2 13.1l7.1 4"/>',
+  invite:'<circle cx="9.5" cy="8" r="3.6"/><path d="M3 19.5a6.5 6.5 0 0 1 13 0"/><path d="M18.5 8.5v5M16 11h5"/>',
+  seed:'<path d="M12 21v-7"/><path d="M12 14c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 16c0-3-2.2-5.5-5.5-5.5 0 3 2.2 5.5 5.5 5.5z"/>',
   download:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
   upload:'<path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 20h14"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -1302,8 +1336,10 @@ var IC={
   timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 2M9.5 2.5h5M12 2.5v3M18.6 6.4l1.4-1.4"/>',
   bricks:'<rect x="3" y="4" width="7" height="4" rx="1.2"/><rect x="12" y="4" width="9" height="4" rx="1.2"/><rect x="3" y="10" width="9" height="4" rx="1.2"/><rect x="14" y="10" width="7" height="4" rx="1.2"/><path d="M4 20h9"/><circle cx="17" cy="17" r="1.7" fill="currentColor" stroke="none"/>'
 };
+var CAS_ICONS={};
 function ico(name,size,cls){
-  return '<svg class="ic '+(cls||'')+'" width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[name]||'')+'</svg>';
+  var body=(IC[name]!==undefined)?IC[name]:(CAS_ICONS[name]||'');
+  return '<svg class="ic '+(cls||'')+'" width="'+(size||20)+'" height="'+(size||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
 }
 function emblem(size,cls){
   /* 2.3: 앱 아이콘과 같은 '바깥 잎사귀' 로고 — 고리 위 오른쪽으로 잎이 뻗어 나간다. */
@@ -1593,18 +1629,19 @@ var UsbFs={
     if(USB_AUD_RE.test(n)) return 'audio';
     if(USB_VID_RE.test(n)) return 'video';
     if(/\.apk$/i.test(n)) return 'apk';
+    if(/\.cas$/i.test(n)) return 'cas';
     if(/\.pdf$/i.test(n)) return 'pdf';
     if(/\.(zip|7z|rar|tar|gz)$/i.test(n)) return 'archive';
     if(USB_TEXT_RE.test(n)) return 'text';
     return 'other';
   },
-  kindLabel:function(k){ return ({text:'텍스트',image:'사진',audio:'음악',video:'동영상',apk:'앱 설치 파일',pdf:'PDF 문서',archive:'압축 파일',key:'USB 열쇠 파일',other:'파일'})[k]||'파일'; },
-  kindIcon:function(k){ return ({text:'doc',image:'image',audio:'music',video:'play',apk:'download',pdf:'doc',archive:'storage',key:'lock',other:'doc'})[k]||'doc'; },
+  kindLabel:function(k){ return ({text:'텍스트',image:'사진',audio:'음악',video:'동영상',apk:'앱 설치 파일',cas:'앱 씨앗 파일',pdf:'PDF 문서',archive:'압축 파일',key:'USB 열쇠 파일',other:'파일'})[k]||'파일'; },
+  kindIcon:function(k){ return ({text:'doc',image:'image',audio:'music',video:'play',apk:'download',cas:'seed',pdf:'doc',archive:'storage',key:'lock',other:'doc'})[k]||'doc'; },
   protectedName:function(name){ return !!USB_SYS_NAMES[String(name||'').toLowerCase()]; },
   describe:function(loc, name){
     var k=this.kind(name), low=String(name||'').toLowerCase();
     return { loc:loc, name:name, kind:k, label:this.kindLabel(k), icon:this.kindIcon(k),
-      text:(k==='text'||k==='key'), system:!!USB_SYS_NAMES[low], protected:!!USB_SYS_NAMES[low],
+      text:(k==='text'||k==='key'||k==='cas'), system:!!USB_SYS_NAMES[low], protected:!!USB_SYS_NAMES[low],
       size:null, mtime:null, textVal:null };
   },
   readText:function(loc, name){
@@ -1837,7 +1874,7 @@ function applyIconLayout(){
   }
 }
 function attachIconEvents(el, id){
-  var drag=null, suppressClick=false;
+  var drag=null, suppressClick=false, lpTimer=0;
   el.addEventListener('pointerdown', function(e){
     if(e.pointerType==='mouse' && e.button!==0) return;
     if(drag) return;
@@ -1845,11 +1882,22 @@ function attachIconEvents(el, id){
     drag={ pid:e.pointerId, sx:e.clientX, sy:e.clientY, ox:iconPos[id].x, oy:iconPos[id].y, moved:false, raf:0, nx:e.clientX, ny:e.clientY };
     try{ el.setPointerCapture(e.pointerId); }catch(err){}
     el.classList.add('down');
+    /* 2.4.1: .cas 앱 아이콘은 꾹 누르면(약 520ms) 열기·제거 시트를 띄운다 */
+    clearTimeout(lpTimer);
+    if(APPS[id] && APPS[id].cas){
+      lpTimer=setTimeout(function(){
+        if(drag && !drag.moved && !suppressClick){
+          suppressClick=true; el.classList.remove('down');
+          Sfx.play('tap'); CasApps.openHomeSheet(id);
+        }
+      }, 520);
+    }
   });
   el.addEventListener('pointermove', function(e){
     if(!drag || e.pointerId!==drag.pid) return;
     drag.nx=e.clientX; drag.ny=e.clientY;
     if(!drag.moved && (Math.abs(drag.nx-drag.sx)>8 || Math.abs(drag.ny-drag.sy)>8)){
+      clearTimeout(lpTimer);
       drag.moved=true; suppressClick=true; el.classList.remove('down'); el.classList.add('dragging');
       try{ e.preventDefault(); }catch(err){}
     }
@@ -1863,6 +1911,7 @@ function attachIconEvents(el, id){
   }, {passive:false});
   function end(e){
     if(!drag || e.pointerId!==drag.pid) return;
+    clearTimeout(lpTimer);
     if(drag.raf){ cancelAnimationFrame(drag.raf); drag.raf=0; }
     var wasMoved=drag.moved; drag=null;
     el.classList.remove('down','dragging');
@@ -2489,7 +2538,12 @@ function finishBoot(skipped){
     document.body.classList.add('ready');
     tickClock();
     if(settings.pin || (settings.bio && !Usb.has())) lockNow();
-    else maybeShowAccountGate();
+    else {
+      maybeShowAccountGate();
+      if(typeof Invite!=='undefined' && Invite.pending){
+        if(!Invite.openFromPending() && !CloudAuth.session()) toast('초대 링크로 열었습니다. 온라인 계정에 로그인하면 친구로 추가할 수 있습니다.');
+      }
+    }
     Sfx.play('tap');
   }, canAnim()?340:0);
 }
@@ -2537,6 +2591,7 @@ function unlockNow(){
   setTimeout(function(){ l.hidden=true; l.classList.remove('out'); }, canAnim()?280:0);
   Sfx.play('ok'); tickClock();
   maybeShowAccountGate();
+  if(typeof Invite!=='undefined' && Invite.pending) setTimeout(function(){ Invite.openFromPending(); }, 320);
 }
 $('#lockPad').addEventListener('click', function(e){
   var b=e.target.closest('.pk'); if(!b) return;
@@ -2712,10 +2767,12 @@ function getArt(i){
   return ART_CACHE[i];
 }
 
+var CAS_SAMPLE_MEMO_TEXT='{"format": "cas", "version": 1, "id": "memo-pad", "name": "메모 패드", "author": "Carrot OS", "appVersion": "1.0.0", "desc": "가볍게 적어 두는 미니 메모장입니다. 할 일이나 생각을 빠르게 남겨 보세요. 메모는 이 화면을 닫으면 사라집니다.", "iconSvg": "<path d=\\"M6 3h9l4 4v14H6z\\"/><path d=\\"M15 3v4h4M9 12h7M9 16h5\\"/>", "grad": "linear-gradient(145deg,#fbbf24,#d97706)", "html": "<!doctype html>\\n<html lang=\\"ko\\"><head><meta charset=\\"utf-8\\"><meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\">\\n<style>\\n*{box-sizing:border-box}\\nhtml,body{height:100%;margin:0}\\nbody{font-family:\'Noto Sans CJK KR\',system-ui,sans-serif;background:#141416;color:#f5f5f7;display:flex;flex-direction:column;padding:18px 16px 16px;gap:12px}\\nh1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.02em}\\n.row{display:flex;gap:8px}\\ninput{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#1e1e22;color:#f5f5f7;font:inherit;font-size:14px;padding:0 12px;outline:none}\\ninput:focus{border-color:#f59e0b}\\n.row button{height:44px;padding:0 16px;border-radius:12px;border:0;background:#f59e0b;color:#1b1205;font:inherit;font-weight:700;font-size:14px}\\nul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;min-height:0}\\nli{display:flex;align-items:center;gap:10px;background:#1e1e22;border-radius:14px;padding:12px 12px 12px 14px;font-size:14px;line-height:1.5}\\nli span{flex:1;word-break:break-word}\\nli small{display:block;color:#8e8e96;font-size:11px;margin-top:2px}\\nli button{height:30px;padding:0 10px;border-radius:999px;background:transparent;border:1px solid rgba(255,255,255,.14);color:#b2b2bc;font-size:12px;font-weight:600}\\n.empty{color:#8e8e96;font-size:13px;text-align:center;padding:26px 0}\\n</style></head>\\n<body>\\n<h1>메모 패드</h1>\\n<div class=\\"row\\"><input id=\\"t\\" placeholder=\\"할 일이나 생각을 적어 두세요\\" autocomplete=\\"off\\" maxlength=\\"120\\"><button id=\\"a\\" type=\\"button\\">추가</button></div>\\n<ul id=\\"l\\"></ul>\\n<script>\\n(function(){\\n  var notes=[];\\n  var l=document.getElementById(\'l\'), t=document.getElementById(\'t\');\\n  function paint(){\\n    l.innerHTML=\'\';\\n    if(!notes.length){ var e=document.createElement(\'div\'); e.className=\'empty\'; e.textContent=\'아직 메모가 없습니다.\'; l.appendChild(e); return; }\\n    notes.forEach(function(n,i){\\n      var li=document.createElement(\'li\');\\n      var s=document.createElement(\'span\'); s.textContent=n.text;\\n      var sm=document.createElement(\'small\'); sm.textContent=n.time; s.appendChild(sm);\\n      var b=document.createElement(\'button\'); b.type=\'button\'; b.textContent=\'지움\';\\n      b.addEventListener(\'click\', function(){ notes.splice(i,1); paint(); });\\n      li.appendChild(s); li.appendChild(b); l.appendChild(li);\\n    });\\n  }\\n  function add(){\\n    var v=t.value.trim(); if(!v) return;\\n    var d=new Date(); var hh=(\'0\'+d.getHours()).slice(-2), mm=(\'0\'+d.getMinutes()).slice(-2);\\n    notes.unshift({text:v, time:hh+\':\'+mm});\\n    t.value=\'\'; paint(); t.focus();\\n  }\\n  document.getElementById(\'a\').addEventListener(\'click\', add);\\n  t.addEventListener(\'keydown\', function(e){ if(e.key===\'Enter\') add(); });\\n  paint();\\n})();\\n<\\/script>\\n</body></html>"}';
 var FS_DATA={
   '문서':[
+    { icon:'seed', name:'메모 패드.cas', kind:'cas', text:CAS_SAMPLE_MEMO_TEXT },
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.3.0 — 사용설명서\n\n'+
+'Carrot OS 2.4.1 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -2727,6 +2784,8 @@ var FS_DATA={
 '9. 전화 · 메시지 앱은 기기의 전화 · 문자 앱으로 연결합니다.\n\n'+
 '10. [파일 → 내 파일 (USB)]에서 USB 저장장치의 내 파일을 직접 보고 고칩니다.\n\n'+
 '11. [스토어]에서 앱과 테마를 받아 설치하고 바탕 화면에 추가할 수 있습니다.\n\n'+
+'12. [설정 → 계정]이나 [당근톡 → 친구]의 [초대] 버튼으로 설치 링크와 초대 문구를 복사하거나 공유할 수 있습니다.\n\n'+
+'13. [파일 → 내 파일]에서 .cas(Carrot os App Seed) 파일을 누르거나 [.cas 가져오기]로 골라 앱을 설치할 수 있습니다.\n\n'+
 '— Carrot OS'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
@@ -2841,6 +2900,8 @@ function mountFiles(body, w){
       '<div class="fx-toolbar">'+
         '<button type="button" class="fx-tool accent pressable" id="fxNewFile">'+ico('plus',15)+'새 파일</button>'+
         '<button type="button" class="fx-tool pressable" id="fxNewFolder">'+ico('folder',15)+'새 폴더</button>'+
+        '<button type="button" class="fx-tool pressable" id="fxCasImport">'+ico('seed',15)+'.cas 가져오기</button>'+
+        '<input type="file" id="fxCasFile" accept=".cas,application/json" hidden>'+
         '<button type="button" class="fx-tool pressable" id="fxUsbRefresh" hidden>'+ico('update',15)+'새로고침</button>'+
         '<span id="fxFolderActs" style="display:inline-flex;gap:6px"></span>'+
       '</div>'+
@@ -2899,7 +2960,7 @@ function mountFiles(body, w){
     });
     FilesStore.byFolder(cur).forEach(function(it){
       var row=document.createElement('div'); row.className='fitem'; row.setAttribute('data-file-id', it.id); row.style.cursor='pointer';
-      row.innerHTML='<span class="fic">'+ico('doc',18)+'</span><span class="fname">'+esc(it.name)+'</span>';
+      row.innerHTML='<span class="fic">'+ico(/\.cas$/i.test(it.name)?'seed':'doc',18)+'</span><span class="fname">'+esc(it.name)+'</span>';
       var more=document.createElement('button'); more.type='button'; more.className='fmore pressable'; more.setAttribute('aria-label','이름 변경'); more.innerHTML=ico('more',16);
       more.addEventListener('click', function(e){ e.stopPropagation(); renameFile(it); });
       row.appendChild(more);
@@ -2936,6 +2997,7 @@ function mountFiles(body, w){
     showText(title, innerHtml, true);
   }
   function openUserFile(it){
+    if(/\.cas$/i.test(String(it.name||''))){ Sfx.play('tap'); CasApps.openFromText(it.text||'', it.name); return; }
     closeView(true);
     var v=document.createElement('div'); v.className='fx-view'; v.setAttribute('data-view','userfile'); v.setAttribute('data-file-id', it.id);
     v.innerHTML='<div class="fxv-head"><button type="button" class="mh-back pressable fxv-close" aria-label="닫기">'+ico('back',20)+'</button><span class="fxv-title"></span></div>'+
@@ -3045,6 +3107,7 @@ function mountFiles(body, w){
   function openItem(it){
     Sfx.play('tap');
     if(it.kind==='text'){ showView(it.name, it.text, 'text'); return; }
+    if(it.kind==='cas'){ CasApps.openFromText(it.text||CAS_SAMPLE_MEMO_TEXT, it.name); return; }
     if(it.kind==='art'){ showView(it.name, getArt(it.art), 'img'); return; }
     if(it.kind==='track'){ openApp('music'); Radio.playBuiltin(it.track); return; }
     if(it.kind==='act'){
@@ -3063,6 +3126,16 @@ function mountFiles(body, w){
     if(b<1024) return b+' B';
     if(b<1048576) return (b/1024).toFixed(1)+' KB';
     return (b/1048576).toFixed(1)+' MB';
+  }
+  function casSampleRow(){
+    var b=document.createElement('button'); b.type='button'; b.className='fitem pressable'; b.setAttribute('data-cas-sample','1');
+    b.innerHTML='<span class="fic">'+ico('seed',18)+'</span><span class="fmeta"><span class="fname">메모 패드.cas</span><span class="fsub">내장 샘플 · .cas 앱 씨앗</span></span>'+ico('chev',16,'fchev');
+    b.addEventListener('click', function(){ Sfx.play('tap'); CasApps.openFromText(CAS_SAMPLE_MEMO_TEXT, '메모 패드.cas'); });
+    return b;
+  }
+  function appendCasSample(){
+    var g=document.createElement('div'); g.className='fx-group'; g.innerHTML='<span>내장 샘플</span><em>1</em>';
+    files.appendChild(g); files.appendChild(casSampleRow());
   }
   function usbConnectCard(){
     var inApp=Usb.has();
@@ -3089,7 +3162,7 @@ function mountFiles(body, w){
     var src=$('#fxSrc', body);
     if(src){ src.className='fx-src'+(Usb.linked()?'':' off'); src.innerHTML='<i></i>'+esc(Usb.linked()?'USB 연결됨':'USB 연결 안 됨'); }
     curEl.textContent='USB · '+(Usb.linked()?(Usb.folder()||'저장장치'):'연결 안 됨');
-    if(!Usb.has() || !Usb.linked()){ usbConnectCard(); return; }
+    if(!Usb.has() || !Usb.linked()){ usbConnectCard(); appendCasSample(); return; }
     var folder=Usb.folder()||'USB';
     var root=Usb.list().map(function(n){ return UsbFs.describe('root', String(n)); });
     var user=Usb.listUser().map(function(n){ return UsbFs.describe('user', String(n)); });
@@ -3128,6 +3201,7 @@ function mountFiles(body, w){
     }
     addGroup(folder+'/ · USB 폴더', root, 'root');
     addGroup('CarrotFiles/ · 앱이 만든 파일', user, 'user');
+    appendCasSample();
     var note=document.createElement('div'); note.className='fx-usbnote';
     var noteTxt=caps.dirs
       ? 'USB 폴더와 하위 폴더의 파일을 보여 줍니다.'
@@ -3159,6 +3233,7 @@ function mountFiles(body, w){
     '</div>';
   }
   function openUsbFile(it){
+    if(it.kind==='cas'){ Sfx.play('tap'); CasApps.openFromText(UsbFs.readText(it.loc, it.name), it.name); return; }
     closeView(true);
     var v=document.createElement('div'); v.className='fx-view'; v.setAttribute('data-view','usbfile');
     v.setAttribute('data-usb-name', it.name); v.setAttribute('data-usb-loc', it.loc);
@@ -3298,6 +3373,17 @@ function mountFiles(body, w){
   $('#fxNewFile', body).addEventListener('click', function(){ if(mode==='usb') newUsbFileFlow(); else newFileFlow(); });
   $('#fxNewFolder', body).addEventListener('click', function(){ if(mode==='usb') newUsbFolderFlow(); else newFolderFlow(); });
   $('#fxUsbRefresh', body).addEventListener('click', function(){ Sfx.play('tap'); renderUsb(true); toast('USB 폴더를 새로고침했습니다'); });
+  /* 2.4.1: .cas(Carrot os App Seed) 파일 가져오기 */
+  var casFi=$('#fxCasFile', body), casBtn=$('#fxCasImport', body);
+  casBtn.addEventListener('click', function(){ Sfx.play('tap'); if(casFi){ casFi.value=''; casFi.click(); } });
+  casFi.addEventListener('change', function(){
+    var f=casFi.files && casFi.files[0]; if(!f) return;
+    var fr=new FileReader();
+    fr.onload=function(){ CasApps.openFromText(String(fr.result||''), f.name||''); };
+    fr.onerror=function(){ toast('파일을 읽지 못했습니다'); };
+    fr.readAsText(f);
+    casFi.value='';
+  });
   w.appState={ refresh:function(){ if(mode==='usb') renderUsb(true); else renderFiles(true); }, isUsb:function(){ return mode==='usb'; }, openUsb:function(){ setMode('usb'); } };
   showFolder('문서');
   return w.appState;
@@ -4439,6 +4525,8 @@ function storeIsInstalled(it){
 function homeAppList(){
   var a=HOME_APPS.slice(), d=storeData();
   d.apps.forEach(function(id){ if(a.indexOf(id)<0 && APPS[id] && APPS[id].fromStore) a.push(id); });
+  /* 2.4.1: .cas(Carrot os App Seed) 앱도 홈 화면 아이콘으로 보여 준다 */
+  CasApps.list().forEach(function(app){ var k=CasApps.keyOf(app.id); if(a.indexOf(k)<0 && APPS[k]) a.push(k); });
   return a;
 }
 function normalizeIconOrder(saved){
@@ -5087,11 +5175,21 @@ function mountTalk(body, w){
     chatEl.innerHTML='<div class="ms-chead">'+
         '<button type="button" class="ms-back pressable" id="tkFrdBack" aria-label="목록">'+ico('back',20)+'</button>'+
         '<div class="ms-to">친구<small>@아이디로 친구를 추가하세요</small></div>'+
+        '<button type="button" class="pill ghost pressable tk-hbtn" id="tkFrInvite">초대</button>'+
       '</div>'+
       '<div class="tk-fr-add"><input class="inp tk-fr-inp" id="tkFrId" placeholder="@아이디" autocomplete="off" spellcheck="false" aria-label="@아이디"><button type="button" class="pill accent pressable" id="tkFrAdd">추가</button></div>'+
       '<div class="ms-log tk-fr-list" id="tkFrList">'+rows+'</div>';
-    var inp=$('#tkFrId', chatEl), add=$('#tkFrAdd', chatEl);
-    function doAdd(){ var v=String(inp.value||'').trim(); if(!v){ toast('@아이디를 입력해 주세요'); return; } addFriendAndOpen(v); }
+    var inp=$('#tkFrId', chatEl), add=$('#tkFrAdd', chatEl), invBtn=$('#tkFrInvite', chatEl);
+    if(invBtn) invBtn.addEventListener('click', function(){ if(InputLock.shielded()) return; Sfx.play('tap'); Invite.openSheet(); });
+    if(Invite.pending) inp.value='@'+Invite.pending;
+    /* 2.4.1: 초대 문구를 통째로 붙여 넣어도 @아이디만 뽑아 입력칸을 정리한다 */
+    inp.addEventListener('input', function(){
+      var v=String(inp.value||'');
+      if(v.length<=1 || !/[\s\n?&=\/]/.test(v)) return;
+      var pid=Invite.parseId(v);
+      if(pid) inp.value='@'+pid;
+    });
+    function doAdd(){ var v=String(inp.value||'').trim(); if(!v){ toast('@아이디를 입력해 주세요'); return; } var pid=Invite.parseId(v); addFriendAndOpen(pid||v); }
     add.addEventListener('click', doAdd);
     inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); doAdd(); } });
     $$('.tk-friend', chatEl).forEach(function(b){
@@ -5105,8 +5203,9 @@ function mountTalk(body, w){
   function newChatFlow(){
     askForm({ title:'새 대화', ok:'시작', cancel:'취소', fields:[{ id:'username', label:'@아이디', placeholder:'@아이디' }] }).then(function(v){
       if(!v) return;
-      var id=String(v.username||'').trim();
-      if(!id){ toast('@아이디를 입력해 주세요'); return; }
+      var raw=String(v.username||'').trim();
+      if(!raw){ toast('@아이디를 입력해 주세요'); return; }
+      var id=Invite.parseId(raw)||raw;
       addFriendAndOpen(id);
     });
   }
@@ -5117,6 +5216,7 @@ function mountTalk(body, w){
     CloudTalk._busy=false;
     if(!u.ok){ Sfx.play('err'); toast(u.error); return; }
     CloudTalk.addFriendLocal(u);
+    if(Invite.pending && String(Invite.pending).toLowerCase()===String(u.username||'').toLowerCase()) Invite.pending='';
     await openOrCreateWith(u, true);
   }
   async function openOrCreateWith(peer, announce){
@@ -5224,6 +5324,8 @@ function mountTalk(body, w){
   renderList(); renderChat();
   refreshChats(false);
   startPolling();
+  /* 2.4.1: 초대 링크(?add=아이디)로 받은 아이디가 있으면 친구 화면을 바로 열어 입력칸에 채워 준다 */
+  if(Invite.pending){ inst.view='friends'; root.classList.add('show-chat'); renderFriends(); }
 }
 APPS.talk.onClose=function(w){ try{ if(w && w.appState && w.appState.cleanup) w.appState.cleanup(); }catch(e){} };
 
@@ -5907,6 +6009,7 @@ function cloudLoginFlow(prefillUser){
     if(!r.ok){ Sfx.play('err'); toast(r.error); return null; }
     Sfx.play('ok'); toast('온라인 계정으로 로그인했습니다: @'+r.session.username);
     if(SettingsApp.isOpen()) SettingsApp.render();
+    setTimeout(function(){ if(typeof Invite!=='undefined' && Invite.pending) Invite.openFromPending(); }, 260);
     return r.session;
   });
 }
@@ -5927,6 +6030,7 @@ function cloudSignupFlow(){
     if(!r.ok){ Sfx.play('err'); toast(r.error); return null; }
     Sfx.play('ok'); toast('온라인 계정을 만들었습니다: @'+r.session.username);
     if(SettingsApp.isOpen()) SettingsApp.render();
+    setTimeout(function(){ if(typeof Invite!=='undefined' && Invite.pending) Invite.openFromPending(); }, 260);
     return r.session;
   });
 }
@@ -6010,6 +6114,7 @@ function acctGateLogin(){
   if(!r.ok){ Sfx.play('err'); toast(r.error); var ps=$('#agPass', el); if(ps){ ps.value=''; try{ ps.focus(); }catch(e){} } return; }
   Sfx.play('ok'); toast(r.account.username+' 계정으로 로그인했습니다');
   hideAccountGate();
+  if(typeof Invite!=='undefined' && Invite.pending) setTimeout(function(){ Invite.openFromPending(); }, 200);
 }
 function initAccountGate(){
   var el=acctGateEl(); if(!el) return;
@@ -6296,6 +6401,7 @@ var SettingsApp={
             kv('표시 이름', cs.displayName||cs.username)+
           '</div>'+
           '<div class="btnrow">'+
+            '<button type="button" class="pill accent pressable" data-act="invite">'+ico('invite',16)+'초대</button>'+
             '<button type="button" class="pill ghost pressable" data-act="cloudLogout">온라인 연결 해제</button>'+
           '</div>';
       } else {
@@ -6307,6 +6413,7 @@ var SettingsApp={
           '<div class="btnrow">'+
             '<button type="button" class="pill accent pressable" data-act="cloudLogin">온라인 로그인</button>'+
             '<button type="button" class="pill ghost pressable" data-act="cloudSignup">온라인 가입</button>'+
+            '<button type="button" class="pill ghost pressable" data-act="invite">'+ico('invite',16)+'초대</button>'+
           '</div>';
       }
       if(acc){
@@ -6575,13 +6682,16 @@ var SettingsApp={
       homeAppList().forEach(function(id, i){
         var a=APPS[id]; if(!a) return;
         if(i>0) rows+='<div class="set-div"></div>';
-        rows+='<div class="srow"><span class="sico" style="background:'+a.grad+';color:#fff;border-radius:12px">'+ico(a.icon,18)+'</span><div class="grow"><b>'+esc(a.title)+'</b><span>'+esc(notes[id]?notes[id]():'')+'</span></div>'+
-          '<button type="button" class="pill ghost pressable" style="height:32px;padding:0 12px;font-size:12px" data-act="openOsApp" data-appid="'+id+'">열기</button>'+
-          '<button type="button" class="pill danger pressable" style="height:32px;padding:0 12px;font-size:12px" data-act="appReset" data-appid="'+id+'">초기화</button></div>';
+        var sub = a.cas ? ('제작자 '+a.author+' · 버전 '+a.appVersion) : (notes[id]?notes[id]():'');
+        rows+='<div class="srow"><span class="sico" style="background:'+esc(a.grad)+';color:#fff;border-radius:12px">'+ico(a.icon,18)+'</span><div class="grow"><b>'+esc(a.title)+'</b><span>'+esc(sub)+'</span></div>'+
+          '<button type="button" class="pill ghost pressable" style="height:32px;padding:0 12px;font-size:12px" data-act="openOsApp" data-appid="'+esc(id)+'">열기</button>'+
+          (a.cas
+            ? '<button type="button" class="pill danger pressable" style="height:32px;padding:0 12px;font-size:12px" data-act="casRemove" data-appid="'+esc(id)+'">제거</button>'
+            : '<button type="button" class="pill danger pressable" style="height:32px;padding:0 12px;font-size:12px" data-act="appReset" data-appid="'+esc(id)+'">초기화</button>')+'</div>';
       });
       html=this.subHTML('앱',
         '<div class="set-group">'+rows+'</div>'+
-        '<p class="set-hint">앱 데이터를 초기화하면 해당 앱의 저장 내용이 삭제되고 기본 상태로 돌아갑니다.</p>');
+        '<p class="set-hint">앱 데이터를 초기화하면 해당 앱의 저장 내용이 삭제되고 기본 상태로 돌아갑니다. .cas 앱은 제거로 지웁니다.</p>');
     }
     else if(p==='features'){
       html=this.subHTML('유용한 기능',
@@ -6756,6 +6866,16 @@ var SettingsApp={
   },
   doAct:function(act, el){
     var self=this;
+    if(act==='invite'){ Sfx.play('tap'); Invite.openSheet(); return; }
+    if(act==='casRemove'){
+      var casKey=el?el.getAttribute('data-appid'):''; var casAp=APPS[casKey];
+      if(!casAp || !casAp.cas) return;
+      askDialog({ title:'앱 제거', message:'"'+casAp.title+'" 앱을 제거하시겠습니까?', ok:'제거', cancel:'취소', danger:true }).then(function(yes){
+        if(!yes) return;
+        CasApps.remove(casAp.casId); Sfx.play('ok'); toast(casAp.title+' 앱을 제거했습니다'); self.render();
+      });
+      return;
+    }
     if(act==='acctLogin'){ Sfx.play('tap'); accountLoginFlow(''); return; }
     if(act==='cloudLogin'){ Sfx.play('tap'); cloudLoginFlow(''); return; }
     if(act==='cloudSignup'){ Sfx.play('tap'); cloudSignupFlow(); return; }
@@ -7141,6 +7261,345 @@ window.__carrotOta=function(ev){
 };
 
 /* ============================================================
+   2.4.1: 초대 — 당근 OS 설치 링크 · 당근톡 초대 문구
+   ============================================================ */
+function inviteApkUrl(){ return INVITE_APK_URL; }
+var Invite={
+  pending:'',
+  /* 문구·링크·아이디 어디서든 @아이디 하나를 뽑아 낸다 */
+  parseId:function(raw){
+    var t=String(raw==null?'':raw).trim();
+    if(!t) return '';
+    var cand='';
+    var m=/@([A-Za-z0-9_가-힣.]+)/.exec(t);
+    if(m) cand=m[1].replace(/\.+$/,'');
+    if(!cand){
+      var q=/[?&](?:add|invite)=([^&#\s]+)/i.exec(t);
+      if(q){ try{ cand=decodeURIComponent(q[1]); }catch(e){ cand=q[1]; } cand=cand.replace(/^@+/,''); }
+    }
+    if(!cand && !/[\/:?&=@\s]/.test(t)) cand=t.replace(/^@+/,'');
+    cand=String(cand||'').trim();
+    return AccountStore.validUsername(cand)?cand:'';
+  },
+  /* 앱을 ?add=<아이디> 같은 쿼리로 열었을 때 아이디를 기억해 둔다 */
+  readUrl:function(){
+    try{
+      var q=String(location.search||'')+'&'+String(location.hash||'').replace(/^#/,'');
+      var m=/[?&](?:add|invite)=([^&#]*)/i.exec(q);
+      if(m){
+        var v=m[1].replace(/\+/g,' ');
+        try{ v=decodeURIComponent(v); }catch(e){}
+        var id=this.parseId(v);
+        if(id) this.pending=id;
+      }
+    }catch(e){}
+    return this.pending;
+  },
+  osText:function(){
+    return '당근 OS 초대\n같이 써 보자. 폰에 설치하면 돼.\n'+inviteApkUrl();
+  },
+  talkText:function(){
+    var s=CloudAuth.session();
+    if(!s) return '';
+    return '당근톡에서 @'+s.username+' 친구 추가해서 같이 대화하자!\n설치: '+inviteApkUrl();
+  },
+  shareText:function(text, title){
+    var self=this;
+    if(navigator && typeof navigator.share==='function'){
+      try{
+        var p=navigator.share({ title:title||'초대', text:text });
+        if(p && typeof p.then==='function'){
+          p.then(function(){ try{ Sfx.play('ok'); }catch(e){} }).catch(function(err){
+            if(err && err.name==='AbortError') return;
+            self.copyFallback(text);
+          });
+          return true;
+        }
+      }catch(e){}
+    }
+    this.copyFallback(text);
+    return false;
+  },
+  copyFallback:function(text){
+    copyText(text); try{ Sfx.play('ok'); }catch(e){}
+    toast('초대 문구를 복사했습니다');
+  },
+  closeSheet:function(layer){
+    if(!layer || !layer.parentNode) return;
+    if(animOn()){ layer.classList.add('out'); setTimeout(function(){ if(layer.parentNode) layer.parentNode.removeChild(layer); }, 260); }
+    else layer.parentNode.removeChild(layer);
+  },
+  openSheet:function(){
+    if(hasActiveDialog() || document.getElementById('inviteSheet')) return;
+    var s=CloudAuth.session();
+    var osCard='<div class="inv-card" data-inv-card="os">'+
+      '<div class="inv-head"><span class="inv-badge">'+ico('download',20)+'</span><div class="inv-who"><b>당근 OS</b><span>최신 설치 파일 링크</span></div></div>'+
+      '<div class="inv-acts">'+
+        '<button type="button" class="pill accent pressable" data-inv-act="copyOs">링크 복사</button>'+
+        '<button type="button" class="pill ghost pressable" data-inv-act="shareOs">공유</button>'+
+      '</div>'+
+    '</div>';
+    var talkCard;
+    if(s){
+      talkCard='<div class="inv-card" data-inv-card="talk">'+
+        '<div class="inv-head"><span class="inv-badge">'+ico('talk',20)+'</span><div class="inv-who"><b>당근톡</b><span>@'+esc(s.username)+'</span></div></div>'+
+        '<div class="inv-msg">당근톡에서 @'+esc(s.username)+' 친구 추가해서 같이 대화하자!</div>'+
+        '<div class="inv-acts">'+
+          '<button type="button" class="pill accent pressable" data-inv-act="copyTalk">초대 문구 복사</button>'+
+          '<button type="button" class="pill ghost pressable" data-inv-act="shareTalk">공유</button>'+
+        '</div>'+
+      '</div>';
+    } else {
+      talkCard='<div class="inv-card off" data-inv-card="talk">'+
+        '<div class="inv-head"><span class="inv-badge">'+ico('talk',20)+'</span><div class="inv-who"><b>당근톡</b><span>온라인 계정 필요</span></div></div>'+
+        '<div class="inv-msg">온라인 계정에 로그인하면 내 아이디가 포함된 당근톡 초대 문구를 만들 수 있습니다.</div>'+
+        '<div class="inv-acts"><button type="button" class="pill ghost pressable" data-inv-act="login">온라인 로그인</button></div>'+
+      '</div>';
+    }
+    var layer=document.createElement('div'); layer.className='sheet-layer'; layer.id='inviteSheet';
+    layer.innerHTML='<div class="sheet inv-sheet" role="dialog" aria-modal="true" aria-label="초대">'+
+      '<div class="sheet-grip"></div>'+
+      '<div class="inv-top"><div class="inv-title">초대</div><button type="button" class="inv-close pressable" data-inv-act="close" aria-label="닫기">'+ico('x',18)+'</button></div>'+
+      osCard+talkCard+
+    '</div>';
+    var closed=false;
+    function close(){ if(closed) return; closed=true; document.removeEventListener('keydown', key, true); Invite.closeSheet(layer); }
+    function key(e){ if(e.key==='Escape'){ e.preventDefault(); close(); } }
+    document.addEventListener('keydown', key, true);
+    layer.addEventListener('pointerdown', function(e){ if(e.target===layer) close(); });
+    layer.addEventListener('click', function(e){
+      var b=e.target.closest('[data-inv-act]'); if(!b) return;
+      var act=b.getAttribute('data-inv-act');
+      if(act==='close'){ try{ Sfx.play('tap'); }catch(err){} close(); return; }
+      if(act==='copyOs'){ try{ Sfx.play('ok'); }catch(err){} copyText(Invite.osText()); toast('초대 링크를 복사했습니다'); return; }
+      if(act==='shareOs'){ try{ Sfx.play('tap'); }catch(err){} Invite.shareText(Invite.osText(), '당근 OS 초대'); return; }
+      if(act==='copyTalk'){ var tt=Invite.talkText(); if(!tt) return; try{ Sfx.play('ok'); }catch(err){} copyText(tt); toast('초대 문구를 복사했습니다'); return; }
+      if(act==='shareTalk'){ var tt2=Invite.talkText(); if(!tt2) return; try{ Sfx.play('tap'); }catch(err){} Invite.shareText(tt2, '당근톡 초대'); return; }
+      if(act==='login'){ try{ Sfx.play('tap'); }catch(err){} close(); setTimeout(function(){ cloudLoginFlow(''); }, 160); return; }
+    });
+    document.body.appendChild(layer);
+    InputLock.shield(280);
+  },
+  openFromPending:function(){
+    if(!this.pending) return false;
+    var lk=$('#lock'); if(lk && !lk.hidden) return false;
+    if(typeof AcctGate!=='undefined' && AcctGate.open) return false;
+    if(!CloudAuth.session()) return false;
+    var self=this;
+    setTimeout(function(){
+      if(!self.pending || !CloudAuth.session()) return;
+      if(document.getElementById('inviteSheet') || document.getElementById('casSheet')) return;
+      var lk2=$('#lock'); if(lk2 && !lk2.hidden) return;
+      openApp('talk');
+    }, 280);
+    return true;
+  }
+};
+
+/* ============================================================
+   2.4.1: .cas(Carrot os App Seed) — 격리 실행되는 앱 씨앗
+   ============================================================ */
+var CAS_STORE_KEY='casApps';
+var CAS_DEF_GRAD='linear-gradient(145deg,#94a3b8,#64748b)';
+function mountCasApp(id){
+  return function(body, w){
+    var app=CasApps.get(id);
+    if(!app){ body.innerHTML='<div class="cas-missing">앱을 찾을 수 없습니다.</div>'; return {}; }
+    body.innerHTML='';
+    var fr=document.createElement('iframe');
+    fr.className='cas-frame';
+    fr.setAttribute('sandbox','allow-scripts');
+    fr.setAttribute('title', app.name);
+    fr.setAttribute('aria-label', app.name);
+    fr.srcdoc=String(app.html||'');
+    body.appendChild(fr);
+    return {};
+  };
+}
+var CasApps={
+  list:function(){ var a=LS.get(CAS_STORE_KEY, []); return Array.isArray(a)?a:[]; },
+  save:function(a){ LS.set(CAS_STORE_KEY, a); },
+  get:function(id){ var a=this.list(); for(var i=0;i<a.length;i++){ if(a[i].id===id) return a[i]; } return null; },
+  keyOf:function(id){ return 'cas:'+id; },
+  validId:function(id){ return /^[a-z0-9][a-z0-9._-]{1,39}$/.test(String(id||'')); },
+  cleanText:function(v, max){ return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0, max||80); },
+  /* 아이콘은 안전한 도형 태그와 속성만 남겨 다시 그린다 */
+  sanitizeIcon:function(svg){
+    var src=String(svg||'').trim(); if(!src) return '';
+    var allowed={path:1,circle:1,rect:1,line:1,polyline:1,polygon:1,ellipse:1,g:1};
+    var attrs={d:1,cx:1,cy:1,r:1,rx:1,ry:1,x:1,y:1,x1:1,y1:1,x2:1,y2:1,width:1,height:1,points:1,fill:1,'fill-rule':1,'clip-rule':1,stroke:1,'stroke-width':1,'stroke-linecap':1,'stroke-linejoin':1,opacity:1,transform:1};
+    try{
+      var doc=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+src+'</svg>','image/svg+xml');
+      var root=doc.documentElement;
+      if(!root || root.getElementsByTagName('parsererror').length) return '';
+      function build(node){
+        var out='';
+        for(var c=node.firstChild;c;c=c.nextSibling){
+          if(c.nodeType!==1) continue;
+          var tag=String(c.nodeName||'').toLowerCase();
+          if(!Object.prototype.hasOwnProperty.call(allowed,tag)) continue;
+          var at='';
+          for(var i=0;i<c.attributes.length;i++){
+            var a=c.attributes[i]; var nm=String(a.name||'').toLowerCase();
+            if(!Object.prototype.hasOwnProperty.call(attrs,nm)) continue;
+            var v=String(a.value||'').replace(/[<>"&]/g,'').slice(0,400);
+            at+=' '+nm+'="'+v+'"';
+          }
+          var inner=build(c);
+          out+='<'+tag+at+(inner?('>'+inner+'</'+tag+'>'):'/>');
+        }
+        return out;
+      }
+      return build(root).slice(0,4000);
+    }catch(e){ return ''; }
+  },
+  safeGrad:function(g){
+    g=String(g||'');
+    return /^linear-gradient\([^;"'<>{}]{1,160}\)$/.test(g)?g:CAS_DEF_GRAD;
+  },
+  parse:function(text){
+    var bad={ok:false, error:'파일을 읽을 수 없습니다. .cas(Carrot os App Seed) 파일인지 확인해 주세요.'};
+    var o=null;
+    try{ o=JSON.parse(String(text==null?'':text)); }catch(e){ return bad; }
+    if(!o || typeof o!=='object' || Array.isArray(o)) return bad;
+    if(o.format!=='cas') return {ok:false, error:'Carrot OS 앱 씨앗(.cas) 파일이 아닙니다.'};
+    if(Number(o.version)!==1) return {ok:false, error:'이 버전에서 지원하지 않는 .cas 파일입니다.'};
+    var id=String(o.id||'').trim().toLowerCase();
+    if(!this.validId(id)) return {ok:false, error:'앱 아이디가 올바르지 않습니다. (영문 소문자·숫자·.-_ 2~40자)'};
+    var name=this.cleanText(o.name,40);
+    if(!name) return {ok:false, error:'앱 이름이 비어 있습니다.'};
+    var html=String(o.html==null?'':o.html);
+    if(!html.trim()) return {ok:false, error:'앱 화면(html)이 비어 있습니다.'};
+    if(html.length>300000) return {ok:false, error:'앱 화면 파일이 너무 큽니다.'};
+    var app={
+      format:'cas', version:1, id:id, name:name,
+      author:this.cleanText(o.author,40)||'알 수 없음',
+      appVersion:this.cleanText(o.appVersion,20)||'1.0.0',
+      desc:this.cleanText(o.desc,300),
+      iconSvg:this.sanitizeIcon(o.iconSvg).slice(0,4000),
+      grad:this.safeGrad(o.grad),
+      html:html
+    };
+    return {ok:true, app:app};
+  },
+  registerOne:function(app){
+    var key=this.keyOf(app.id);
+    CAS_ICONS['casico:'+app.id]=app.iconSvg||(IC.seed||'');
+    APPS[key]={ title:app.name, short:app.name, icon:'casico:'+app.id, w:380, h:620, grad:app.grad||CAS_DEF_GRAD, cas:true, casId:app.id, author:app.author, appVersion:app.appVersion, mount:mountCasApp(app.id) };
+  },
+  sync:function(){
+    var a=this.list(), keys=[];
+    for(var k in APPS){ if(Object.prototype.hasOwnProperty.call(APPS,k) && APPS[k] && APPS[k].cas) keys.push(k); }
+    for(var i=0;i<keys.length;i++){ delete APPS[keys[i]]; delete CAS_ICONS['casico:'+keys[i].slice(4)]; }
+    for(var j=0;j<a.length;j++){ this.registerOne(a[j]); }
+  },
+  install:function(app){
+    var a=this.list(), idx=-1, now=new Date().toISOString();
+    for(var i=0;i<a.length;i++){ if(a[i].id===app.id){ idx=i; break; } }
+    var rec={format:'cas', version:1, id:app.id, name:app.name, author:app.author, appVersion:app.appVersion, desc:app.desc, iconSvg:app.iconSvg, grad:app.grad, html:app.html,
+      installedAt:(idx>=0?(a[idx].installedAt||now):now), updatedAt:now};
+    var updated=idx>=0;
+    if(updated) a[idx]=rec; else a.push(rec);
+    this.save(a);
+    this.registerOne(rec);
+    refreshHomeIcons();
+    return {ok:true, updated:updated, app:rec};
+  },
+  remove:function(id){
+    var a=this.list(), out=[], found=false;
+    for(var i=0;i<a.length;i++){ if(a[i].id===id) found=true; else out.push(a[i]); }
+    if(!found) return false;
+    var key=this.keyOf(id);
+    try{ if(wins[key]) closeWin(key); }catch(e){}
+    delete APPS[key]; delete CAS_ICONS['casico:'+id];
+    this.save(out);
+    refreshHomeIcons();
+    return true;
+  },
+  openFromText:function(text, sourceName){
+    var r=this.parse(text);
+    if(!r.ok){ try{ Sfx.play('err'); }catch(e){} askDialog({ title:'설치할 수 없습니다', message:r.error, ok:'확인', cancel:false }); return false; }
+    this.openInstallSheet(r.app, sourceName||'');
+    return true;
+  },
+  openInstallSheet:function(app, sourceName){
+    if(hasActiveDialog() || document.getElementById('casSheet')) return;
+    var existing=this.get(app.id);
+    var iconHtml=this.sanitizeIcon(app.iconSvg)||(IC.seed||'');
+    var grad=this.safeGrad(app.grad);
+    var layer=document.createElement('div'); layer.className='sheet-layer'; layer.id='casSheet';
+    layer.innerHTML='<div class="sheet cas-sheet" role="dialog" aria-modal="true" aria-label="앱 설치">'+
+      '<div class="sheet-grip"></div>'+
+      '<div class="cas-title">이 앱을 설치하시겠습니까?</div>'+
+      '<div class="cas-card"><span class="cas-ico" style="background:'+esc(grad)+'"><svg class="ic" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconHtml+'</svg></span>'+
+        '<div class="cas-who"><b>'+esc(app.name)+'</b><span>버전 '+esc(app.appVersion)+' · '+esc(app.author)+'</span></div></div>'+
+      (app.desc?('<p class="cas-desc">'+esc(app.desc)+'</p>'):'')+
+      '<div class="cas-warn">'+ico('shield',15)+'<span>직접 만든 .cas(Carrot os App Seed) 파일만 설치하세요.</span></div>'+
+      '<div class="cas-acts">'+
+        '<button type="button" class="pill ghost pressable" data-cas-act="cancel">취소</button>'+
+        (existing?'<button type="button" class="pill danger pressable" data-cas-act="remove">제거</button>':'')+
+        '<button type="button" class="pill accent pressable" data-cas-act="install">'+(existing?'업데이트':'설치')+'</button>'+
+      '</div>'+
+    '</div>';
+    var closed=false;
+    function close(){ if(closed) return; closed=true; document.removeEventListener('keydown', key, true); Invite.closeSheet(layer); }
+    function key(e){ if(e.key==='Escape'){ e.preventDefault(); close(); } }
+    document.addEventListener('keydown', key, true);
+    layer.addEventListener('pointerdown', function(e){ if(e.target===layer) close(); });
+    layer.addEventListener('click', function(e){
+      var b=e.target.closest('[data-cas-act]'); if(!b) return;
+      var act=b.getAttribute('data-cas-act');
+      if(act==='cancel'){ try{ Sfx.play('tap'); }catch(err){} close(); return; }
+      if(act==='remove'){
+        try{ Sfx.play('ok'); }catch(err){} CasApps.remove(app.id); close(); toast(app.name+' 앱을 제거했습니다');
+        try{ if(SettingsApp.isOpen()) SettingsApp.render(); }catch(err){}
+        return;
+      }
+      if(act==='install'){
+        var r=CasApps.install(app);
+        try{ Sfx.play('ok'); }catch(err){} close();
+        toast(r.updated?(app.name+' 앱을 업데이트했습니다'):(app.name+' 앱을 설치했습니다'));
+        try{ if(SettingsApp.isOpen()) SettingsApp.render(); }catch(err){}
+        return;
+      }
+    });
+    document.body.appendChild(layer);
+    InputLock.shield(280);
+  },
+  /* 홈 화면에서 .cas 앱 아이콘을 꾹 누르면 나오는 메뉴 */
+  openHomeSheet:function(appKey){
+    if(hasActiveDialog() || document.getElementById('casHomeSheet')) return;
+    var a=APPS[appKey]; var app=(a && a.cas)?this.get(a.casId):null; if(!app) return;
+    var iconHtml=this.sanitizeIcon(app.iconSvg)||(IC.seed||'');
+    var grad=this.safeGrad(app.grad);
+    var layer=document.createElement('div'); layer.className='sheet-layer'; layer.id='casHomeSheet';
+    layer.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+
+      '<div class="sheet-grip"></div>'+
+      '<div class="sheet-head"><span class="cas-ico" style="width:42px;height:42px;border-radius:12px;background:'+esc(grad)+'"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconHtml+'</svg></span><div class="sheet-who"><b>'+esc(app.name)+'</b><span>'+esc(app.appVersion+' · '+app.author)+'</span></div></div>'+
+      '<div class="sheet-list">'+
+        '<button type="button" class="sheet-item pressable" data-hs-act="open">'+ico('play',19)+'<span>열기</span></button>'+
+        '<button type="button" class="sheet-item danger pressable" data-hs-act="remove">'+ico('trash',19)+'<span>제거</span></button>'+
+      '</div>'+
+      '<button type="button" class="sheet-cancel pressable" data-hs-act="cancel">취소</button>'+
+    '</div>';
+    var closed=false;
+    function close(){ if(closed) return; closed=true; document.removeEventListener('keydown', key, true); Invite.closeSheet(layer); }
+    function key(e){ if(e.key==='Escape'){ e.preventDefault(); close(); } }
+    document.addEventListener('keydown', key, true);
+    layer.addEventListener('pointerdown', function(e){ if(e.target===layer) close(); });
+    layer.addEventListener('click', function(e){
+      var b=e.target.closest('[data-hs-act]'); if(!b) return;
+      var act=b.getAttribute('data-hs-act');
+      if(act==='cancel'){ try{ Sfx.play('tap'); }catch(err){} close(); return; }
+      if(act==='open'){ try{ Sfx.play('tap'); }catch(err){} close(); setTimeout(function(){ openApp(appKey); }, 180); return; }
+      if(act==='remove'){ try{ Sfx.play('ok'); }catch(err){} close(); CasApps.remove(app.id); toast(app.name+' 앱을 제거했습니다'); return; }
+    });
+    document.body.appendChild(layer);
+    InputLock.shield(280);
+  }
+};
+
+/* ============================================================
    init
    ============================================================ */
 window.CarrotOS={
@@ -7151,7 +7610,7 @@ window.CarrotOS={
   FilesStore:FilesStore, PhoneStore:PhoneStore, MsgStore:MsgStore, askDialog:askDialog, askForm:askForm, runAnimPreview:runAnimPreview,
   Store:{ catalog:STORE_CATALOG, data:storeData, installed:storeIsInstalled },
   TalkStore:TalkStore, TimerStore:TimerStore, CalcPlus:CalcPlus, AccountStore:AccountStore, CloudAuth:CloudAuth,
-  CloudTalk:CloudTalk, Notif:Notif
+  CloudTalk:CloudTalk, Notif:Notif, Invite:Invite, CasApps:CasApps
 };
 
 /* 2.4: 예전에 기기에 남아 있던 기본 예시 대화/연락처(정확히 시드 ID와 일치하는 항목)만 1회 정리한다.
@@ -7190,6 +7649,8 @@ function initOS(){
     try{ if(Usb.hasFn('getBioGraceMode')){ var bg=Usb.getBioGraceMode(); if(bg) settings.bioGrace=bg; } }catch(e){}
     try{ if(Usb.hasFn('setBioGraceMode')) Usb.setBioGraceMode(settings.bioGrace); }catch(e){}
   }
+  Invite.readUrl();
+  CasApps.sync();
   iconOrder=normalizeIconOrder(LS.get('iconOrder', null));
   if(settings.storeTheme && (storeData().themes.indexOf(settings.storeTheme)<0 || !activeStoreTheme())) settings.storeTheme='';
   buildIcons();
