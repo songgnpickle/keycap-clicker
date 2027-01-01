@@ -1,22 +1,25 @@
 {
   "app": "carrot-os",
-  "version": "2.6.0",
-  "webVersion": "2.6.0",
-  "webVersionCode": 2006000,
-  "minApkVersionCode": 8,
-  "minVersion": "2.6.0",
-  "publicApkVersionCode": 3,
+  "version": "2.7.0",
+  "webVersion": "2.7.0",
+  "webVersionCode": 2007000,
+  "minApkVersionCode": 9,
+  "minVersion": "2.7.0",
+  "publicApkVersionCode": 4,
   "buildDate": "2027-01-01",
   "changelog": [
-    "앱을 닫거나 화면이 꺼져 있어도 당근톡 새 메시지와 수신 전화를 알림으로 받을 수 있습니다",
-    "설정 → 알림에 '앱 밖 알림' 설정이 생겼습니다",
-    "USB 없이 쓰는 표준판에서도 백그라운드 알림을 받을 수 있습니다",
-    "USB판은 USB 없이 있을 때 수신 전화를 어떻게 할지 고를 수 있습니다 (통화 화면만 / USB 있을 때만 / 알림도 받지 않기)",
-    "알림을 누르면 해당 대화방이 열리고, 수신 전화 알림에서 바로 받기·거절을 할 수 있습니다"
+    "앱서랍(앱스) — 홈 화면에서 위로 스와이프하거나 4행 오른쪽 앱스 타일을 누르면 열리고, 앱 검색·전체 앱 실행이 됩니다",
+    "카메라 — 사진·동영상·스캔 세 가지 모드, 전후면 전환, 녹화 타이머, 촬영 결과는 IndexedDB에 저장됩니다",
+    "스캔 — 빠른 설정의 스캔 타일로 바로 열고, 지원 기기에서는 QR·바코드를 실시간 인식해 복사·링크 열기, 미지원 기기에서는 프레임을 사진으로 저장합니다",
+    "갤러리 — 사진과 동영상을 함께 보고 필터·상세 보기·내보내기·삭제, 회전·반전·자르기·밝기·대비·채도·필터 사진 편집(사본 저장/덮어쓰기), 기기 사진·동영상 불러오기",
+    "녹음 — 실시간 파형과 타이머, 일시정지·재개, IndexedDB 저장, 목록에서 재생·시크·이름 변경·내보내기·삭제",
+    "홈 화면 5열 배치 정리와 위젯 추가 — 위젯 정보가 들어 있는 앱(시계·음악·.cas 위젯)만 위젯 목록에 표시됩니다",
+    "카메라 권한(CAMERA) 추가 — 양판 APK를 새로 설치해야 카메라 실시간 화면이 열립니다",
+    "스토어 원격 카탈로그(catalog.json) — GitHub의 .cas 앱 4종을 스토어에서 바로 받아 설치하고, 위젯이 있는 앱은 위젯 추가 목록에도 나타납니다"
   ],
   "notes": [
-    "Carrot OS 2.6.0 (큰 업데이트 · APK 덮어쓰기 설치)",
-    "백그라운드 알림(FCM) — 당근톡 · 당근 콜 · USB 없을 때 수신 전화 설정"
+    "Carrot OS 2.7.0 (큰 업데이트 · APK 덮어쓰기 설치)",
+    "앱서랍 · 카메라 · 갤러리(사진 편집) · 녹음 · 스캔 · .cas 위젯"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
   "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",

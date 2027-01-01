@@ -1,13 +1,13 @@
-# Carrot OS 2.6.0
+# Carrot OS 2.7.0
 
 USB 기반 개인용 미니 OS의 단일 파일 배포본입니다.
 
 ## 파일
 
-- `index.html` — Carrot OS 2.6.0 본체 (단일 파일, 오프라인 실행 · 2.1.x 이상 앱의 핫 업데이트용)
+- `index.html` — Carrot OS 2.7.0 본체 (단일 파일, 오프라인 실행 · 2.1.x 이상 앱의 핫 업데이트용)
 - `version.json` — 소프트웨어 업데이트 확인용 버전 정보
-- `carrot-os.apk` — USB 보안판 앱 (패키지 `com.carrotos.shell`, 버전 2.6.0, versionCode 8) · USB 열쇠 파일이 있어야 열립니다
-- `carrot-os-public.apk` — 표준(배포)판 앱 (패키지 `com.carrotos.public`, 버전 2.6.0, versionCode 3) · USB 열쇠 없이 APK만 설치하면 바로 열리고 홈 화면에 Carrot OS 아이콘이 표시됩니다. USB 보안판과 같은 폰에 함께 설치할 수 있습니다
+- `carrot-os.apk` — USB 보안판 앱 (패키지 `com.carrotos.shell`, 버전 2.7.0, versionCode 9) · USB 열쇠 파일이 있어야 열립니다
+- `carrot-os-public.apk` — 표준(배포)판 앱 (패키지 `com.carrotos.public`, 버전 2.7.0, versionCode 4) · USB 열쇠 없이 APK만 설치하면 바로 열리고 홈 화면에 Carrot OS 아이콘이 표시됩니다. USB 보안판과 같은 폰에 함께 설치할 수 있습니다
 - `invite.html` — 당근톡 초대 전용 페이지 (`?add=아이디`)
 
 ## 업데이트 서버 주소
@@ -15,6 +15,43 @@ USB 기반 개인용 미니 OS의 단일 파일 배포본입니다.
 `https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json`
 
 2.1.0 이상 앱은 설치된 버전보다 `minApkVersionCode`가 높으면 소프트웨어 업데이트 화면에 안내 문구와 다운로드 링크를 표시합니다.
+
+## 2.7.0 변경 사항 (큰 업데이트 · APK 덮어쓰기 설치)
+
+- **앱서랍(앱스)** — 홈 화면에서 위로 스와이프하거나 오른쪽 아래 `앱스` 버튼을 누르면 열립니다. 앱 검색창과 전체 앱 그리드(홈 기본 앱 + 새 앱 + 스토어 앱 + 설치된 `.cas` 앱)가 있고, 앱을 아래로 밀거나 `뒤로`를 누르면 닫힙니다
+- **홈 화면 5열 × 3줄 = 15개 기본 앱** — 1행 `전화 · 메시지 · 달력 · 카메라 · 갤러리`, 2행 `파일 · 일기 · 당근톡 · 계산기 · 그림`, 3행 `메모 패드 · 음악 · 녹음 · 스토어 · 설정`. 키캡 클리커 · 벽돌 깨기 · CAW 변환기와 이후 설치한 `.cas` 앱은 앱서랍에 모두 표시됩니다. `시계` · `음악` 위젯은 그대로입니다
+- **카메라** — `사진` · `동영상` · `스캔` 3개 모드, 실시간 미리보기, 전후면 전환, 셔터, 녹화 타이머·정지, 최근 촬영 썸네일(누르면 갤러리). 촬영 결과는 IndexedDB(`carrot_os_media_db`)에 저장되어 앱을 닫았다 열어도 유지됩니다. 권한·미지원 환경에서는 파일/카메라 입력으로 대신할 수 있습니다
+- **스캔** — 빠른 설정의 `스캔` 타일(승인된 v4 스캔 아이콘)로 카메라 스캔 모드를 바로 엽니다. `BarcodeDetector` 지원 기기에서는 QR·바코드를 실시간 감지해 결과 카드(복사 · 링크 열기 · 닫기)를 띄웁니다. 미지원 기기에서는 가짜로 인식하지 않고 안내와 함께 `프레임 저장`으로 현재 화면을 사진으로 갤러리에 저장합니다
+- **갤러리** — 사진과 동영상을 함께 표시(전체 · 사진 · 동영상 필터), 그리드, 상세 보기(사진 확대 · 동영상 컨트롤 재생), 내보내기 · 삭제, 기기 사진·동영상 불러오기. 사진 편집 통합 — 회전 90° · 좌우 반전 · 원본/1:1/4:3/3:4/16:9 자르기 · 밝기·대비·채도 · 필터(원본/따뜻함/차갑게/흑백) 후 `사본 저장` 또는 `덮어쓰기`
+- **녹음** — 마이크 녹음(`MediaRecorder`), Web Audio `AnalyserNode` 실시간 파형, 타이머, 일시정지·재개·저장. IndexedDB에 영구 저장된 목록에서 재생·시크·이름 변경·내보내기·삭제. 마이크 권한이 없으면 안내와 `다시 시도` 버튼을 표시합니다
+- **위젯 추가와 `.cas` 위젯** — 홈 화면 빈 공간을 길게 누르거나 `설정 → 홈 화면 → 위젯 추가`에서 위젯을 추가/제거합니다. 위젯 정보가 있는 앱(시계 · 음악 + `widget`/`widgets` 메타데이터가 있는 설치된 `.cas` 앱)만 목록에 나오고, 위젯 정보가 없는 앱은 목록에 뜨지 않습니다. `.cas` 위젯은 앱과 같은 `sandbox="allow-scripts"` iframe에서 실행되며 같은 `__casStore`(앱별 저장소)를 씁니다
+- **스토어 원격 카탈로그** — 스토어를 열면 `https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/store/catalog.json`을 읽어 `source:"cas"` 앱(스톱워치 & 타이머 · 반응속도 테스트 · 주사위 & 룰렛 · 체크리스트)을 목록에 합칩니다. `받기`를 누르면 `casUrl`에서 `.cas`를 받아 SHA-256을 확인한 뒤 `CasApps.parse` → `CasApps.install`로 바로 설치하고, `열기`/`제거`로 관리합니다. 받은 목록은 `localStorage`에 캐시되어 네트워크가 안 되면 캐시 목록을, 캐시도 없으면 내장 목록만 보여 줍니다. 위젯이 들어 있는 앱(스톱워치 · 체크리스트)은 설치 후 `위젯 추가` 목록에도 나타납니다
+- **앱 권한** — 두 APK 모두 `CAMERA` 권한과 `android.hardware.camera`(필수 아님) 기능 선언을 추가했습니다. WebView `onPermissionRequest`가 `RESOURCE_VIDEO_CAPTURE`/`RESOURCE_AUDIO_CAPTURE`를 승인하고 부족한 권한을 요청하며, 브리지에 `hasCamPermission` / `requestCamPermission` / `window.__carrotCamPermission`을 추가했습니다. 기존 `onShowFileChooser` 파일 선택은 그대로 동작합니다
+- 업데이트 화면 제목 `Carrot OS 2.7` · 사용설명서에 18~22번 항목 추가
+- `minApkVersionCode 9` · `publicApkVersionCode 4` — 2.6.0 앱 사용자는 `설정 → 소프트웨어 업데이트`에서 업데이트 안내와 함께 `carrot-os.apk`(USB 보안판) 또는 `carrot-os-public.apk`(표준판) 링크를 받습니다. 카메라 실시간 화면을 쓰려면 새 APK를 덮어쓰기 설치해야 합니다
+
+### `.cas` 위젯 메타데이터 형식 (선택)
+
+`.cas`(Carrot os App Seed) JSON에 `widget` 객체 하나 또는 `widgets` 배열(최대 4개)을 넣으면 홈 화면 위젯을 만들 수 있습니다.
+
+```json
+{
+  "format": "cas", "version": 1, "id": "memo-pad", "name": "메모 패드",
+  "html": "<!doctype html>...",
+  "widget": {
+    "id": "quick",
+    "title": "메모 패드",
+    "size": "medium",
+    "html": "<!doctype html><html><body>...</body></html>"
+  }
+}
+```
+
+- `id`: 위젯 아이디(영문 소문자·숫자·`._-`, 1~30자, 생략 시 `w1`…)
+- `title`: 위젯 목록에 보일 이름(최대 40자)
+- `size`: `small`(높이 92px) · `medium`(132px) · `wide`(164px), 그 밖의 값은 `medium`
+- `html`: 위젯 화면(최대 120,000자, 비어 있으면 선언이 무시됨). 다른 `.cas` 앱 화면과 똑같이 **`sandbox="allow-scripts"`** iframe에서 실행되며, 부모와 `postMessage`로만 주고받는 `window.__casStore`(앱 아이디별 `localStorage`, 최대 1MB)를 쓸 수 있습니다. 앱 화면과 저장소를 공유합니다
+- 위젯 정보가 없는 `.cas` 앱은 위젯 추가 목록에 표시되지 않습니다
 
 ## 2.6.0 변경 사항 (큰 업데이트 · APK 덮어쓰기 설치)
 
@@ -55,6 +92,7 @@ USB 기반 개인용 미니 OS의 단일 파일 배포본입니다.
 
 ## 이전 변경 사항
 
+- 2.6.0 · 2027-01-01 — 백그라운드 알림(FCM + Cloudflare Worker 중계기), 설정 → 알림의 앱 밖 알림, 수신 전화 받기/거절
 - 2.5.2 · 2027-01-01 — 홈 화면 새 플랫 멀티컬러 아이콘, 달력 아이콘 오늘 날짜 연동 (웹 핫 업데이트)
 - 2.5.1 · 2027-01-01 — `.cas` 영구 저장, `쫀득 스트레치` 전환 애니메이션, 지문 잠금 토글 (웹 핫 업데이트)
 - 2.4.5 · 2026-12-31 — 전역 당근톡 알림 감시 · 읽음(1) 배지 즉시 수정
