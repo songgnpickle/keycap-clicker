@@ -1225,9 +1225,9 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.5.2
+   Carrot OS 2.6.0
    ============================================================ */
-var APP_VERSION='2.5.2';
+var APP_VERSION='2.6.0';
 var APP_BUILD='2027-01-01';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 /* 2.4.4: 초대 문구에 넣는 설치 파일 주소 — USB 열쇠 없이 바로 설치하는 표준(배포)판 APK (화면에는 날것으로 보여 주지 않는다) */
@@ -1295,7 +1295,8 @@ var DEF_SETTINGS={
   name:'', homeCols:4, wgClock:true, wgMusic:true,
   contrast:false, clock24:true, showSeconds:false, dateFmt:'ko', bio:false,
   ease:'easeOutCubic', sfxProfile:'tick', protectRecents:true, blurRecents:true,
-  gesturePull:true, usbAutoClose:true, storeTheme:'', allowScreenshot:false, bioGrace:'1m', ringtone:'melody'
+  gesturePull:true, usbAutoClose:true, storeTheme:'', allowScreenshot:false, bioGrace:'1m', ringtone:'melody',
+  push:true, pushSupported:false, usbCallPolicy:'call_screen'
 };
 var settings=Object.assign({}, DEF_SETTINGS, LS.get('settings', {})||{});
 if(typeof settings.pin!=='string') settings.pin='';
@@ -3115,7 +3116,7 @@ var FS_DATA={
   '문서':[
     { icon:'seed', name:'메모 패드.cas', kind:'cas', text:CAS_SAMPLE_MEMO_TEXT },
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.5.0 — 사용설명서\n\n'+
+'Carrot OS 2.6.0 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -3132,6 +3133,7 @@ var FS_DATA={
 '14. [파일 → 음악]의 .caw(Carrot Audio Wave) 곡을 누르면 곡 정보 시트가 열리고, [라이브러리에 추가 및 재생]으로 음악 앱에서 들을 수 있습니다. .caw는 .mp3보다 더 가볍고 아티스트·커버·가사까지 담고 있습니다.\n\n'+
 '15. .caw 트랙 라이브러리는 별도 저장소(IndexedDB)에 보관되어 변환 후 최대 45MB의 대용량 .caw도 저장하고 재생할 수 있습니다.\n\n'+
 '16. [당근톡] 대화방 위의 전화 버튼을 누르면 상대에게 당근 콜(음성 통화)을 겁니다. 상대가 받으면 바로 통화가 연결되고, 음소거 · 스피커 · 끊기를 쓸 수 있습니다. 벨소리는 [설정 → 소리 및 진동]에서 바꿉니다.\n\n'+
+'17. [설정 → 알림]에서 앱 밖 알림을 켜면 앱을 닫거나 화면이 꺼져 있어도 당근톡 새 메시지와 수신 전화를 알림으로 받을 수 있습니다.\n\n'+
 '— Carrot OS'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
@@ -5538,6 +5540,8 @@ var CloudTalk={
       /* 2.4.5: 보낸 직후 로컬 unread 맵도 서버와 맞춘다 (내 미읽음 0, 상대 미읽음 +1 → 내 말풍선 옆 "1" 표시) */
       if(pr && pr.ok && chat.unread){ chat.unread[s.uid]=0; if(peerUid) chat.unread[peerUid]=prev+1; }
     }catch(e){}
+    /* 2.6 (M4): 상대가 앱 밖(백그라운드·화면 꺼짐)이어도 받도록 중계기로 푸시 — Worker URL 미설정이면 조용히 건너뜀 */
+    try{ if(peerUid && typeof Push!=='undefined') Push.sendTalk(peerUid, chat.id, body, msgId); }catch(e){}
     return {ok:true, message:msg};
   },
   /* 2.4.5: 읽음 처리 — 내 unread를 0으로 즉시 반영하고 Firestore chats/{id}의 unread 맵을 PATCH한다.
@@ -6029,6 +6033,8 @@ var CloudCall={
       if(!r.ok){ this.endCall('전화를 걸지 못했습니다.'); return false; }
       this.callId=callId; docReady=true;
       for(var i=0;i<candQ.length;i++) this.addCandidate(callId,'callerCandidates',candQ[i]);
+      /* 2.6 (M4): 상대 기기에 수신 전화 푸시 — Worker URL 미설정이면 조용히 건너뜀 */
+      try{ if(typeof Push!=='undefined') Push.sendCall(this.peer.uid, callId); }catch(e){}
       this.renderState();
       this.startCallPoll();
       this.timers.ringto=setTimeout(function(){ self.onRingTimeout(); }, this.RING_TIMEOUT_MS);
@@ -6163,6 +6169,8 @@ var CloudCall={
     try{ if(this.audioEl){ this.audioEl.pause(); this.audioEl.srcObject=null; } }catch(e){}
     this.callAudio('normal');
     try{ if(this.callId && this.hasFn('cancelNotification')) CarrotNative.cancelNotification('call_'+this.callId); }catch(e){}
+    /* 2.6 (M4): 수신 전화 알림으로 USB 없이 열린 예외 모드 해제 */
+    try{ if(this.hasFn('clearCallException')) CarrotNative.clearCallException(); }catch(e){}
     this.seenCands={}; this.pendingRemote=[]; this._pollBusy=false; this._candBusy=false;
   },
   endCall:function(msg){
@@ -6361,6 +6369,220 @@ var GlobalCallWatch={
   }
 };
 
+/* ============================================================
+   2.6 (M4): 백그라운드 푸시(FCM) 연동 (Push)
+   - 네이티브 브리지(getFcmToken/isPushEnabled)가 있을 때만 동작한다. (브라우저 단독에서는 조용히 꺼짐)
+   - 로그인하면 내 FCM 토큰을 Firestore users/{uid}.fcmTokens 맵에 저장한다 (본인만 읽기/쓰기).
+   - 당근톡 발신·당근 콜 발신 때 Cloudflare Worker 중계기(WORKER_URL)로 POST 해 상대 기기에 데이터 푸시를 보낸다.
+   - WORKER_URL 이 비어 있으면 아무것도 하지 않는다 → 기존 포그라운드 폴링은 100% 그대로 동작.
+   ============================================================ */
+var Push={
+  /* 2.6.0: Cloudflare Worker 중계기 주소. 비어 있으면 백그라운드 푸시 발송을 건너뛴다. */
+  WORKER_URL:'https://carrot-os-fcm.carrot-os.workers.dev/push',
+  _regTimer:0, _regBusy:false, _regUid:'', _regToken:'',
+  bridge:function(){ try{ return !!(window.CarrotNative && typeof CarrotNative.getFcmToken==='function'); }catch(e){ return false; } },
+  supported:function(){ return this.bridge(); },
+  enabled:function(){
+    try{
+      if(!this.bridge()) return false;
+      if(typeof CarrotNative.isPushEnabled==='function' && String(CarrotNative.isPushEnabled())!=='true') return false;
+      return true;
+    }catch(e){ return false; }
+  },
+  hasWorker:function(){ return !!String(this.WORKER_URL||'').trim(); },
+  tokenKey:function(token){ try{ return sha256Hex(String(token)).slice(0,16); }catch(e){ return String(token).slice(-16); } },
+  onAuthChange:function(s){
+    var self=this;
+    if(!s){ this.cancelPending(); this._regUid=''; this._regToken=''; return; }
+    if(!this.enabled()) return;
+    this.cancelPending();
+    this._regTimer=setTimeout(function(){ self.register(); }, 600);
+  },
+  cancelPending:function(){ if(this._regTimer){ clearTimeout(this._regTimer); this._regTimer=0; } },
+  /* 로그인/토큰 갱신 후 — 내 FCM 토큰을 받아 Firestore에 저장 */
+  register:function(){
+    var self=this;
+    if(!this.bridge()) return;
+    var s=null; try{ s=CloudAuth.session(); }catch(e){}
+    if(!s) return;
+    if(!this.enabled()) return;
+    var tok='';
+    try{ tok=String(CarrotNative.getFcmToken()||''); }catch(e){}
+    if(tok){ this.saveToken(s, tok); return; }
+    try{ if(typeof CarrotNative.requestFcmToken==='function') CarrotNative.requestFcmToken(); }catch(e){}
+  },
+  /* 네이티브에서 FCM 토큰이 준비되면 호출됨: window.__carrotFcmToken(token) */
+  onToken:function(token){
+    var s=null; try{ s=CloudAuth.session(); }catch(e){}
+    if(!s || !token) return;
+    if(!this.enabled()) return;
+    this.saveToken(s, token);
+  },
+  saveToken:async function(s, token){
+    token=String(token||''); if(!s || !token) return false;
+    var key=this.tokenKey(token);
+    if(this._regBusy) return false;
+    if(this._regUid===s.uid && this._regToken===token){
+      var last=LS.get('fcmSaved', null);
+      if(last && last.uid===s.uid && last.token===token && last.key===key) return true;
+    }
+    this._regBusy=true;
+    try{
+      var idt=await CloudTalk.token();
+      if(!idt) return false;
+      var r=await CloudTalk.fs('GET', 'users/'+encodeURIComponent(s.uid));
+      var fields=(r && r.ok && r.json && r.json.fields) ? r.json.fields : null;
+      var map={};
+      if(fields && fields.fcmTokens && fields.fcmTokens.mapValue && fields.fcmTokens.mapValue.fields){
+        var old=fields.fcmTokens.mapValue.fields;
+        Object.keys(old).forEach(function(k){
+          var v=CloudTalk.val(old[k]);
+          if(v && v.token) map[k]=CloudTalk.mv({token:CloudTalk.sv(v.token), platform:CloudTalk.sv(v.platform||'android'), updatedAt:CloudTalk.tv(v.updatedAt||new Date())});
+        });
+      }
+      map[key]=CloudTalk.mv({token:CloudTalk.sv(token), platform:CloudTalk.sv('android'), updatedAt:CloudTalk.tv(new Date())});
+      var keys=Object.keys(map);
+      if(keys.length>8){
+        keys.sort(function(a,b){ return String(CloudTalk.val(map[a]).updatedAt||'').localeCompare(String(CloudTalk.val(map[b]).updatedAt||'')); });
+        while(keys.length>8){ delete map[keys.shift()]; }
+      }
+      var pr=await CloudTalk.fs('PATCH', 'users/'+encodeURIComponent(s.uid)+'?updateMask.fieldPaths=fcmTokens', {fields:{fcmTokens:CloudTalk.mv(map)}});
+      if(pr && pr.ok){
+        LS.set('fcmSaved', {uid:s.uid, token:token, key:key, at:Date.now()});
+        this._regUid=s.uid; this._regToken=token;
+        return true;
+      }
+    }catch(e){}
+    finally{ this._regBusy=false; }
+    return false;
+  },
+  /* 로그아웃 시 내 토큰을 users 문서에서 뺀다 (실패해도 로그아웃은 계속) */
+  unregister:function(s){
+    s=s||null; if(!s){ try{ s=CloudAuth.session(); }catch(e){} }
+    if(!s || !this.bridge()) return;
+    var tok=''; try{ tok=String(CarrotNative.getFcmToken()||''); }catch(e){}
+    var saved=LS.get('fcmSaved', null);
+    if(!tok && saved && saved.token) tok=saved.token;
+    if(!tok) return;
+    var key=this.tokenKey(tok);
+    (async function(){
+      try{
+        var idt=s.idToken;
+        if(!idt) return;
+        var r=await CloudAuth.req('https://firestore.googleapis.com/v1/projects/'+CloudCfg.projectId+'/databases/(default)/documents/users/'+encodeURIComponent(s.uid), {headers:{'Authorization':'Bearer '+idt}});
+        if(!r.ok || !r.json || !r.json.fields) return;
+        var f=r.json.fields, map={};
+        if(f.fcmTokens && f.fcmTokens.mapValue && f.fcmTokens.mapValue.fields){
+          var old=f.fcmTokens.mapValue.fields;
+          Object.keys(old).forEach(function(k){
+            if(k===key) return;
+            var v=CloudTalk.val(old[k]);
+            if(v && v.token) map[k]=CloudTalk.mv({token:CloudTalk.sv(v.token), platform:CloudTalk.sv(v.platform||'android'), updatedAt:CloudTalk.tv(v.updatedAt||new Date())});
+          });
+        }
+        await CloudAuth.req('https://firestore.googleapis.com/v1/projects/'+CloudCfg.projectId+'/databases/(default)/documents/users/'+encodeURIComponent(s.uid)+'?updateMask.fieldPaths=fcmTokens', {method:'PATCH', headers:{'Authorization':'Bearer '+idt,'Content-Type':'application/json'}, body:JSON.stringify({fields:{fcmTokens:CloudTalk.mv(map)}})});
+      }catch(e){}
+      try{ LS.del('fcmSaved'); }catch(e){}
+    })();
+  },
+  /* 중계기 Worker 호출 (실패해도 조용히 false) */
+  postWorker:async function(payload){
+    var url=String(this.WORKER_URL||'').trim();
+    if(!url || !this.bridge()) return false;
+    if(navigator.onLine===false) return false;
+    try{
+      var idt=await CloudTalk.token();
+      if(!idt) return false;
+      var ctrl=null, to=0;
+      try{ ctrl=new AbortController(); to=setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 7000); }catch(e){}
+      var r=await fetch(url, {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+idt}, body:JSON.stringify(payload), cache:'no-store', signal:ctrl?ctrl.signal:undefined});
+      clearTimeout(to);
+      return r.ok;
+    }catch(e){ return false; }
+  },
+  sendTalk:function(toUid, chatId, text, msgId){
+    if(!this.hasWorker()) return Promise.resolve(false);
+    return this.postWorker({type:'talk', toUid:String(toUid||''), chatId:String(chatId||''), text:String(text||'').slice(0,500), msgId:String(msgId||'')});
+  },
+  sendCall:function(toUid, callId){
+    if(!this.hasWorker()) return Promise.resolve(false);
+    return this.postWorker({type:'call', toUid:String(toUid||''), callId:String(callId||'')});
+  },
+  /* 알림 '거절' 버튼을 앱이 닫혀 있어도 보낼 수 있게 ID 토큰을 네이티브에 보관 */
+  syncAuth:function(s){
+    try{
+      if(!this.bridge() || typeof CarrotNative.setAuthToken!=='function') return;
+      if(s && s.idToken) CarrotNative.setAuthToken(String(s.idToken), String(s.uid||''), String(s.expiresAt||0));
+      else if(typeof CarrotNative.clearAuthToken==='function') CarrotNative.clearAuthToken();
+    }catch(e){}
+  },
+  /* 알림 탭으로 열린 화면 처리: {open:'talk', chatId} | {open:'call', callId, action, callerName} */
+  pendingChat:'',
+  takePendingChat:function(){ var c=this.pendingChat||''; this.pendingChat=''; return c; },
+  openFromIntent:function(ev){
+    ev=ev||{};
+    if(ev.open==='talk' && ev.chatId){
+      var cid=String(ev.chatId);
+      var existing=null; try{ existing=wins['talk']; }catch(e){}
+      if(existing && existing.appState && typeof existing.appState.openChatById==='function'){
+        try{ existing.appState.openChatById(cid); }catch(e){}
+      } else {
+        this.pendingChat=cid;
+        try{ InputLock._internal=true; openApp('talk'); }catch(e){} finally { try{ InputLock._internal=false; }catch(e){} }
+      }
+      return true;
+    }
+    if(ev.open==='call' && ev.callId){
+      try{ InputLock._internal=true; openApp('talk'); }catch(e){} finally { try{ InputLock._internal=false; }catch(e){} }
+      this.handleCallIntent(ev);
+      return true;
+    }
+    return false;
+  },
+  handleCallIntent:async function(ev){
+    ev=ev||{};
+    if(typeof CloudCall==='undefined' || !ev.callId) return;
+    var s=CloudAuth.session(); if(!s) return;
+    try{
+      if(CloudCall.state==='idle'){
+        var r=await CloudCall.getCall(ev.callId);
+        if(!r.ok || !r.json || !r.json.fields) return;
+        var d=CloudTalk.decodeDoc(r.json);
+        if(!d || d.id!==ev.callId || d.status!=='ringing') return;
+        d.callerName=d.callerName||ev.callerName||'친구';
+        CloudCall.beginIncoming(d, s);
+      }
+      if(ev.action==='accept' && CloudCall.state==='incoming' && CloudCall.callId===ev.callId){
+        try{ await CloudCall.accept(); }catch(e){}
+      }
+    }catch(e){}
+  },
+  /* 앱이 화면에 보이는 상태에서 FCM 데이터가 오면 네이티브가 넘겨준다 */
+  onPushData:function(data){
+    data=data||{};
+    var type=String(data.type||'');
+    if(type==='call' || type==='incoming_call'){
+      if(String(data.callId||'') && CloudCall.state==='idle') this.handleCallIntent({open:'call', callId:String(data.callId), callerName:String(data.callerName||'')});
+      return;
+    }
+    /* talk: 화면이 보일 때는 GlobalTalkWatch 폴링이 알리므로 여기서는 중복 처리하지 않는다 */
+  },
+  init:function(){
+    var s=null; try{ s=CloudAuth.session(); }catch(e){}
+    if(s){ this.syncAuth(s); this.onAuthChange(s); }
+  }
+};
+window.__carrotFcmToken=function(token){
+  try{ if(typeof Push!=='undefined') Push.onToken(String(token||'')); }catch(e){}
+  try{ if(SettingsApp.isOpen()) SettingsApp.refreshNotify(); }catch(e){}
+};
+window.__carrotPush=function(data){
+  try{ if(typeof Push!=='undefined') Push.onPushData(data||{}); }catch(e){}
+};
+window.__carrotPushOpen=function(ev){
+  try{ if(typeof Push!=='undefined') Push.openFromIntent(ev||{}); }catch(e){}
+};
+
 function mountTalk(body, w){
   var inst={ alive:true, timer:0, view:'list', curChatId:null };
   var root=null, pollBusy=false;
@@ -6378,6 +6600,8 @@ function mountTalk(body, w){
     GlobalTalkWatch.offChats(onChatsSub);
     document.removeEventListener('visibilitychange', onVis);
   };
+  /* 2.6 (M4): 푸시 알림 탭으로 열린 대화방을 열 수 있게 공개 */
+  inst.openChatById=function(id){ return openChatRoom(String(id||'')); };
 
   function me(){ return CloudAuth.session(); }
   function paletteFor(id){ var h=0; var s=String(id||''); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return palette[h%palette.length]; }
@@ -6621,6 +6845,7 @@ function mountTalk(body, w){
   }
   async function openChatRoom(chatId){
     var chat=null; for(var i=0;i<chats.length;i++){ if(chats[i].id===chatId) chat=chats[i]; }
+    if(!chat){ try{ await refreshChats(true); }catch(e){} for(var j=0;j<chats.length;j++){ if(chats[j].id===chatId) chat=chats[j]; } }
     if(!chat) return;
     inst.view='chat'; inst.curChatId=chatId; openChat=chat; msgs=[];
     GlobalTalkWatch.setViewing(chatId);
@@ -6718,7 +6943,12 @@ function mountTalk(body, w){
   if(!me()){ renderSignedOut(); return; }
   buildCloudUI();
   renderList(); renderChat();
-  refreshChats(false);
+  refreshChats(false).then(function(){
+    if(!inst.alive) return;
+    /* 2.6 (M4): 푸시 알림 탭으로 열린 대화방이 있으면 바로 연다 */
+    var pc=''; try{ pc=Push.takePendingChat(); }catch(e){}
+    if(pc) openChatRoom(pc);
+  });
   startPolling();
   GlobalTalkWatch.onChats(onChatsSub);
   GlobalTalkWatch.sync();
@@ -7267,6 +7497,9 @@ var CloudAuth={
     try{ if(typeof GlobalTalkWatch!=='undefined') GlobalTalkWatch.onAuthChange(); }catch(e){}
     /* 2.5.0: 당근 콜 수신 감시기 + 통화 중 로그아웃 정리 */
     try{ if(typeof GlobalCallWatch!=='undefined') GlobalCallWatch.onAuthChange(); }catch(e){}
+    /* 2.6 (M4): 백그라운드 푸시 — ID 토큰 보관(알림 '거절'용) + FCM 토큰 등록 */
+    try{ if(typeof Push!=='undefined') Push.syncAuth(s); }catch(e){}
+    try{ if(typeof Push!=='undefined') Push.onAuthChange(s); }catch(e){}
   },
   emailFor:function(username){
     var l=String(username||'').trim().toLowerCase();
@@ -7397,7 +7630,11 @@ var CloudAuth={
     this.linkLocal(uname, pw, dn);
     return {ok:true, session:sess};
   },
-  logout:function(){ this.saveSession(null); }
+  logout:function(){
+    /* 2.6 (M4): 로그아웃 전에 내 FCM 토큰을 users/{uid}.fcmTokens 에서 뺀다 */
+    try{ var s=this.session(); if(s && typeof Push!=='undefined') Push.unregister(s); }catch(e){}
+    this.saveSession(null);
+  }
 };
 function cloudLoginFlow(prefillUser){
   return askForm({ title:'온라인 계정 로그인', ok:'로그인', cancel:'취소', fields:[
@@ -7620,6 +7857,7 @@ function switchOn(k){
   if(k==='launcher') return Usb.launcherVisible();
   if(k==='reduce') return !settings.anim;
   if(k==='bigText') return settings.textScale==='large';
+  if(k==='push') return !!settings.push;
   return !!settings[k];
 }
 function swHTML(k){
@@ -7999,6 +8237,27 @@ var SettingsApp={
       var nsLabel=ns==='granted'?'허용됨':(ns==='denied'?'허용 안 됨':'지원 안 됨');
       var nsSub=ns==='granted'?'폰 상단에 알림 카드가 표시됩니다.':(ns==='denied'?'알림을 받으려면 시스템 알림 권한을 허용해 주세요.':'이 기기에서는 앱 안 알림만 표시됩니다.');
       var nsColor=ns==='granted'?'#22c55e':(ns==='denied'?'#f97316':'#94a3b8');
+      /* 2.6 (M4): 백그라운드 푸시(FCM) 상태 — 네이티브 브리지가 있는 앱에서만 표시 */
+      var pushSupported=false, pushEnabled=false, usbPol='call_screen', pushHTML='';
+      try{
+        var hasPush=!!(typeof Usb!=='undefined' && Usb.hasFn && Usb.hasFn('isPushEnabled'));
+        if(hasPush){
+          pushSupported=(Usb.hasFn('isPushSupported') ? String(CarrotNative.isPushSupported())==='true' : true);
+          pushEnabled=String(CarrotNative.isPushEnabled())==='true';
+        }
+        if(Usb.hasFn && Usb.hasFn('getUsbCallPolicy')) usbPol=String(CarrotNative.getUsbCallPolicy()||'call_screen');
+        settings.push=!!pushEnabled; settings.pushSupported=!!pushSupported; settings.usbCallPolicy=usbPol;
+        if(hasPush){
+          pushHTML='<div class="set-sec">백그라운드 알림</div>'+
+            '<div class="set-group">'+
+              srow('앱 밖 알림','앱을 닫거나 화면이 꺼져 있어도 당근톡 새 메시지와 수신 전화를 알려 줍니다.', swHTML('push'))+
+            '</div>'+
+            (pushSupported?'':'<p class="set-hint">이 버전에서는 아직 백그라운드 알림을 켤 수 없습니다. 앱을 열었을 때만 알려 줍니다.</p>')+
+            ((!Usb.isPublic())?('<div class="set-sec">USB 없을 때 수신 전화</div>'+
+              '<div class="set-group" style="padding:12px 0 2px"><div class="seg" style="margin:0 12px 12px">'+segHTML('usbCallPolicy',[['call_screen','통화 화면만'],['usb_only','USB 있을 때만'],['block','알림도 받지 않기']], usbPol)+'</div></div>'+
+              '<p class="set-hint">통화 화면만: 알림의 받기를 누르면 기기 잠금만 풀고 통화 화면만 엽니다. USB 있을 때만: 통화를 받을 때 USB 열쇠를 확인합니다. 알림도 받지 않기: USB 열쇠가 없으면 수신 전화 알림 자체를 띄우지 않습니다.</p>'):'');
+        }
+      }catch(e){}
       html=this.subHTML('알림',
         '<div class="set-sec">시스템 알림</div>'+
         '<div class="set-group">'+
@@ -8014,7 +8273,7 @@ var SettingsApp={
           '<div class="set-div"></div>'+
           srow('알림 소리','알림이 표시될 때 짧은 소리를 재생합니다.', swHTML('notifySound'))+
         '</div>'+
-        '<p class="set-hint">알림 테스트를 누르면 폰 상단에 실제 알림이 뜹니다. 당근톡 새 메시지도 같은 방식으로 알려 줍니다.</p>');
+        '<p class="set-hint">알림 테스트를 누르면 폰 상단에 실제 알림이 뜹니다. 당근톡 새 메시지도 같은 방식으로 알려 줍니다.</p>'+pushHTML);
     }
     else if(p==='motion'){
       html=this.subHTML('모션 및 애니메이션',
@@ -8296,6 +8555,16 @@ var SettingsApp={
     var before=switchOn(k);
     if(k==='launcher'){
       Usb.setLauncherVisible(!Usb.launcherVisible());
+    } else if(k==='push'){
+      /* 2.6 (M4): 백그라운드 알림(FCM) 켜기/끄기 — 네이티브 설정 + Firestore 토큰 등록/해제 */
+      if(!settings.pushSupported){ toast('이 버전에서는 백그라운드 알림을 켤 수 없습니다'); return; }
+      settings.push=!settings.push;
+      try{ if(window.CarrotNative && typeof CarrotNative.setPushEnabled==='function') CarrotNative.setPushEnabled(!!settings.push); }catch(e){}
+      try{
+        if(settings.push){ if(typeof Push!=='undefined') Push.register(); if(Notif.state()==='denied') Notif.request(); }
+        else if(typeof Push!=='undefined') Push.unregister(CloudAuth.session());
+      }catch(e){}
+      toast(settings.push?'백그라운드 알림을 켰습니다':'백그라운드 알림을 껐습니다');
     } else if(k==='bio'){
       if(!settings.bio){
         var canBio=true;
@@ -8328,6 +8597,7 @@ var SettingsApp={
     else if(name==='homeCols') settings.homeCols=Number(v);
     else if(name==='dateFmt') settings.dateFmt=v;
     else if(name==='bioGrace'){ if(['immediate','1m','5m','screen_off'].indexOf(v)<0) v='1m'; settings.bioGrace=v; Usb.setBioGraceMode(v); }
+    else if(name==='usbCallPolicy'){ if(['call_screen','usb_only','block'].indexOf(v)<0) v='call_screen'; settings.usbCallPolicy=v; try{ if(Usb.hasFn && Usb.hasFn('setUsbCallPolicy')) CarrotNative.setUsbCallPolicy(v); }catch(e){} }
     saveSettings(); Sfx.play('tap'); applySettings();
     if(name==='homeCols') applyIconLayout();
     this.render();
@@ -8516,7 +8786,7 @@ var SettingsApp={
             '<div class="upd-art" id="updArt">'+updArt()+'</div>'+
             '<div class="upd-failmsg" id="updFailMsg">업데이트를 불러오지 못했어요.</div>'+
             '<div class="upd-donemsg" id="updDoneMsg">최신 버전입니다.</div>'+
-            '<div class="upd-title">Carrot <b>OS</b> 2.5</div>'+
+            '<div class="upd-title">Carrot <b>OS</b> 2.6</div>'+
             '<div class="upd-ver">현재 버전 '+APP_VERSION+'</div>'+
           '</div>'+
           '<div class="upd-result" id="updResult"></div>'+
@@ -9544,7 +9814,7 @@ window.CarrotOS={
   Store:{ catalog:STORE_CATALOG, data:storeData, installed:storeIsInstalled },
   TalkStore:TalkStore, TimerStore:TimerStore, CalcPlus:CalcPlus, AccountStore:AccountStore, CloudAuth:CloudAuth,
   CloudTalk:CloudTalk, Notif:Notif, Invite:Invite, CasApps:CasApps, CawTracks:CawTracks, GlobalTalkWatch:GlobalTalkWatch,
-  CloudCall:CloudCall, GlobalCallWatch:GlobalCallWatch, Ringtone:Ringtone,
+  CloudCall:CloudCall, GlobalCallWatch:GlobalCallWatch, Ringtone:Ringtone, Push:Push,
   V4:V4, v4Tile:v4Tile, v4CalSync:v4CalSync
 };
 
@@ -9585,11 +9855,16 @@ function initOS(){
     try{ if(Usb.hasFn('isScreenshotAllowed')) settings.allowScreenshot=String(CarrotNative.isScreenshotAllowed())==='true'; }catch(e){}
     try{ if(Usb.hasFn('getBioGraceMode')){ var bg=Usb.getBioGraceMode(); if(bg) settings.bioGrace=bg; } }catch(e){}
     try{ if(Usb.hasFn('setBioGraceMode')) Usb.setBioGraceMode(settings.bioGrace); }catch(e){}
+    /* 2.6 (M4): 백그라운드 푸시 상태·USB 수신 전화 정책을 네이티브 설정과 맞춘다 */
+    try{ if(Usb.hasFn('isPushSupported')) settings.pushSupported=String(CarrotNative.isPushSupported())==='true'; }catch(e){}
+    try{ if(Usb.hasFn('isPushEnabled')) settings.push=String(CarrotNative.isPushEnabled())==='true'; }catch(e){}
+    try{ if(Usb.hasFn('getUsbCallPolicy')) settings.usbCallPolicy=String(CarrotNative.getUsbCallPolicy()||'call_screen'); }catch(e){}
   }
   Invite.readUrl();
   CasApps.sync();
   try{ GlobalTalkWatch.init(); }catch(e){}
   try{ GlobalCallWatch.init(); }catch(e){}
+  try{ Push.init(); }catch(e){}
   iconOrder=normalizeIconOrder(LS.get('iconOrder', null));
   if(settings.storeTheme && (storeData().themes.indexOf(settings.storeTheme)<0 || !activeStoreTheme())) settings.storeTheme='';
   buildIcons();
