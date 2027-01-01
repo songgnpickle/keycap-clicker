@@ -166,10 +166,11 @@ body.app-open #navbar{background:var(--bg);color:var(--text);border-top:1px soli
 .pill.ghost{background:none;border:1px solid var(--line);color:var(--text)}
 .pill.danger{background:rgba(229,72,77,.12);color:#e5484d}
 .pill:disabled{opacity:.45;pointer-events:none}
-.switch{width:48px;height:28px;border-radius:999px;border:0;background:var(--surface2);position:relative;flex:none;box-shadow:inset 0 0 0 1px var(--line);transition:background var(--t2) var(--ease-out)}
-.switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform var(--t2) var(--ease-active)}
+.switch{width:48px;height:28px;border-radius:999px;border:0;background:var(--surface2);position:relative;flex:none;box-shadow:inset 0 0 0 1px var(--line);transition:background 360ms var(--ease-out),box-shadow 360ms var(--ease-out),transform 240ms var(--ease-out-cubic)}
+.switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28)}
 .switch.on{background:var(--accent);box-shadow:none}
-.switch.on i{transform:translateX(20px)}
+.switch.on i{left:23px}
+.switch.down{transform:scale(.94);transition:transform 70ms var(--ease-out),background 360ms var(--ease-out),box-shadow 360ms var(--ease-out)}
 .inp{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;font-size:14px;padding:0 14px;outline:none;min-width:0}
 .inp:focus{border-color:var(--accent)}
 input[type=range].rng{-webkit-appearance:none;appearance:none;flex:1;height:28px;background:transparent;outline:none;min-width:0}
@@ -1205,10 +1206,10 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.5.0
+   Carrot OS 2.5.1
    ============================================================ */
-var APP_VERSION='2.5.0';
-var APP_BUILD='2026-12-31';
+var APP_VERSION='2.5.1';
+var APP_BUILD='2027-01-01';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 /* 2.4.4: 초대 문구에 넣는 설치 파일 주소 — USB 열쇠 없이 바로 설치하는 표준(배포)판 APK (화면에는 날것으로 보여 주지 않는다) */
 var INVITE_APK_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os-public.apk';
@@ -7282,7 +7283,7 @@ var SET_GROUPS=[
   ]},
   { items:[
     { id:'lock', label:'잠금 화면', icon:'lock', color:'#f59e0b', kw:'pin 잠금 암호 비밀번호 지문 생체 잠금해제' },
-    { id:'privacy', label:'개인정보 및 보안', icon:'shield', color:'#14b8a6', kw:'보안 개인정보 최근 앱 숨기기 가리기 미리보기 화면 보호 지문 다시 묻기 유예' },
+    { id:'privacy', label:'개인정보 및 보안', icon:'shield', color:'#14b8a6', kw:'보안 개인정보 최근 앱 숨기기 가리기 미리보기 화면 보호 지문 잠금 끄기 다시 묻기 유예' },
     { id:'storage', label:'저장공간 및 백업', icon:'storage', color:'#10b981', kw:'저장공간 용량 백업 내보내기 가져오기 초기화 캐시' },
     { id:'care', label:'디바이스 케어', icon:'care', color:'#22c55e', kw:'메모리 저장공간 배터리 상태 정리 캐시 진단' },
     { id:'apps', label:'앱', icon:'grid', color:'#6366f1', kw:'앱 목록 데이터 초기화 삭제' }
@@ -7356,6 +7357,73 @@ function swHTML(k){
 function rowHTML(k){
   var on=switchOn(k);
   return '<button type="button" class="switch pressable'+(on?' on':'')+'" data-tog="'+k+'" role="switch" aria-checked="'+(on?'true':'false')+'"><i></i></button>';
+}
+/* 2.5.1: 설정 스위치 '쫀득 스트레치' — 380ms · ease-out-cubic
+   앞 모서리(300ms)가 먼저 가고 뒤 모서리가 70ms 늦게 출발해(310ms) 따라오며
+   가로 최대 1.34배(22→29.48px) 늘었다 줄고 세로 8.5% 눌린다. 트랙 색은 ease-out 360ms. */
+var SW_PAD=3, SW_KNOB=22, SW_TRAVEL=20, SW_MAX=SW_KNOB*0.34, SW_DUR=0.38;
+function swBez(x1,y1,x2,y2){
+  var cx=3*x1, bx=3*(x2-x1)-cx, ax=1-cx-bx;
+  var cy=3*y1, by=3*(y2-y1)-cy, ay=1-cy-by;
+  function sx(u){ return ((ax*u+bx)*u+cx)*u; }
+  function sy(u){ return ((ay*u+by)*u+cy)*u; }
+  function dx(u){ return (3*ax*u+2*bx)*u+cx; }
+  return function(x){
+    if(x<=0) return 0; if(x>=1) return 1;
+    var u=x;
+    for(var i=0;i<10;i++){
+      var xe=sx(u)-x; if(Math.abs(xe)<1e-6) break;
+      var d=dx(u); if(Math.abs(d)<1e-6) break;
+      u-=xe/d; if(u<0) u=0; else if(u>1) u=1;
+    }
+    return sy(u);
+  };
+}
+var SW_EASE_OUT=swBez(0,0,.58,1);
+var SW_EASE_OUT_CUBIC=swBez(.33,1,.68,1);
+function swClamp01(x){ return x<0?0:(x>1?1:x); }
+function swPaint(i, toOn, tau){
+  var pL=SW_EASE_OUT_CUBIC(swClamp01(tau/0.30));
+  var pT=SW_EASE_OUT_CUBIC(swClamp01((tau-0.07)/0.31));
+  var diff=Math.max(0, pL-pT);
+  var w=SW_KNOB+Math.min(SW_TRAVEL*diff, SW_MAX);
+  var x=toOn?(SW_PAD+SW_TRAVEL*pT):(SW_PAD+SW_TRAVEL*(1-pL));
+  var st=swClamp01((w-SW_KNOB)/SW_MAX);
+  var h=SW_KNOB*(1-0.085*st);
+  var y=SW_PAD+(SW_KNOB-h)/2;
+  i.style.left=x.toFixed(2)+'px'; i.style.top=y.toFixed(2)+'px';
+  i.style.width=w.toFixed(2)+'px'; i.style.height=h.toFixed(2)+'px';
+}
+function swAnimate(btn, toOn){
+  if(!btn) return;
+  var i=btn.querySelector('i'); if(!i) return;
+  if(btn.__swRaf){ cancelAnimationFrame(btn.__swRaf); btn.__swRaf=0; }
+  toOn=!!toOn;
+  btn.setAttribute('aria-checked', toOn?'true':'false');
+  if(!animOn()){
+    btn.classList.toggle('on', toOn);
+    i.style.left=i.style.top=i.style.width=i.style.height='';
+    return;
+  }
+  /* 트랙 색이 이전 상태에서 새 상태로 360ms ease-out으로 넘어가도록 한 번 되돌렸다 다시 칠한다 */
+  btn.classList.toggle('on', !toOn);
+  void btn.offsetWidth;
+  btn.classList.toggle('on', toOn);
+  swPaint(i, toOn, 0);
+  var t0=null;
+  function step(ts){
+    if(!btn.isConnected){ btn.__swRaf=0; return; }
+    if(t0===null) t0=ts;
+    var tau=(ts-t0)/1000;
+    if(tau>=SW_DUR){
+      btn.__swRaf=0;
+      i.style.left=i.style.top=i.style.width=i.style.height='';
+      return;
+    }
+    swPaint(i, toOn, tau);
+    btn.__swRaf=requestAnimationFrame(step);
+  }
+  btn.__swRaf=requestAnimationFrame(step);
 }
 function srow(label, desc, right){
   return '<div class="srow"><div class="grow"><b>'+esc(label)+'</b>'+(desc?('<span>'+esc(desc)+'</span>'):'')+'</div>'+(right||'')+'</div>';
@@ -7786,6 +7854,8 @@ var SettingsApp={
         '</div>'+
         '<div class="set-sec">지문</div>'+
         '<div class="set-group">'+
+          srow('지문 잠금','끄면 앱을 열 때 지문을 묻지 않습니다.', swHTML('bio'))+
+          '<div class="set-div"></div>'+
           '<div class="srow"><span class="sico" style="background:#f59e0b;color:#fff">'+ico('finger',18)+'</span><div class="grow"><b>지문 다시 묻기</b><span>다른 앱에 갔다가 돌아왔을 때 지문을 다시 묻는 시점입니다.</span></div></div>'+
           '<div style="padding:12px 12px 14px"><div class="seg light" id="bioGraceSeg">'+segHTML('bioGrace',[['immediate','바로'],['1m','1분 뒤'],['5m','5분 뒤'],['screen_off','화면 끌 때만']], settings.bioGrace)+'</div></div>'+
         '</div>'+
@@ -7793,6 +7863,7 @@ var SettingsApp={
         '<div class="set-group">'+
           kv('화면 캡처', settings.allowScreenshot?'허용':'차단')+
           kv('화면 보호', settings.protectRecents?'켜짐':'꺼짐')+
+          kv('지문 잠금', settings.bio?'켜짐':'꺼짐')+
           kv('지문 다시 묻기', BIO_GRACE_LABEL[settings.bioGrace]||'1분 뒤')+
           kv('최근 항목', '계속 표시')+
           kv('저장 위치', Usb.linked()?('USB · '+Usb.folder()):'기기 저장소')+
@@ -7929,7 +8000,7 @@ var SettingsApp={
     var seg=e.target.closest('[data-seg]');
     if(seg){ this.setSeg(seg.getAttribute('data-seg'), seg.getAttribute('data-v')); return; }
     var tg=e.target.closest('[data-tog]');
-    if(tg){ this.toggleKey(tg.getAttribute('data-tog')); return; }
+    if(tg){ this.toggleKey(tg.getAttribute('data-tog'), tg); return; }
     var acctB=e.target.closest('[data-acct]');
     if(acctB && b.contains(acctB)){ this.chooseAccount(acctB.getAttribute('data-acct')); return; }
     var skinB=e.target.closest('[data-skin]');
@@ -7948,7 +8019,8 @@ var SettingsApp={
     }
   },
   onChange:function(e){},
-  toggleKey:function(k){
+  toggleKey:function(k, srcBtn){
+    var before=switchOn(k);
     if(k==='launcher'){
       Usb.setLauncherVisible(!Usb.launcherVisible());
     } else if(k==='bio'){
@@ -7971,7 +8043,11 @@ var SettingsApp={
       settings[k]=!settings[k];
     }
     saveSettings(); Sfx.play('tap'); applySettings();
+    var after=switchOn(k);
+    if(after===before) return;
     if(this.page!=='root') this.render();
+    var target=this.body?$('[data-tog="'+k+'"]', this.body):null;
+    swAnimate(target||srcBtn, after);
   },
   setSeg:function(name, v){
     if(name==='tempo') settings.tempo=v;
@@ -8573,6 +8649,87 @@ var Invite={
    ============================================================ */
 var CAS_STORE_KEY='casApps';
 var CAS_DEF_GRAD='linear-gradient(145deg,#94a3b8,#64748b)';
+/* 2.5.1: .cas 앱 영구 저장 브리지
+   sandbox="allow-scripts"는 그대로 두고, 부모 창과 postMessage로만 주고받아
+   앱 아이디별 localStorage(cas_store_<appId>)에 저장한다. 앱당 1MB 제한. */
+var CAS_DATA_PREFIX='cas_store_';
+var CAS_DATA_MAX=1048576;
+var casFrameIds=(typeof WeakMap!=='undefined')?new WeakMap():null;
+function casStoreRead(id){
+  var out={};
+  if(!CasApps.validId(id)) return out;
+  try{
+    var raw=localStorage.getItem(CAS_DATA_PREFIX+id);
+    if(!raw) return out;
+    var o=JSON.parse(raw);
+    if(!o || typeof o!=='object' || Array.isArray(o)) return out;
+    for(var k in o){ if(Object.prototype.hasOwnProperty.call(o,k) && typeof o[k]==='string') out[String(k)]=o[k]; }
+  }catch(e){}
+  return out;
+}
+function casStoreWrite(id, map){
+  if(!CasApps.validId(id)) return false;
+  try{
+    var raw=JSON.stringify(map);
+    if(raw.length>CAS_DATA_MAX) return false;
+    localStorage.setItem(CAS_DATA_PREFIX+id, raw);
+    return true;
+  }catch(e){ return false; }
+}
+/* 앱 화면 맨 앞에 끼워 넣는 심(shim). 이미 설치된 앱도 다시 설치하지 않고 저장된다. */
+function casBridgeScript(id, init){
+  var json='{}';
+  try{ json=JSON.stringify(init||{}); }catch(e){ json='{}'; }
+  json=json.replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+  return '<script>(function(){\n'+
+    'var D='+json+';\n'+
+    'var APPID=\''+String(id)+'\';\n'+
+    'var LIMIT='+CAS_DATA_MAX+';\n'+
+    'function has(k){ return Object.prototype.hasOwnProperty.call(D,k); }\n'+
+    'function sz(){ var n=0; for(var k in D){ if(has(k)) n+=k.length+D[k].length; } return n; }\n'+
+    'function post(op,k,v){ try{ parent.postMessage({ __carrotCasStore:1, app:APPID, op:op, key:k, value:v }, \'*\'); }catch(e){} }\n'+
+    'var S={\n'+
+    '  getItem:function(k){ k=String(k); return has(k)?D[k]:null; },\n'+
+    '  setItem:function(k,v){ k=String(k); v=String(v); var had=has(k); var add=(had?0:k.length)+v.length-(had?D[k].length:0); if(sz()+add>LIMIT){ return; } D[k]=v; post(\'set\',k,v); },\n'+
+    '  removeItem:function(k){ k=String(k); if(!has(k)) return; delete D[k]; post(\'remove\',k); },\n'+
+    '  clear:function(){ D={}; post(\'clear\',\'\',\'\'); },\n'+
+    '  key:function(i){ var ks=Object.keys(D); i=Number(i); return (i>=0 && i<ks.length)?ks[i]:null; },\n'+
+    '  get length(){ return Object.keys(D).length; }\n'+
+    '};\n'+
+    'try{ Object.defineProperty(window,\'__casStore\',{ configurable:false, enumerable:true, get:function(){ return S; }, set:function(){} }); }catch(e){}\n'+
+    'try{ Object.defineProperty(window,\'localStorage\',{ configurable:true, enumerable:true, get:function(){ return S; }, set:function(){} }); }catch(e){}\n'+
+    '})();<\/script>';
+}
+function casInjectBridge(html, id, init){
+  var s=String(html==null?'':html);
+  var bridge=casBridgeScript(id, init);
+  var m=/<head\b[^>]*>/i.exec(s);
+  if(m) return s.slice(0,m.index+m[0].length)+bridge+s.slice(m.index+m[0].length);
+  var h=/<html\b[^>]*>/i.exec(s);
+  if(h) return s.slice(0,h.index+h[0].length)+bridge+s.slice(h.index+h[0].length);
+  var d=/^\s*<!doctype[^>]*>/i.exec(s);
+  if(d) return s.slice(0,d[0].length)+bridge+s.slice(d[0].length);
+  return bridge+s;
+}
+window.addEventListener('message', function(e){
+  var d=e.data;
+  if(!d || typeof d!=='object' || d.__carrotCasStore!==1) return;
+  var id='';
+  try{ id=casFrameIds?casFrameIds.get(e.source):''; }catch(err){}
+  if(!id || String(d.app||'')!==id) return;
+  var op=String(d.op||'');
+  var map=casStoreRead(id);
+  if(op==='set'){
+    var k=String(d.key==null?'':d.key); if(!k || k.length>200) return;
+    map[k]=String(d.value==null?'':d.value);
+  } else if(op==='remove'){
+    var rk=String(d.key==null?'':d.key); if(!rk) return;
+    delete map[rk];
+  } else if(op==='clear'){
+    map={};
+  } else return;
+  casStoreWrite(id, map);
+});
 function mountCasApp(id){
   return function(body, w){
     var app=CasApps.get(id);
@@ -8583,8 +8740,9 @@ function mountCasApp(id){
     fr.setAttribute('sandbox','allow-scripts');
     fr.setAttribute('title', app.name);
     fr.setAttribute('aria-label', app.name);
-    fr.srcdoc=String(app.html||'');
+    fr.srcdoc=casInjectBridge(app.html, id, casStoreRead(id));
     body.appendChild(fr);
+    try{ if(casFrameIds) casFrameIds.set(fr.contentWindow, id); }catch(e){}
     return {};
   };
 }
