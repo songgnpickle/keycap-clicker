@@ -1,0 +1,110 @@
+{
+  "format": "carrot-store",
+  "version": 1,
+  "app": "carrot-os",
+  "updatedAt": "2027-01-01T18:40:43+09:00",
+  "baseUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/store/",
+  "pagesUrl": "https://songgnpickle.github.io/keycap-clicker/carrot-os/store/",
+  "apps": [
+    {
+      "id": "stopwatch-timer",
+      "type": "app",
+      "source": "cas",
+      "name": "스톱워치 & 타이머",
+      "desc": "랩 타임을 기록하는 스톱워치와 프리셋 카운트다운 타이머. 시간이 다 되면 비프음과 진동으로 알려 줍니다.",
+      "category": "유틸리티",
+      "size": "18.8 KB",
+      "tags": "유틸 시간 스톱워치 타이머 랩타임 카운트다운 알림",
+      "featured": true,
+      "badge": "신규",
+      "icon": "seed",
+      "iconSvg": "<circle cx=\"12\" cy=\"13.5\" r=\"7.2\"/><path d=\"M12 9.6v3.9l2.6 1.7M9.4 3h5.2M12 3v3.1M18.6 7.2l1.7-1.7\"/>",
+      "grad": "linear-gradient(145deg,#38bdf8,#2563eb)",
+      "author": "Carrot OS",
+      "appVersion": "1.0.0",
+      "minWebVersion": "2.4.1",
+      "casUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/store/apps/stopwatch-timer.cas",
+      "bytes": 19289,
+      "sha256": "ecd6ae79d0ca3d1443d82e84f70922ce49dce29283ddc52522ba8615141d69e8",
+      "widgets": [
+        {
+          "id": "quick-timer",
+          "title": "빠른 타이머",
+          "size": "medium"
+        }
+      ],
+      "minWidgetVersion": "2.7.0"
+    },
+    {
+      "id": "reaction-test",
+      "type": "app",
+      "source": "cas",
+      "name": "반응속도 테스트",
+      "desc": "화면이 초록색으로 바뀌는 순간을 탭해 반응속도를 재는 테스트. 최고 기록과 최근 5회 평균을 저장합니다.",
+      "category": "게임",
+      "size": "8.8 KB",
+      "tags": "게임 미니게임 반응속도 속도 측정 기록",
+      "featured": true,
+      "badge": "게임",
+      "icon": "seed",
+      "iconSvg": "<path d=\"M13 2.6L5.2 13.6h5.3L9.7 21.4 18.6 10.1h-5.5z\"/>",
+      "grad": "linear-gradient(145deg,#fbbf24,#f97316)",
+      "author": "Carrot OS",
+      "appVersion": "1.0.0",
+      "minWebVersion": "2.4.1",
+      "casUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/store/apps/reaction-test.cas",
+      "bytes": 8960,
+      "sha256": "337d5e49e1fea5dcae1f51d35cded8122a0b00be8c1f8761721806c0a28c41be"
+    },
+    {
+      "id": "dice-roulette",
+      "type": "app",
+      "source": "cas",
+      "name": "주사위 & 룰렛",
+      "desc": "1~4개 주사위를 한번에 굴리고, 항목을 직접 넣는 룰렛으로 오늘 뭐 할지 정합니다. 항목과 기록이 저장됩니다.",
+      "category": "게임",
+      "size": "18.9 KB",
+      "tags": "게임 미니게임 주사위 룰렛 뽑기 운",
+      "featured": true,
+      "badge": "게임",
+      "icon": "seed",
+      "iconSvg": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4.2\"/><circle cx=\"9\" cy=\"9\" r=\"1.25\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"9\" r=\"1.25\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.25\" fill=\"currentColor\"/><circle cx=\"9\" cy=\"15\" r=\"1.25\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"15\" r=\"1.25\" fill=\"currentColor\"/>",
+      "grad": "linear-gradient(145deg,#a78bfa,#7c3aed)",
+      "author": "Carrot OS",
+      "appVersion": "1.0.0",
+      "minWebVersion": "2.4.1",
+      "casUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/store/apps/dice-roulette.cas",
+      "bytes": 19391,
+      "sha256": "abdf92d0f7b7c08631beec3172825bfdd6339fd9ae9957c4ab239b2a8a74a02c"
+    },
+    {
+      "id": "todo-checklist",
+      "type": "app",
+      "source": "cas",
+      "name": "체크리스트",
+      "desc": "할 일을 추가하고 완료하면 지우는 간단한 체크리스트. 홈 위젯으로 남은 할 일을 바로 확인하고 지울 수 있습니다.",
+      "category": "유틸리티",
+      "size": "12.2 KB",
+      "tags": "유틸 할일 투두 체크리스트 메모 일정",
+      "featured": true,
+      "badge": "신규",
+      "icon": "seed",
+      "iconSvg": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4.2\"/><path d=\"M8 12.2l2.7 2.7L16.1 9.4\"/>",
+      "grad": "linear-gradient(145deg,#34d399,#059669)",
+      "author": "Carrot OS",
+      "appVersion": "1.0.0",
+      "minWebVersion": "2.4.1",
+      "casUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/store/apps/todo-checklist.cas",
+      "bytes": 12479,
+      "sha256": "01b31d94f1873b69d289771616be996b63cd079ca3aaaeef7c70910952ea6b20",
+      "widgets": [
+        {
+          "id": "list",
+          "title": "할 일",
+          "size": "medium"
+        }
+      ],
+      "minWidgetVersion": "2.7.0"
+    }
+  ]
+}
