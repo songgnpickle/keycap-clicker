@@ -1,24 +1,22 @@
 {
   "app": "carrot-os",
-  "version": "2.8.1",
-  "webVersion": "2.8.1",
-  "webVersionCode": 2008001,
-  "minApkVersionCode": 10,
-  "minVersion": "2.8.1",
-  "publicApkVersionCode": 5,
+  "version": "2.9.0",
+  "webVersion": "2.9.0",
+  "webVersionCode": 2009000,
+  "minApkVersionCode": 11,
+  "minVersion": "2.9.0",
+  "publicApkVersionCode": 6,
   "buildDate": "2027-01-02",
   "changelog": [
-    "당근 콜 영상통화 — 당근톡 대화방 위의 카메라 버튼으로 상대와 1:1 영상통화를 합니다. 받을 때 [받기] · [음성으로 받기] · [거절]을 고르고, 통화 중에는 마이크 음소거 · 카메라 끄기/켜기 · 전/후면 전환 · 스피커 · 끊기를 쓸 수 있습니다 (오른쪽 위 작은 창에 내 화면 표시)",
-    "카메라 동영상 개선 — 720p 30fps로 촬영해 프레임이 부드러워지고, 가벼운 mp4(h264) 코덱을 먼저 쓰며 비트레이트를 3Mbps로 낮춰 파일도 가볍습니다",
-    "당근톡 말풍선 줄바꿈 수정 — 짧은 메시지가 좁게 쪼개지지 않고 한 줄로 펴지며 시간 표시도 한 줄로 나옵니다",
-    "당근톡 링크 — 메시지 안의 http/https 주소를 눌러서 바로 열 수 있습니다",
-    "기존 기능(당근톡 · 음성 통화 · 카메라 · 갤러리 · 앱서랍 · .cas/.caw · 백그라운드 알림)은 그대로입니다"
+    "브라우저 앱 추가 — 주소나 검색어를 넣으면 앱 안에서 바로 열리는 내장 브라우저 창이 뜹니다. 자주 가는 사이트 · 북마크 · 최근 방문 기록을 저장하고, 당근톡 메시지 속 인터넷 주소도 앱을 벗어나지 않고 브라우저 앱 안에서 열립니다",
+    "기기 벨소리 모드 연동 — 폰이 진동 모드이면 당근 콜 수신 전화도 벨소리 없이 진동으로만, 무음 모드이면 진동도 없이 조용히 알립니다",
+    "이번 버전은 앱(APK) 업데이트가 필요합니다 — 아래 링크에서 새 파일을 받아 덮어쓰면 일기와 설정은 그대로 유지됩니다",
+    "기존 기능(당근톡 · 영상통화 · 카메라 · 갤러리 · 앱서랍 · .cas/.caw · 백그라운드 알림)은 그대로입니다"
   ],
   "notes": [
-    "Carrot OS 2.8.1 (소규모 패치 · 앱 재설치 없이 바로 적용)",
-    "당근 콜 1:1 영상통화 추가",
-    "카메라 동영상 720p 30fps · mp4(h264) 우선 · 3Mbps",
-    "당근톡 말풍선 줄바꿈 수정 및 주소 링크"
+    "Carrot OS 2.9.0 (앱 업데이트 필요)",
+    "브라우저 앱 — 앱 안에서 바로 열리는 내장 브라우저",
+    "폰 진동·무음 모드에 맞춰 수신 전화 벨소리 자동 전환"
   ],
   "downloadUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/index.html",
   "apkUrl": "https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os.apk",

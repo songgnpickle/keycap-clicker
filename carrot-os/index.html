@@ -1339,6 +1339,44 @@ body.no-anim .rec-state.rec i{animation:none}
 .rec-mini{width:100%;height:24px;display:block}
 .rec-seekrow{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .rec-seekrow .rng{height:26px}
+/* ============ 2.9.0: 브라우저 앱 (내장 브라우저 런처) ============ */
+.brw{display:flex;flex-direction:column;flex:1;min-height:0;background:#0c0d11;color:#f5f5f7}
+.brw-top{flex:none;padding:10px 12px 8px}
+.brw-bar{display:flex;align-items:center;gap:4px;height:46px;border-radius:15px;background:#191b21;border:1px solid rgba(255,255,255,.09);padding:0 6px 0 12px}
+.brw-bar-ico{display:grid;place-items:center;color:rgba(255,255,255,.45);flex:none}
+.brw-bar-ico svg{width:18px;height:18px}
+.brw-bar input{flex:1;min-width:0;border:0;background:none;outline:none;color:#f5f5f7;font:inherit;font-size:14px;padding:0 4px}
+.brw-bar input::placeholder{color:rgba(255,255,255,.38)}
+.brw-star{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:none;color:rgba(255,255,255,.46);display:grid;place-items:center;padding:0}
+.brw-star.on{color:#ffb43c}
+.brw-star svg{width:18px;height:18px}
+.brw-go{flex:none;height:34px;padding:0 13px;border-radius:11px;border:0;background:#ff7a1a;color:#fff;font:inherit;font-size:12.5px;font-weight:700}
+.brw-go:active{transform:scale(.96)}
+.brw-scroll{flex:1;min-height:0;overflow-y:auto;padding:2px 14px calc(20px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.brw-note{display:flex;gap:8px;align-items:flex-start;background:rgba(255,122,26,.10);border:1px solid rgba(255,122,26,.26);border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.55;color:rgba(255,255,255,.78);margin:2px 0 4px}
+.brw-note[hidden]{display:none}
+.brw-note svg{width:15px;height:15px;flex:none;margin-top:1px;color:#ff9a4c}
+.brw-head{display:flex;align-items:center;justify-content:space-between;padding:16px 2px 8px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.01em}
+.brw-head b{font-weight:700}
+.brw-clear-all{height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:none;color:rgba(255,255,255,.62);font:inherit;font-size:11.5px;font-weight:600}
+.brw-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.brw-q{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:inherit;padding:2px 0;min-width:0;border-radius:14px}
+.brw-q-ico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.brw-q:active .brw-q-ico{transform:scale(.93)}
+.brw-q span:last-child{font-size:11.5px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.82)}
+.brw-list{display:flex;flex-direction:column;border-radius:16px;background:#15171c;border:1px solid rgba(255,255,255,.07);overflow:hidden}
+.brw-row{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;min-width:0}
+.brw-row+.brw-row{border-top:1px solid rgba(255,255,255,.06)}
+.brw-row-main{flex:1;min-width:0;text-align:left;border:0;background:none;color:#fff;font:inherit;padding:0}
+.brw-row-t{display:block;font-size:13.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brw-row-u{display:block;font-size:11.5px;color:rgba(255,255,255,.45);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brw-row-ico{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:rgba(255,255,255,.8)}
+.brw-row-ico svg{width:15px;height:15px}
+.brw-act{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:none;color:rgba(255,255,255,.45);display:grid;place-items:center;padding:0}
+.brw-act.on{color:#ffb43c}
+.brw-act svg{width:16px;height:16px}
+.brw-empty{font-size:12.5px;color:rgba(255,255,255,.42);line-height:1.6;padding:14px 4px}
+body.no-anim .brw *{transition:none!important}
 </style>
 </head>
 <body data-theme="orange" class="dark">
@@ -1487,9 +1525,9 @@ body.no-anim .rec-state.rec i{animation:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.8.1
+   Carrot OS 2.9.0
    ============================================================ */
-var APP_VERSION='2.8.1';
+var APP_VERSION='2.9.0';
 var APP_BUILD='2027-01-02';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 /* 2.4.4: 초대 문구에 넣는 설치 파일 주소 — USB 열쇠 없이 바로 설치하는 표준(배포)판 APK (화면에는 날것으로 보여 주지 않는다) */
@@ -1677,7 +1715,9 @@ var IC={
   talk:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5z"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/>',
   calcplus:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h3M8 16h3M13.2 14.2h3.6M15 12.4v3.6"/>',
   timer:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 2M9.5 2.5h5M12 2.5v3M18.6 6.4l1.4-1.4"/>',
-  bricks:'<rect x="3" y="4" width="7" height="4" rx="1.2"/><rect x="12" y="4" width="9" height="4" rx="1.2"/><rect x="3" y="10" width="9" height="4" rx="1.2"/><rect x="14" y="10" width="7" height="4" rx="1.2"/><path d="M4 20h9"/><circle cx="17" cy="17" r="1.7" fill="currentColor" stroke="none"/>'
+  bricks:'<rect x="3" y="4" width="7" height="4" rx="1.2"/><rect x="12" y="4" width="9" height="4" rx="1.2"/><rect x="3" y="10" width="9" height="4" rx="1.2"/><rect x="14" y="10" width="7" height="4" rx="1.2"/><path d="M4 20h9"/><circle cx="17" cy="17" r="1.7" fill="currentColor" stroke="none"/>',
+  /* 2.9.0: 브라우저 — 지구본 */
+  globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>'
 };
 var CAS_ICONS={};
 function ico(name,size,cls){
@@ -1895,7 +1935,16 @@ var V4={
       '<rect x="53" y="23" width="24" height="24" rx="8" fill="#5FD8FF"/>'+
       '<rect x="23" y="53" width="24" height="24" rx="8" fill="#B38BFF"/>'+
       '<rect x="53" y="53" width="24" height="24" rx="8" fill="#62E0A8"/>'+
-    '</g>'; } }
+    '</g>'; } },
+  /* 23. 브라우저 — 2.9.0 플랫 멀티컬러: 주황 타일 + 흰 지구본(위선·경선) + 오른쪽 위 당근 OS 초록 잎 하나 */
+  browser:{ label:'브라우저', bg:['#FF9A3C','#E2531C'],
+    sym:function(p){ return '<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round">'+
+      '<circle cx="47" cy="55" r="24"/>'+
+      '<ellipse cx="47" cy="55" rx="10.5" ry="24"/>'+
+      '<path d="M23 55 H71"/>'+
+      '</g>'+
+      '<path d="M61 31 C61.6 20.5 69.5 14 82 12.6 C81.4 24 74.6 31.6 61 31Z" fill="#4ade80"/>'+
+      '<path d="M64 28.6 C65.4 23.4 70.2 18.4 77.6 15.4" fill="none" stroke="#bbf7d0" stroke-width="2.3" stroke-linecap="round"/>'; } }
 };
 function v4Tile(key, cls){
   var ic=V4[key]; if(!ic) return '';
@@ -1916,7 +1965,7 @@ function v4Tile(key, cls){
 var APP_TILE={
   phone:'phone', messages:'msg', calendar:'cal', calc:'calc', diary:'diary', music:'music', paint:'draw',
   files:'file', store:'store', settings:'set', talk:'talk', bricks:'brick', timer:'timer', calcplus:'calcplus',
-  camera:'camera', gallery:'gallery', record:'record'
+  camera:'camera', gallery:'gallery', record:'record', browser:'browser'
 };
 var CAS_TILE_ID={ 'memo-pad':'memo', 'keycap-clicker':'keycap', 'caw-converter':'caw' };
 var CAS_TILE_NAME={ '메모 패드':'memo', '키캡 클리커':'keycap', 'CAW 변환기':'caw' };
@@ -2457,7 +2506,8 @@ function tickClock(){
 var DESK_APPS=['phone','messages','calendar','files','diary','music','paint','calc','settings'];
 /* 2.1.4: 스토어 앱이 홈 화면 아이콘을 동적으로 추가·제거하므로 HOME_APPS = 기본 앱 + 스토어 */
 /* 2.7.0 최종 확정: 홈 1페이지 5열 × 3줄 = 기본 앱 15종. 나머지 앱(키캡 클리커·벽돌 깨기·CAW 변환기 등)은 앱서랍(앱스)에서 연다 */
-var HOME_APPS=['phone','messages','calendar','camera','gallery','record','files','diary','music','paint','calc','store','settings'];
+/* 2.9.0: 브라우저를 앱서랍 기본 앱에 추가(홈 5×3 기본 배치는 그대로 — 원하면 앱서랍에서 꾹 눌러 홈에 꺼낸다) */
+var HOME_APPS=['phone','messages','calendar','camera','gallery','record','files','diary','music','paint','calc','store','settings','browser'];
 var HOME_LAYOUT_APPS=['phone','messages','calendar','camera','gallery','files','diary','talk','calc','paint','cas:memo-pad','music','record','store','settings'];
 var HOME_ORDER_KEY='homeOrder27';
 var iconEls={}, iconPos={}, iconOrder=[];
@@ -3438,7 +3488,7 @@ var FS_DATA={
   '문서':[
     { icon:'seed', name:'메모 패드.cas', kind:'cas', text:CAS_SAMPLE_MEMO_TEXT },
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.8.1 — 사용설명서\n\n'+
+'Carrot OS 2.9.0 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -3463,6 +3513,7 @@ var FS_DATA={
 '22. 홈 화면 빈 공간을 길게 누르거나 [설정 → 홈 화면 → 위젯 추가]를 누르면 위젯을 홈에 추가하거나 뺄 수 있습니다. 위젯 정보가 들어 있는 앱만 목록에 표시됩니다. .cas 앱은 파일 안에 widget(또는 widgets) 항목에 id · title · size(small/medium/wide) · html을 적으면 위젯을 만들 수 있고, html은 다른 .cas 앱처럼 sandbox="allow-scripts"로 실행됩니다.\n\n'+
 '23. 새 버전이 나오면 소프트웨어 업데이트 알림이 옵니다. 알림을 누르면 바로 [설정 → 소프트웨어 업데이트] 화면이 열리고 새 버전을 확인합니다. 앱을 쓰는 중에 알림이 오면 설정의 소프트웨어 업데이트 항목에 표시가 붙습니다.\n\n'+
 '24. [당근톡] 대화방 위의 카메라 버튼을 누르면 상대에게 영상통화(당근 콜)를 겁니다. 상대가 받으면 서로의 화면이 보이고 오른쪽 위 작은 창에 내 화면이 나옵니다. 마이크 음소거 · 카메라 끄기/켜기 · 전/후면 전환 · 스피커 · 끊기를 쓸 수 있고, 영상통화를 받을 때 [음성으로 받기]를 누르면 카메라 없이 음성으로 받습니다. 대화 속의 인터넷 주소(https://…)는 눌러서 열 수 있습니다.\n\n'+
+'25. [브라우저] 앱은 주소나 검색어를 넣어 앱 안에서 바로 웹페이지를 엽니다. 자주 가는 사이트 · 북마크 · 최근 방문 기록이 저장되고, 당근톡 대화 속 인터넷 주소를 눌러도 브라우저 앱 안에서 열립니다. 폰이 진동·무음 모드이면 수신 전화 벨소리도 기기 설정을 따라 자동으로 진동만 울리거나 조용해집니다.\n\n'+
 '— Carrot OS'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
@@ -5495,7 +5546,9 @@ function homeAppList(){
 }
 function normalizeIconOrder(saved){
   var def=homePageDefaultOrder(), out=[];
-  if(Array.isArray(saved)) saved.forEach(function(id){ if(def.indexOf(id)>=0 && out.indexOf(id)<0) out.push(id); });
+  /* 2.9.0: 기본 배치 앱 외에 사용자가 앱서랍에서 홈에 꺼낸 앱(HOME_APPS 중 기본 목록에 없는 기본 앱 — 예: 브라우저)도 유지한다 */
+  function allowed(id){ return def.indexOf(id)>=0 || (HOME_APPS.indexOf(id)>=0 && !!APPS[id] && !APPS[id].fromStore && !APPS[id].cas); }
+  if(Array.isArray(saved)) saved.forEach(function(id){ if(allowed(id) && out.indexOf(id)<0) out.push(id); });
   def.forEach(function(id){ if(out.indexOf(id)<0) out.push(id); });
   return out.slice(0, 15);
 }
@@ -6252,9 +6305,20 @@ var Ringtone=(function(){
   }
   return {
     kinds:RINGTONE_KINDS,
-    soundOn:function(){ return (Number(settings.vol)||0)>0 && settings.sfxProfile!=='vibrate'; },
-    /* 수신 전화는 항상 진동으로도 알린다 (전화벨처럼) — '진동만 (무음)'이면 소리 없이 진동만 */
-    vibOn:function(){ return true; },
+    /* 2.9.0: 폰의 벨소리 모드 (normal | vibrate | silent) — 네이티브 브리지가 없으면 normal */
+    deviceMode:function(){
+      try{
+        if(Usb.hasFn && Usb.hasFn('getRingerMode')){
+          var m=String(CarrotNative.getRingerMode()||'').toLowerCase();
+          if(m==='vibrate' || m==='silent' || m==='normal') return m;
+        }
+      }catch(e){}
+      return 'normal';
+    },
+    /* 2.9.0: 폰이 진동·무음 모드이면 수신 전화도 벨소리를 끈다 — '진동만 (무음)' 수동 설정도 그대로 존중 */
+    soundOn:function(){ return (Number(settings.vol)||0)>0 && settings.sfxProfile!=='vibrate' && this.deviceMode()==='normal'; },
+    /* 수신 전화는 진동으로도 알린다 (전화벨처럼) — 기기가 완전 무음 모드이면 진동도 끈다 */
+    vibOn:function(){ return this.deviceMode()!=='silent'; },
     start:function(kind){
       stopAll();
       cur=(kind && RINGTONE_KINDS.some(function(x){ return x.id===kind; })) ? kind : 'marimba';
@@ -9127,7 +9191,7 @@ var SettingsApp={
         '<div class="set-sec">벨소리</div>'+
         '<div class="set-group">'+ringRows+'</div>'+
         '<div class="btnrow"><button type="button" class="pill ghost pressable" data-act="ringPreview">미리 듣기</button></div>'+
-        '<p class="set-hint">당근 콜 수신 전화가 올 때 이 벨소리가 울립니다. 수신 전화는 진동과 함께 울리며, 소리는 효과음 볼륨을 따르고 터치 소리에서 "진동만 (무음)"을 고르면 소리 없이 진동으로만 알립니다.</p>');
+        '<p class="set-hint">당근 콜 수신 전화가 올 때 이 벨소리가 울립니다. 수신 전화는 진동과 함께 울리며, 소리는 효과음 볼륨을 따르고 터치 소리에서 "진동만 (무음)"을 고르면 소리 없이 진동으로만 알립니다. 기기 벨소리 모드가 진동/무음이면 수신 전화도 자동으로 따릅니다.</p>');
     }
     else if(p==='notify'){
       var ns=Notif.state();
@@ -11141,6 +11205,71 @@ function copyText(t){
    2.7.0: 앱서랍 (앱스)
    ============================================================ */
 function drawerAppList(){ return homeAppList().filter(function(id){ return !!APPS[id]; }); }
+/* 2.9.0: 앱서랍에서 꾹 누르면 홈 화면에 꺼내기/빼기 — 홈 화면 5×3 칸(15칸)은 그대로 지킨다 */
+function homeHasApp(id){ return normalizeIconOrder(iconOrder).indexOf(id)>=0; }
+function setHomeApp(id, add){
+  if(!APPS[id]) return false;
+  var ord=normalizeIconOrder(iconOrder);
+  if(add){
+    if(ord.indexOf(id)>=0) return false;
+    if(ord.length>=15) ord=ord.slice(0, 14);
+    ord.push(id);
+  } else {
+    if(ord.indexOf(id)<0) return false;
+    ord=ord.filter(function(x){ return x!==id; });
+  }
+  iconOrder=ord;
+  refreshHomeIcons();
+  return true;
+}
+function openDrawerAppSheet(id){
+  var a=APPS[id]; if(!a || !a.mount && !a.title) return;
+  var onHome=homeHasApp(id);
+  var removable=onHome && HOME_LAYOUT_APPS.indexOf(id)<0;
+  var ord=normalizeIconOrder(iconOrder);
+  var swapOut=(!onHome && ord.length>=15) ? ord[ord.length-1] : '';
+  var tk=appTileKey(id, a);
+  var icoHtml=tk ? '<span class="cas-ico v4tile" style="width:42px;height:42px">'+v4Tile(tk)+'</span>'
+    : '<span class="cas-ico" style="width:42px;height:42px;border-radius:12px;background:'+esc(a.grad||'#333')+'">'+ico(a.icon||'globe',22)+'</span>';
+  var act='';
+  if(onHome){
+    if(removable) act='<button type="button" class="sheet-item pressable" data-dr-sheet="remove">'+ico('x',19)+'<span>홈 화면에서 빼기</span></button>';
+  } else {
+    act='<button type="button" class="sheet-item pressable" data-dr-sheet="add">'+ico('plus',19)+'<span>홈 화면에 추가'+(swapOut?(' ('+esc((APPS[swapOut]&&APPS[swapOut].title)||swapOut)+' 칸과 자리 바꿈)'):'')+'</span></button>';
+  }
+  if(!act) return;
+  var layer=document.createElement('div'); layer.className='sheet-layer'; layer.id='drawerAppSheet';
+  layer.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+
+    '<div class="sheet-grip"></div>'+
+    '<div class="sheet-head">'+icoHtml+'<div class="sheet-who"><b>'+esc(a.title)+'</b><span>'+(onHome?'홈 화면에 있음':'앱서랍에 있음')+'</span></div></div>'+
+    '<div class="sheet-list">'+act+'</div>'+
+    '<button type="button" class="sheet-cancel pressable" data-dr-sheet="cancel">취소</button>'+
+  '</div>';
+  var closed=false;
+  function close(){ if(closed) return; closed=true; document.removeEventListener('keydown', key, true); if(animOn()){ layer.classList.add('out'); setTimeout(function(){ if(layer.parentNode) layer.parentNode.removeChild(layer); }, 260); } else if(layer.parentNode) layer.parentNode.removeChild(layer); }
+  function key(e){ if(e.key==='Escape'){ e.preventDefault(); close(); } }
+  document.addEventListener('keydown', key, true);
+  layer.addEventListener('pointerdown', function(e){ if(e.target===layer) close(); });
+  layer.addEventListener('click', function(e){
+    var b=e.target.closest('[data-dr-sheet]'); if(!b) return;
+    var act2=b.getAttribute('data-dr-sheet');
+    if(act2==='cancel'){ Sfx.play('tap'); close(); return; }
+    if(act2==='add'){
+      var swapped=swapOut!=='';
+      var ok=setHomeApp(id, true);
+      Sfx.play(ok?'ok':'tap');
+      toast(ok?(swapped?'홈 화면 마지막 칸과 자리를 바꿨습니다':'홈 화면에 추가했습니다'):'이미 홈 화면에 있습니다');
+      close(); return;
+    }
+    if(act2==='remove'){
+      var ok2=setHomeApp(id, false);
+      Sfx.play('ok'); toast(ok2?'홈 화면에서 뺐습니다':'홈 화면에서 빼지 못했습니다');
+      close(); return;
+    }
+  });
+  document.body.appendChild(layer);
+  InputLock.shield(280);
+}
 function renderAppsDrawer(q){
   var grid=$('#drGrid'), meta=$('#drMeta'), empty=$('#drEmpty');
   if(!grid) return;
@@ -11213,6 +11342,27 @@ function closeAppsDrawer(){
     Sfx.play('tap');
     openApp(id);
   });
+  /* 2.9.0: 앱서랍 항목을 꾹 누르면(520ms) 홈 화면에 추가/빼기 시트 */
+  var drLp=0, drStart=null, drFired=0;
+  function drClearLp(){ if(drLp){ clearTimeout(drLp); drLp=0; } drStart=null; }
+  if(grid) grid.addEventListener('pointerdown', function(e){
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    var b=e.target.closest('[data-dr-app]'); if(!b) return;
+    drClearLp();
+    drStart={ id:b.getAttribute('data-dr-app'), x:e.clientX, y:e.clientY };
+    drLp=setTimeout(function(){
+      drLp=0; if(!drStart) return;
+      var id=drStart.id; drStart=null; drFired=Date.now();
+      if(InputLock.shielded()) return;
+      if(settings.haptic){ try{ Vib.tap(); }catch(err){} }
+      Sfx.play('tap');
+      openDrawerAppSheet(id);
+    }, 520);
+  });
+  if(grid) grid.addEventListener('pointermove', function(e){ if(drStart && (Math.abs(e.clientX-drStart.x)>10 || Math.abs(e.clientY-drStart.y)>10)) drClearLp(); });
+  if(grid) grid.addEventListener('pointerup', drClearLp);
+  if(grid) grid.addEventListener('pointercancel', drClearLp);
+  if(grid) grid.addEventListener('click', function(e){ if(drFired && Date.now()-drFired<700){ drFired=0; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 
 /* 홈에서 위로 스와이프 → 앱서랍 */
@@ -12858,6 +13008,8 @@ function openWidgetSheet(){
 APPS.camera={ title:'카메라', short:'카메라', icon:'image', w:460, h:720, grad:'linear-gradient(145deg,#f2f5fa,#b9c3d5)', mount:mountCamera };
 APPS.gallery={ title:'갤러리', short:'갤러리', icon:'image', w:600, h:720, grad:'linear-gradient(145deg,#ff67a8,#ff9f4a)', mount:mountGallery };
 APPS.record={ title:'녹음', short:'녹음', icon:'mic', w:460, h:720, grad:'linear-gradient(145deg,#e0264a,#ff7a2e)', mount:mountRecord };
+/* 2.9.0: 브라우저 — 내장 브라우저 런처 (앱서랍 기본 앱) */
+APPS.browser={ title:'브라우저', short:'브라우저', icon:'globe', w:520, h:640, grad:'linear-gradient(145deg,#ff9a3c,#e2531c)', mount:mountBrowser };
 APPS.camera.onOpen=function(w, opts){ if(opts && opts.mode && w.appState && w.appState.mode && w.appState.mode()!==opts.mode && w.appState.setMode){ try{ w.appState.setMode(opts.mode); }catch(e){} } };
 APPS.camera.onClose=function(w){ try{ if(w && w.appState && w.appState.cleanup) w.appState.cleanup(); }catch(e){} };
 APPS.camera.onBack=function(w){ try{ return !!(w && w.appState && w.appState.onBack && w.appState.onBack()); }catch(e){} return false; };
@@ -12876,6 +13028,218 @@ APPS.record.onClose=function(w){ try{ if(w && w.appState && w.appState.cleanup) 
   });
 })();
 
+
+/* ============================================================
+   2.9.0: 브라우저 — 앱 안 내장 브라우저 런처
+   - 주소창: http/https 주소는 그대로, 도메인은 https://를 붙이고, 나머지는 검색어로 연다
+   - 자주 가는 사이트 4곳 · 북마크(추가/삭제) · 최근 방문(최대 30개, 전체 삭제)
+   - 앱(네이티브)에서는 CarrotNative.openBrowser(url)로 진짜 내장 브라우저 창을 연다.
+     지원하지 않는 일반 웹 환경에서는 새 창(window.open)으로 열고 안내를 보여 준다.
+   ============================================================ */
+var BrowserApp={
+  SEARCH_URL:'https://search.naver.com/search.naver?query=',
+  QUICK:[
+    { name:'네이버', mono:'N', url:'https://m.naver.com/', c:'#03c75a' },
+    { name:'유튜브', mono:'Y', url:'https://m.youtube.com/', c:'#e5484d' },
+    { name:'위키백과', mono:'W', url:'https://ko.m.wikipedia.org/', c:'#5b6b82' },
+    { name:'깃허브', mono:'G', url:'https://github.com/', c:'#24292f' }
+  ],
+  MAX_HISTORY:30,
+  nativeSupported:function(){
+    try{ return !!(Usb.hasFn && Usb.hasFn('isBrowserSupported')) && String(CarrotNative.isBrowserSupported())==='true'; }catch(e){ return false; }
+  },
+  looksLikeDomain:function(q){
+    if(!q || /\s/.test(q)) return false;
+    var host=String(q).split(/[\/?#]/)[0];
+    if(!host) return false;
+    if(/^(localhost|(\d{1,3}\.){3}\d{1,3})(:\d{1,5})?$/i.test(host)) return true;
+    return /^([a-z0-9-]+\.)+[a-z]{2,}(:\d{1,5})?$/i.test(host);
+  },
+  resolveInput:function(raw){
+    var q=String(raw==null?'':raw).trim();
+    if(!q) return { url:'', kind:'' };
+    if(/^https?:\/\/[^\s]+$/i.test(q)) return { url:q, kind:'url' };
+    /* 도메인·localhost:포트는 https://를 붙여 주소로 (localhost:8080 처럼 ':'가 있어도 스킴으로 보지 않는다) */
+    if(this.looksLikeDomain(q)) return { url:'https://'+q, kind:'url' };
+    /* javascript: · data: · intent: · ftp: 처럼 http/https가 아닌 스킴은 열지 않고 검색어로 처리한다 */
+    if(/^[a-z][a-z0-9+.\-]*:/i.test(q)) return { url:this.SEARCH_URL+encodeURIComponent(q), kind:'search' };
+    return { url:this.SEARCH_URL+encodeURIComponent(q), kind:'search' };
+  },
+  hostOf:function(url){
+    try{ return new URL(url).host.replace(/^www\./,''); }catch(e){ return String(url||'').replace(/^https?:\/\//i,'').split(/[\/?#]/)[0]; }
+  },
+  bookmarks:function(){ var a=LS.get('browserBookmarks', []); return Array.isArray(a)?a:[]; },
+  saveBookmarks:function(a){ LS.set('browserBookmarks', (a||[]).slice(0,60)); },
+  history:function(){ var a=LS.get('browserHistory', []); return Array.isArray(a)?a:[]; },
+  saveHistory:function(a){ LS.set('browserHistory', (a||[]).slice(0,this.MAX_HISTORY)); },
+  isBookmarked:function(url){ return this.bookmarks().some(function(b){ return b && b.url===url; }); },
+  addBookmark:function(url, title){
+    if(!url) return false;
+    var list=this.bookmarks();
+    if(list.some(function(b){ return b && b.url===url; })) return false;
+    list.unshift({ url:url, title:String(title||this.hostOf(url)), at:Date.now() });
+    this.saveBookmarks(list);
+    return true;
+  },
+  removeBookmark:function(url){ var before=this.bookmarks(); var after=before.filter(function(b){ return b && b.url!==url; }); this.saveBookmarks(after); return after.length!==before.length; },
+  recordVisit:function(url, title){
+    if(!url) return;
+    var h=this.history().filter(function(x){ return x && x.url!==url; });
+    h.unshift({ url:url, title:String(title||this.hostOf(url)), at:Date.now() });
+    this.saveHistory(h);
+  },
+  clearHistory:function(){ LS.set('browserHistory', []); },
+  open:function(url){
+    var u=String(url||'').trim();
+    if(!/^https?:\/\//i.test(u)) return 'blocked';
+    this.recordVisit(u);
+    if(this.nativeSupported()){
+      try{ CarrotNative.openBrowser(u); return 'native'; }catch(e){}
+    }
+    try{ window.open(u, '_blank', 'noopener,noreferrer'); }catch(e){}
+    return 'window';
+  }
+};
+function mountBrowser(body, w){
+  body.innerHTML=
+    '<div class="app brw">'+
+      '<div class="brw-top">'+
+        '<form class="brw-bar" id="brwForm" autocomplete="off">'+
+          '<span class="brw-bar-ico">'+ico('search',18)+'</span>'+
+          '<input id="brwInput" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="주소 또는 검색어" aria-label="주소 또는 검색어">'+
+          '<button type="button" class="brw-star pressable" id="brwStar" aria-label="북마크 추가">'+ico('star',18)+'</button>'+
+          '<button type="submit" class="brw-go pressable" id="brwGo">이동</button>'+
+        '</form>'+
+      '</div>'+
+      '<div class="brw-scroll" id="brwScroll">'+
+        '<div class="brw-note" id="brwNote" hidden>'+ico('info',15)+'<span>지금 환경에서는 새 창으로 열립니다. 앱에서는 앱 안의 브라우저 창으로 바로 열립니다.</span></div>'+
+        '<div class="brw-head"><b>자주 가는 사이트</b></div>'+
+        '<div class="brw-quick" id="brwQuick"></div>'+
+        '<div class="brw-head"><b>북마크</b></div>'+
+        '<div id="brwBookmarks"></div>'+
+        '<div class="brw-head"><b>최근 방문</b><button type="button" class="brw-clear-all pressable" id="brwClearAll">전체 삭제</button></div>'+
+        '<div id="brwHistory"></div>'+
+      '</div>'+
+    '</div>';
+  var input=$('#brwInput', body), star=$('#brwStar', body), note=$('#brwNote', body),
+      quickEl=$('#brwQuick', body), bmEl=$('#brwBookmarks', body), hisEl=$('#brwHistory', body),
+      clearAll=$('#brwClearAll', body), form=$('#brwForm', body);
+
+  function fmtVisit(ts){
+    var d=new Date(Number(ts)||0), now=new Date();
+    var hh=pad2(d.getHours()), mm=pad2(d.getMinutes());
+    if(ymd(d)===ymd(now)) return '오늘 '+hh+':'+mm;
+    return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+hh+':'+mm;
+  }
+  function safeTitle(t){ return String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,120); }
+  function paintQuick(){
+    quickEl.innerHTML=BrowserApp.QUICK.map(function(q, i){
+      return '<button type="button" class="brw-q pressable" data-brw-quick="'+i+'" aria-label="'+esc(q.name)+'">'+
+        '<span class="brw-q-ico" style="background:linear-gradient(145deg,'+esc(q.c)+'cc,'+esc(q.c)+')">'+esc(q.mono)+'</span>'+
+        '<span>'+esc(q.name)+'</span></button>';
+    }).join('');
+  }
+  function paintBookmarks(){
+    var list=BrowserApp.bookmarks();
+    if(!list.length){ bmEl.innerHTML='<div class="brw-empty">북마크가 없습니다. 주소창에 주소를 넣고 옆의 별을 누르면 여기에 추가됩니다.</div>'; return; }
+    bmEl.innerHTML='<div class="brw-list">'+list.map(function(b){
+      return '<div class="brw-row">'+
+        '<span class="brw-row-ico">'+ico('star',15)+'</span>'+
+        '<button type="button" class="brw-row-main pressable" data-brw-open="'+esc(b.url)+'"><b class="brw-row-t">'+esc(safeTitle(b.title||BrowserApp.hostOf(b.url)))+'</b><span class="brw-row-u">'+esc(b.url)+'</span></button>'+
+        '<button type="button" class="brw-act pressable" data-brw-del="'+esc(b.url)+'" aria-label="북마크 삭제">'+ico('trash',16)+'</button>'+
+      '</div>';
+    }).join('')+'</div>';
+  }
+  function paintHistory(){
+    var list=BrowserApp.history();
+    if(!list.length){ hisEl.innerHTML='<div class="brw-empty">최근 방문한 주소가 없습니다.</div>'; return; }
+    hisEl.innerHTML='<div class="brw-list">'+list.map(function(h){
+      var on=BrowserApp.isBookmarked(h.url);
+      return '<div class="brw-row">'+
+        '<span class="brw-row-ico">'+ico('globe',15)+'</span>'+
+        '<button type="button" class="brw-row-main pressable" data-brw-open="'+esc(h.url)+'"><b class="brw-row-t">'+esc(safeTitle(h.title||BrowserApp.hostOf(h.url)))+'</b><span class="brw-row-u">'+esc(BrowserApp.hostOf(h.url))+' · '+esc(fmtVisit(h.at))+'</span></button>'+
+        '<button type="button" class="brw-act pressable'+(on?' on':'')+'" data-brw-bm="'+esc(h.url)+'" aria-label="'+(on?'북마크 해제':'북마크 추가')+'">'+ico('star',16)+'</button>'+
+      '</div>';
+    }).join('')+'</div>';
+  }
+  function syncStar(){
+    var r=BrowserApp.resolveInput(input.value);
+    var on=!!(r.url && BrowserApp.isBookmarked(r.url));
+    star.classList.toggle('on', on);
+    star.setAttribute('aria-label', on?'북마크 해제':'북마크 추가');
+  }
+  function paintAll(){ paintBookmarks(); paintHistory(); syncStar(); }
+
+  function go(raw){
+    var r=BrowserApp.resolveInput(raw);
+    if(!r.url){ toast('주소나 검색어를 입력해 주세요'); try{ input.focus(); }catch(e){} return ''; }
+    var via=BrowserApp.open(r.url);
+    if(via==='native') toast(r.kind==='search' ? ('검색: '+String(raw).trim()) : '브라우저로 엽니다');
+    paintAll();
+    return via;
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(InputLock.shielded()) return;
+    Sfx.play('tap'); try{ input.blur(); }catch(err){}
+    go(input.value);
+  });
+  input.addEventListener('input', syncStar);
+  star.addEventListener('click', function(){
+    if(InputLock.shielded()) return;
+    var r=BrowserApp.resolveInput(input.value);
+    if(!r.url){ Sfx.play('err'); toast('주소를 먼저 입력해 주세요'); return; }
+    if(BrowserApp.isBookmarked(r.url)){ BrowserApp.removeBookmark(r.url); Sfx.play('ok'); toast('북마크에서 뺐습니다'); }
+    else { BrowserApp.addBookmark(r.url, BrowserApp.hostOf(r.url)); Sfx.play('ok'); toast('북마크에 추가했습니다'); }
+    paintAll();
+  });
+  quickEl.addEventListener('click', function(e){
+    var b=e.target.closest('[data-brw-quick]'); if(!b || InputLock.shielded()) return;
+    var q=BrowserApp.QUICK[Number(b.getAttribute('data-brw-quick'))]; if(!q) return;
+    Sfx.play('tap'); input.value=q.url; go(q.url);
+  });
+  bmEl.addEventListener('click', function(e){
+    if(InputLock.shielded()) return;
+    var del=e.target.closest('[data-brw-del]');
+    if(del && bmEl.contains(del)){ BrowserApp.removeBookmark(del.getAttribute('data-brw-del')); Sfx.play('ok'); toast('북마크에서 뺐습니다'); paintAll(); return; }
+    var open=e.target.closest('[data-brw-open]');
+    if(open && bmEl.contains(open)){ Sfx.play('tap'); input.value=open.getAttribute('data-brw-open'); go(input.value); }
+  });
+  hisEl.addEventListener('click', function(e){
+    if(InputLock.shielded()) return;
+    var bm=e.target.closest('[data-brw-bm]');
+    if(bm && hisEl.contains(bm)){
+      var u=bm.getAttribute('data-brw-bm');
+      if(BrowserApp.isBookmarked(u)){ BrowserApp.removeBookmark(u); toast('북마크에서 뺐습니다'); }
+      else { BrowserApp.addBookmark(u, BrowserApp.hostOf(u)); toast('북마크에 추가했습니다'); }
+      Sfx.play('ok'); paintAll(); return;
+    }
+    var open=e.target.closest('[data-brw-open]');
+    if(open && hisEl.contains(open)){ Sfx.play('tap'); input.value=open.getAttribute('data-brw-open'); go(input.value); }
+  });
+  clearAll.addEventListener('click', function(){
+    if(InputLock.shielded()) return;
+    if(!BrowserApp.history().length){ toast('지울 방문 기록이 없습니다'); return; }
+    BrowserApp.clearHistory(); Sfx.play('ok'); toast('방문 기록을 모두 지웠습니다'); paintHistory(); syncStar();
+  });
+  note.hidden=BrowserApp.nativeSupported();
+  paintQuick(); paintAll();
+  w.appState={ go:go, input:input };
+  return w.appState;
+}
+
+/* 2.9.0: 당근톡 메시지 속 인터넷 주소 → 앱 안 내장 브라우저 (브리지가 없으면 기존처럼 새 창) */
+document.addEventListener('click', function(e){
+  var a=(e.target && e.target.closest) ? e.target.closest('a.ms-link') : null;
+  if(!a) return;
+  var href=a.getAttribute('href')||'';
+  if(!/^https?:\/\//i.test(href)) return;
+  if(!BrowserApp.nativeSupported()) return;
+  e.preventDefault();
+  try{ CarrotNative.openBrowser(href); }catch(err){}
+}, true);
+
 /* ============================================================
    init
    ============================================================ */
@@ -12893,6 +13257,7 @@ window.CarrotOS={
   openAppsDrawer:openAppsDrawer, closeAppsDrawer:closeAppsDrawer, renderAppsDrawer:renderAppsDrawer,
   openWidgetSheet:openWidgetSheet, homeWidgetCatalog:homeWidgetCatalog, renderCasWidgets:renderCasWidgets,
   CasWidgets:{ defs:casWidgetDefs, active:casActiveWidgetKeys, setActive:casWidgetSetActive },
+  BrowserApp:BrowserApp, setHomeApp:setHomeApp, homeHasApp:homeHasApp,
   V4:V4, v4Tile:v4Tile, v4CalSync:v4CalSync
 };
 
