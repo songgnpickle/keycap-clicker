@@ -880,7 +880,10 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .ms-log{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:8px}
 .ms-bub{max-width:78%;padding:10px 13px;border-radius:18px 18px 18px 6px;background:var(--surface);font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;align-self:flex-start}
 .ms-bub.me{background:var(--accent);color:#fff;border-radius:18px 18px 6px 18px;align-self:flex-end}
-.ms-bub time{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
+.ms-bub time{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right;white-space:nowrap}
+/* 2.8.1: 당근톡 메시지 링크 */
+.ms-link{color:var(--accent);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.ms-bub.me .ms-link{color:#fff}
 .ms-empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13.5px;padding:24px;line-height:1.6}
 .ms-compose{flex:none;display:flex;align-items:flex-end;gap:8px;padding:10px 12px 10px;border-top:1px solid var(--line2);background:var(--surface)}
 .ms-inp{flex:1;min-height:44px;max-height:110px;resize:none;border-radius:22px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;font-size:14px;padding:11px 15px;outline:none;line-height:1.45;user-select:text;-webkit-user-select:text}
@@ -997,7 +1000,7 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .tk .ms-to small{display:block}
 .tk-mark{font-size:11px;color:var(--muted);align-self:flex-end;margin:0 2px 3px;flex:none}
 .tk-row{display:flex;align-items:flex-end;gap:4px}
-.tk-row.me{justify-content:flex-end;align-self:flex-end}
+.tk-row.me{justify-content:flex-end;align-self:stretch}
 .tk-row .ms-bub{align-self:auto}
 /* ---- 2.4: 당근톡 온라인 ---- */
 .tk-hbtns{display:flex;gap:6px;align-items:center}
@@ -1092,6 +1095,27 @@ body.start-open #startMenu{opacity:1;pointer-events:auto;transform:none}
 .call-btn.on{background:#fff;color:#111}
 .call-btn.accept{background:#22c55e;color:#fff}
 .call-btn.hangup{background:#e5484d;color:#fff}
+/* 2.8.1: 당근 콜 영상통화 — 상대 전체 화면 · 우상단 내 화면(PiP) · 5버튼 컨트롤 */
+.call-remote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:block;z-index:0}
+.call-remote[hidden]{display:none}
+.call-layer.video.has-remote .call-bg{display:none}
+.call-layer.video .call-inner,.call-layer.video .call-acts,.call-layer.video .call-pip{z-index:1}
+.call-layer.video.has-remote .call-inner{justify-content:flex-start}
+.call-layer.video.has-remote .call-ava,.call-layer.video.has-remote .call-name,.call-layer.video.has-remote .call-id{display:none}
+.call-layer.video.has-remote .call-state{margin-top:2px;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.call-layer.video.has-remote .call-time{font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.call-pip{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:104px;height:140px;border-radius:16px;overflow:hidden;background:#1b1b21;border:1.5px solid rgba(255,255,255,.22);box-shadow:0 10px 26px rgba(0,0,0,.5);z-index:2}
+.call-pip[hidden]{display:none}
+.call-local{width:100%;height:100%;object-fit:cover;display:block}
+.call-local[hidden]{display:none}
+.call-local.mirror{transform:scaleX(-1)}
+.call-pip-off{position:absolute;inset:0;display:grid;place-items:center;padding:6px;font-size:11.5px;font-weight:600;color:rgba(255,255,255,.72);text-align:center}
+.call-pip-off[hidden]{display:none}
+.call-layer.video{padding-left:14px;padding-right:14px}
+.call-layer.video .call-acts{gap:8px}
+.call-layer.video .call-act{width:64px}
+.call-layer.video .call-btn{width:54px;height:54px}
+.call-layer.video .call-act span{font-size:11px;white-space:nowrap}
 
 /* ============ 2.7.0: 홈 5열 배치 · 앱스 타일 · 앱서랍 ============ */
 @media(max-width:767px){
@@ -1463,9 +1487,9 @@ body.no-anim .rec-state.rec i{animation:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.8.0
+   Carrot OS 2.8.1
    ============================================================ */
-var APP_VERSION='2.8.0';
+var APP_VERSION='2.8.1';
 var APP_BUILD='2027-01-02';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 /* 2.4.4: 초대 문구에 넣는 설치 파일 주소 — USB 열쇠 없이 바로 설치하는 표준(배포)판 APK (화면에는 날것으로 보여 주지 않는다) */
@@ -1638,6 +1662,9 @@ var IC={
   flip:'<path d="M4 12a8 8 0 0 1 13.6-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.6 5.7L4 15.5M4 20v-4.5h4.5"/>',
   speakerOff:'<path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/>',
   phoneOff:'<path d="M3.5 4.5l16 15"/><path d="M6.6 4.6l1.6-.3a1.2 1.2 0 0 1 1.4.8l.8 2.3a1.2 1.2 0 0 1-.4 1.4l-1.4 1a10.6 10.6 0 0 0 4.4 4.4l1-1.4a1.2 1.2 0 0 1 1.4-.4l2.3.8a1.2 1.2 0 0 1 .8 1.4l-.3 1.6a1.6 1.6 0 0 1-1.6 1.2c-3.9-.2-7.5-1.7-10.2-4.4S4.6 8.5 4.4 4.6a1.6 1.6 0 0 1 1.2-1.6"/>',
+  /* 2.8.1: 당근 콜 영상통화 — 비디오 카메라 · 카메라 끄기 */
+  video:'<rect x="3" y="7" width="12.5" height="10" rx="3"/><path d="M15.5 10.5l5.5-3v9l-5.5-3z"/>',
+  videoOff:'<path d="M4 4l16 16"/><path d="M15.5 10.5l5.5-3v9l-3.2-1.7"/><path d="M14.4 7H6a3 3 0 0 0-3 3v4a3 3 0 0 0 3 3h7.2a2.8 2.8 0 0 0 1.8-.7"/>',
   shield:'<path d="M12 3l7 3v5.5c0 4.4-2.9 7.6-7 9.5-4.1-1.9-7-5.1-7-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
   care:'<path d="M3 12h4l2.2-5.5 4 11L15.5 12H21"/>',
   spark:'<path d="M12 3l1.9 5.3L19 10.2l-5.1 1.9L12 17.4l-1.9-5.3L5 10.2l5.1-1.9z"/><path d="M18.5 16.5l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/>',
@@ -3411,7 +3438,7 @@ var FS_DATA={
   '문서':[
     { icon:'seed', name:'메모 패드.cas', kind:'cas', text:CAS_SAMPLE_MEMO_TEXT },
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.8.0 — 사용설명서\n\n'+
+'Carrot OS 2.8.1 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -3435,6 +3462,7 @@ var FS_DATA={
 '21. [녹음]은 마이크로 소리를 녹음해 파형과 함께 저장하고, 목록에서 재생 · 일시정지 · 이름 변경 · 내보내기 · 삭제를 할 수 있습니다.\n\n'+
 '22. 홈 화면 빈 공간을 길게 누르거나 [설정 → 홈 화면 → 위젯 추가]를 누르면 위젯을 홈에 추가하거나 뺄 수 있습니다. 위젯 정보가 들어 있는 앱만 목록에 표시됩니다. .cas 앱은 파일 안에 widget(또는 widgets) 항목에 id · title · size(small/medium/wide) · html을 적으면 위젯을 만들 수 있고, html은 다른 .cas 앱처럼 sandbox="allow-scripts"로 실행됩니다.\n\n'+
 '23. 새 버전이 나오면 소프트웨어 업데이트 알림이 옵니다. 알림을 누르면 바로 [설정 → 소프트웨어 업데이트] 화면이 열리고 새 버전을 확인합니다. 앱을 쓰는 중에 알림이 오면 설정의 소프트웨어 업데이트 항목에 표시가 붙습니다.\n\n'+
+'24. [당근톡] 대화방 위의 카메라 버튼을 누르면 상대에게 영상통화(당근 콜)를 겁니다. 상대가 받으면 서로의 화면이 보이고 오른쪽 위 작은 창에 내 화면이 나옵니다. 마이크 음소거 · 카메라 끄기/켜기 · 전/후면 전환 · 스피커 · 끊기를 쓸 수 있고, 영상통화를 받을 때 [음성으로 받기]를 누르면 카메라 없이 음성으로 받습니다. 대화 속의 인터넷 주소(https://…)는 눌러서 열 수 있습니다.\n\n'+
 '— Carrot OS'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
@@ -6267,6 +6295,9 @@ var CloudCall={
   peer:{uid:'',username:'',displayName:''},
   pc:null, localStream:null, remoteStream:null, audioEl:null, root:null,
   muted:false, speakerOn:false,
+  /* 2.8.1: 영상통화 상태 */
+  callType:'audio', cameraFacing:'user', camOff:false, remoteCamOff:false,
+  localVideoEl:null, remoteVideoEl:null, pipEl:null, _flipBusy:false,
   _tok:0, _pollBusy:false, _candBusy:false, _micWaiters:[], _micOnce:null,
   timers:{ poll:0, cand:0, dur:0, ringto:0, connto:0, ui:0, vib:0 },
   startedAt:0, seenCands:{}, pendingRemote:[],
@@ -6293,6 +6324,7 @@ var CloudCall={
   callAudio:function(mode){
     try{ if(this.hasFn('setCallAudioMode')) CarrotNative.setCallAudioMode(mode==='call'?'call':'normal'); }catch(e){}
   },
+  bv:function(v){ return CloudTalk.bv(v); },
 
   /* ---------- 마이크 권한 ---------- */
   ensureMic:function(){
@@ -6316,9 +6348,28 @@ var CloudCall={
     var ws=this._micWaiters||[]; this._micWaiters=[];
     ws.forEach(function(fn){ try{ fn(!!granted); }catch(e){} });
   },
-  openStream:async function(){
+  openStream:async function(video){
     if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw new Error('unsupported');
-    return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    var audioC={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+    if(!video) return await navigator.mediaDevices.getUserMedia({audio:audioC,video:false});
+    /* 2.8.1: 영상통화 — 보급형 폰에서도 안 끊기게 480p 24fps 기본, 실패하면 제약을 차례로 완화 */
+    var facing=(this.cameraFacing==='environment') ? 'environment' : 'user';
+    var tries=[
+      {audio:audioC, video:{facingMode:{ideal:facing}, width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:24, max:30}}},
+      {audio:audioC, video:{facingMode:{ideal:facing}, width:{ideal:640}, height:{ideal:480}}},
+      {audio:audioC, video:{facingMode:{ideal:facing}}},
+      {audio:audioC, video:true}
+    ];
+    var lastErr=null;
+    for(var i=0;i<tries.length;i++){
+      try{ return await navigator.mediaDevices.getUserMedia(tries[i]); }
+      catch(e){
+        lastErr=e;
+        var n=(e && e.name)||'';
+        if(n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError'||n==='NotFoundError'||n==='DevicesNotFoundError'||n==='NotReadableError'||n==='TrackStartError') break;
+      }
+    }
+    throw lastErr || new Error('video-unavailable');
   },
 
   /* ---------- WebRTC 연결 ---------- */
@@ -6328,11 +6379,11 @@ var CloudCall={
     pc.onconnectionstatechange=function(){ self.onConnState(); };
     pc.ontrack=function(ev){
       try{
-        if(ev && ev.streams && ev.streams[0]){ self.attachRemote(ev.streams[0]); }
-        else if(ev && ev.track && self.audioEl){
-          if(!self.audioEl.srcObject) self.audioEl.srcObject=new MediaStream();
-          try{ self.audioEl.srcObject.addTrack(ev.track); }catch(e){}
-          var p=self.audioEl.play(); if(p && p.catch) p.catch(function(){});
+        if(ev && ev.streams && ev.streams[0]){ self.attachRemote(ev.streams[0]); return; }
+        if(ev && ev.track){
+          var st=new MediaStream();
+          try{ st.addTrack(ev.track); }catch(e){}
+          self.attachRemote(st);
         }
       }catch(e){}
     };
@@ -6345,7 +6396,57 @@ var CloudCall={
         this.audioEl.srcObject=stream;
         var p=this.audioEl.play(); if(p && p.catch) p.catch(function(){});
       }
+      /* 2.8.1: 영상통화 — 원격 <video>는 소리 없이(muted) 화면만 보여 준다 */
+      if(this.remoteVideoEl && stream && this.callType==='video'){
+        this.remoteVideoEl.srcObject=stream;
+        var pv=this.remoteVideoEl.play(); if(pv && pv.catch) pv.catch(function(){});
+      }
     }catch(e){}
+    this.renderMedia();
+  },
+  /* 2.8.1: 영상통화 화면 도우미 — 살아 있는 비디오 트랙 확인, 원격/내 화면 전환 */
+  hasVideoTrack:function(stream){
+    try{
+      if(!stream || !stream.getVideoTracks) return false;
+      var vs=stream.getVideoTracks();
+      for(var i=0;i<vs.length;i++){ if(vs[i] && vs[i].readyState==='live') return true; }
+    }catch(e){}
+    return false;
+  },
+  renderMedia:function(){
+    if(!this.root) return;
+    var el=this.root;
+    var isVid=(this.callType==='video');
+    el.classList.toggle('video', isVid);
+    var activeVideo=isVid && (this.state==='outgoing'||this.state==='connecting'||this.state==='incall');
+    var showRemote=activeVideo && this.state!=='outgoing' && this.hasVideoTrack(this.remoteStream) && !this.remoteCamOff;
+    el.classList.toggle('has-remote', !!showRemote);
+    try{ if(this.remoteVideoEl) this.remoteVideoEl.hidden=!showRemote; }catch(e){}
+    var hasLocal=activeVideo && this.hasVideoTrack(this.localStream);
+    if(this.pipEl) this.pipEl.hidden=!hasLocal;
+    try{
+      if(this.localVideoEl){
+        if(hasLocal && this.localVideoEl.srcObject!==this.localStream){
+          this.localVideoEl.srcObject=this.localStream;
+          var p=this.localVideoEl.play(); if(p && p.catch) p.catch(function(){});
+        }
+        if(!hasLocal) this.localVideoEl.srcObject=null;
+        this.localVideoEl.hidden=!!this.camOff;
+        this.localVideoEl.classList.toggle('mirror', this.cameraFacing==='user');
+      }
+    }catch(e){}
+    var off=this.root.querySelector('#callPipOff'); if(off) off.hidden=!this.camOff;
+  },
+  bindLocalVideo:function(){
+    try{
+      if(this.localVideoEl && this.callType==='video' && this.localStream && this.hasVideoTrack(this.localStream)){
+        if(this.localVideoEl.srcObject!==this.localStream){
+          this.localVideoEl.srcObject=this.localStream;
+          var p=this.localVideoEl.play(); if(p && p.catch) p.catch(function(){});
+        }
+      }
+    }catch(e){}
+    this.renderMedia();
   },
   onConnState:function(){
     var pc=this.pc; if(!pc) return;
@@ -6425,6 +6526,11 @@ var CloudCall={
   onCallDoc:async function(d){
     if(!d || this.state==='idle' || d.id!==this.callId) return;
     var st=String(d.status||'');
+    /* 2.8.1: 영상통화 중 상대의 카메라 꺼짐 표시 */
+    if(this.callType==='video' && (this.state==='connecting' || this.state==='incall')){
+      var vOff=!!d.videoOff;
+      if(vOff!==this.remoteCamOff){ this.remoteCamOff=vOff; this.renderState(); }
+    }
     if(this.role==='caller'){
       if(this.state==='outgoing'){
         if(st==='accepted'){ await this.onAccepted(d); return; }
@@ -6482,28 +6588,55 @@ var CloudCall={
   },
 
   /* ---------- 발신 ---------- */
-  startCall:async function(peer){
+  startCall:async function(peer, opts){
     var s=CloudAuth.session();
     if(!s){ Sfx.play('err'); toast('온라인 계정에 로그인해 주세요'); return false; }
     if(!peer || !peer.uid){ Sfx.play('err'); toast('상대를 찾을 수 없습니다'); return false; }
     if(String(peer.uid)===String(s.uid)){ toast('자기 자신에게는 전화를 걸 수 없습니다'); return false; }
     if(this.state!=='idle'){ toast('이미 통화 중입니다'); return false; }
     if(navigator.onLine===false){ Sfx.play('err'); toast('인터넷에 연결되어 있지 않습니다'); return false; }
+    var wantVideo=!!(opts && opts.callType==='video');
     var tok=++this._tok;
     this.state='outgoing'; this.role='caller'; this.callId=''; this.callDoc=null;
     this.peer={uid:String(peer.uid), username:String(peer.username||''), displayName:String(peer.displayName||peer.username||'친구')};
     this.muted=false; this.speakerOn=false; this.seenCands={}; this.pendingRemote=[]; this.callDoc=null;
+    /* 2.8.1: 통화 종류 — 옵션이 없으면 기존처럼 음성 통화 */
+    this.callType=wantVideo?'video':'audio'; this.cameraFacing='user'; this.camOff=false; this.remoteCamOff=false;
     this.showUI();
     this.startRingback();   /* 2.8.0: 발신 중 연결음(링백 톤) */
     try{ Sfx.play('tap'); }catch(e){}
     var ok=await this.ensureMic();
     if(tok!==this._tok || this.state!=='outgoing') return false;
     if(!ok){ this.endCall('마이크 권한을 허용해 주세요.'); return false; }
-    var stream;
-    try{ stream=await this.openStream(); }
-    catch(e){ if(tok===this._tok) this.endCall('마이크를 사용할 수 없습니다.'); return false; }
+    /* 2.8.1: 영상통화 — 카메라 권한 확인. 카메라만 막히면 음성 통화로 자연스럽게 전환 */
+    if(this.callType==='video'){
+      var camOk=true;
+      try{ if(typeof MediaPerm!=='undefined' && MediaPerm.ensureCam) camOk=await MediaPerm.ensureCam(); }catch(e){ camOk=true; }
+      if(tok!==this._tok || this.state!=='outgoing') return false;
+      if(!camOk){
+        this.callType='audio';
+        this.renderState(); this.renderActs(); this.renderMedia();
+        toast('카메라 권한이 없어 음성 통화로 연결합니다');
+      }
+    }
+    var stream=null;
+    if(this.callType==='video'){
+      try{ stream=await this.openStream(true); }
+      catch(e){
+        try{ stream=await this.openStream(false); }catch(e2){ stream=null; }
+        if(tok!==this._tok || this.state!=='outgoing'){ if(stream){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e3){} } return false; }
+        if(!stream){ this.endCall('마이크를 사용할 수 없습니다.'); return false; }
+        this.callType='audio';
+        this.renderState(); this.renderActs(); this.renderMedia();
+        toast('카메라를 켜지 못해 음성 통화로 연결합니다');
+      }
+    } else {
+      try{ stream=await this.openStream(false); }
+      catch(e){ if(tok===this._tok) this.endCall('마이크를 사용할 수 없습니다.'); return false; }
+    }
     if(tok!==this._tok || this.state!=='outgoing'){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} return false; }
     this.localStream=stream;
+    this.bindLocalVideo();
     try{
       var pc=this.newPC(); this.pc=pc;
       var self=this;
@@ -6515,7 +6648,7 @@ var CloudCall={
         self.addCandidate(self.callId,'callerCandidates',c);
       };
       stream.getTracks().forEach(function(t){ pc.addTrack(t, stream); });
-      var offer=await pc.createOffer({offerToReceiveAudio:true});
+      var offer=await pc.createOffer({offerToReceiveAudio:true, offerToReceiveVideo:this.callType==='video'});
       await pc.setLocalDescription(offer);
       var sdp=String((pc.localDescription && pc.localDescription.sdp) || offer.sdp || '');
       var callId='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -6523,6 +6656,7 @@ var CloudCall={
         callerId:this.sv(s.uid), calleeId:this.sv(this.peer.uid),
         callerName:this.sv(s.displayName||s.username||''), calleeName:this.sv(this.peer.displayName||''),
         status:this.sv('ringing'),
+        callType:this.sv(this.callType),
         offer:this.sdpMap('offer', sdp),
         createdAt:this.tv(new Date())
       });
@@ -6535,7 +6669,7 @@ var CloudCall={
       for(var i=0;i<candQ.length;i++) this.addCandidate(callId,'callerCandidates',candQ[i]);
       /* 2.6 (M4): 상대 기기에 수신 전화 푸시 — Worker URL 미설정이면 조용히 건너뜀 */
       try{ if(typeof Push!=='undefined') Push.sendCall(this.peer.uid, callId); }catch(e){}
-      this.renderState();
+      this.renderState(); this.renderMedia(); this.renderActs();
       this.startCallPoll();
       this.timers.ringto=setTimeout(function(){ self.onRingTimeout(); }, this.RING_TIMEOUT_MS);
       return true;
@@ -6548,6 +6682,8 @@ var CloudCall={
   },
   onAccepted:async function(d){
     if(this.state!=='outgoing' || !this.pc) return;
+    /* 2.8.1: 상대가 음성으로 받으면 영상통화 → 음성 통화로 전환 */
+    if(this.callType==='video' && String((d && d.callType)||'audio')==='audio') this.downgradeToAudio();
     this.state='connecting';
     this.stopRingback();   /* 2.8.0: 상대가 받으면 연결음 즉시 정지 */
     this.renderState();
@@ -6559,6 +6695,7 @@ var CloudCall={
     this.flushRemote();
     this.startCandPoll();
     this.armConnectTimeout();
+    this.renderMedia();
   },
 
   /* ---------- 수신 ---------- */
@@ -6567,10 +6704,13 @@ var CloudCall={
     this.state='incoming'; this.role='callee'; this.callId=d.id; this.callDoc=d;
     this.peer={uid:String(d.callerId||''), username:'', displayName:String(d.callerName||'친구')};
     this.muted=false; this.speakerOn=false; this.seenCands={}; this.pendingRemote=[];
+    /* 2.8.1: 예전(2.8.0) 발신 문서에는 callType이 없으므로 없으면 음성 통화로 본다 */
+    this.callType=(String(d.callType||'audio')==='video')?'video':'audio';
+    this.cameraFacing='user'; this.camOff=false; this.remoteCamOff=false;
     ++this._tok;
     this.showUI();
     this.startRing();
-    try{ if(typeof Notif!=='undefined') Notif.show('당근 콜', String(d.callerName||'친구')+'님의 음성 통화', 'call_'+d.id); }catch(e){}
+    try{ if(typeof Notif!=='undefined') Notif.show('당근 콜', String(d.callerName||'친구')+'님의 '+(this.callType==='video'?'영상 통화':'음성 통화'), 'call_'+d.id); }catch(e){}
     var self=this;
     (async function(){
       try{
@@ -6589,19 +6729,41 @@ var CloudCall={
       if(self.state==='incoming') self.endCall('부재중 전화가 왔습니다.');
     }, this.RING_TIMEOUT_MS+1000);
   },
-  accept:async function(){
+  accept:async function(asAudio){
     if(this.state!=='incoming' || !this.callId) return;
     var tok=++this._tok, callId=this.callId;
+    var wasVideo=(this.callType==='video');
     this.stopRing();
     try{ Sfx.play('tap'); }catch(e){}
     var ok=await this.ensureMic();
     if(tok!==this._tok || this.state!=='incoming') return;
     if(!ok){ toast('마이크 권한을 허용해 주세요.'); this.startRing(); return; }
-    var stream;
-    try{ stream=await this.openStream(); }
-    catch(e){ if(tok===this._tok){ toast('마이크를 사용할 수 없습니다.'); this.startRing(); } return; }
+    /* 2.8.1: 영상통화 받기 — asAudio면 카메라 없이 음성으로, 카메라 권한이 없어도 음성으로 받는다 */
+    var vid=wasVideo && !asAudio;
+    if(vid){
+      var camOk=true;
+      try{ if(typeof MediaPerm!=='undefined' && MediaPerm.ensureCam) camOk=await MediaPerm.ensureCam(); }catch(e){ camOk=true; }
+      if(tok!==this._tok || this.state!=='incoming') return;
+      if(!camOk){ vid=false; toast('카메라 권한이 없어 음성 통화로 받습니다'); }
+    }
+    var stream=null;
+    if(vid){
+      try{ stream=await this.openStream(true); }
+      catch(e){
+        try{ stream=await this.openStream(false); }catch(e2){ stream=null; }
+        if(tok!==this._tok || this.state!=='incoming'){ if(stream){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e3){} } return; }
+        if(!stream){ toast('마이크를 사용할 수 없습니다'); this.startRing(); return; }
+        vid=false; toast('카메라를 켜지 못해 음성 통화로 받습니다');
+      }
+    } else {
+      try{ stream=await this.openStream(false); }
+      catch(e){ if(tok===this._tok){ toast('마이크를 사용할 수 없습니다'); this.startRing(); } return; }
+    }
     if(tok!==this._tok || this.state!=='incoming'){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} return; }
     this.localStream=stream;
+    var localVideo=!!(vid && this.hasVideoTrack(stream));
+    if(wasVideo && !localVideo){ this.callType='audio'; }
+    this.bindLocalVideo();
     var g=await this.getCall(callId);
     if(tok!==this._tok || this.state!=='incoming') return;
     if(!g.ok || !g.json || !g.json.fields){ this.endCall('통화 정보를 불러오지 못했습니다.'); return; }
@@ -6621,15 +6783,29 @@ var CloudCall={
       stream.getTracks().forEach(function(t){ pc.addTrack(t, stream); });
       var offer=d.offer||{};
       await pc.setRemoteDescription({type:'offer', sdp:String(offer.sdp||'')});
+      if(!localVideo){
+        /* 2.8.1: 음성으로 받기 — 영상 m-line을 꺼서 양쪽 모두 영상 없이 통화 */
+        try{
+          pc.getTransceivers().forEach(function(tr){
+            try{
+              if(tr.receiver && tr.receiver.track && tr.receiver.track.kind==='video') tr.direction='inactive';
+            }catch(e){}
+          });
+        }catch(e){}
+      }
       var ans=await pc.createAnswer();
       await pc.setLocalDescription(ans);
       var sdp=String((pc.localDescription && pc.localDescription.sdp) || ans.sdp || '');
-      var pr=await this.patchCall(callId, {status:this.sv('accepted'), answer:this.sdpMap('answer', sdp), acceptedAt:this.tv(new Date())}, ['status','answer','acceptedAt']);
+      var fields={status:this.sv('accepted'), answer:this.sdpMap('answer', sdp), acceptedAt:this.tv(new Date())};
+      var mask=['status','answer','acceptedAt'];
+      if(wasVideo && !localVideo){ fields.callType=this.sv('audio'); mask.push('callType'); }
+      var pr=await this.patchCall(callId, fields, mask);
       if(tok!==this._tok || (this.state!=='connecting' && this.state!=='incall')) return;
       if(!pr.ok){ this.endCall('통화를 연결하지 못했습니다.'); return; }
       this.flushRemote();
       this.startCandPoll();
       this.armConnectTimeout();
+      this.renderMedia();
     }catch(e){ if(tok===this._tok) this.endCall('통화를 연결하지 못했습니다.'); }
   },
   reject:function(){
@@ -6667,6 +6843,9 @@ var CloudCall={
     try{ if(this.pc){ this.pc.onicecandidate=null; this.pc.onconnectionstatechange=null; this.pc.ontrack=null; try{ this.pc.close(); }catch(e){} } }catch(e){}
     this.pc=null;
     try{ if(this.localStream){ this.localStream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); } }catch(e){}
+    /* 2.8.1: 영상통화 — 로컬·원격 비디오와 <video> 연결을 모두 해제 */
+    try{ if(this.localVideoEl){ this.localVideoEl.pause(); this.localVideoEl.srcObject=null; } }catch(e){}
+    try{ if(this.remoteVideoEl){ this.remoteVideoEl.pause(); this.remoteVideoEl.srcObject=null; } }catch(e){}
     this.localStream=null; this.remoteStream=null;
     try{ if(this.audioEl){ this.audioEl.pause(); this.audioEl.srcObject=null; } }catch(e){}
     this.callAudio('normal');
@@ -6674,6 +6853,10 @@ var CloudCall={
     /* 2.6 (M4): 수신 전화 알림으로 USB 없이 열린 예외 모드 해제 */
     try{ if(this.hasFn('clearCallException')) CarrotNative.clearCallException(); }catch(e){}
     this.seenCands={}; this.pendingRemote=[]; this._pollBusy=false; this._candBusy=false;
+    /* 2.8.1: 영상통화 상태·화면 초기화 */
+    this.callType='audio'; this.camOff=false; this.remoteCamOff=false; this.cameraFacing='user'; this._flipBusy=false;
+    if(this.root) this.root.classList.remove('video','has-remote');
+    if(this.pipEl) this.pipEl.hidden=true;
   },
   endCall:function(msg){
     var wasActive=this.state!=='idle';
@@ -6681,6 +6864,7 @@ var CloudCall={
     this.cleanup();
     this.state='idle';
     this.callId=''; this.callDoc=null;
+    this.renderMedia();
     if(wasActive && msg) this.showResult(msg);
     else if(!msg) this.hideUI();
     return true;
@@ -6765,6 +6949,7 @@ var CloudCall={
     var el=document.createElement('div');
     el.className='call-layer'; el.id='callLayer'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','당근 콜');
     el.innerHTML='<div class="call-bg"></div>'+
+      '<video class="call-remote" id="callRemoteVideo" autoplay playsinline muted hidden></video>'+
       '<div class="call-inner">'+
         '<div class="call-ava" id="callAva"></div>'+
         '<div class="call-name" id="callName"></div>'+
@@ -6772,10 +6957,17 @@ var CloudCall={
         '<div class="call-state" id="callState"></div>'+
         '<div class="call-time" id="callTime" hidden>00:00</div>'+
       '</div>'+
+      '<div class="call-pip" id="callPip" hidden>'+
+        '<video class="call-local" id="callLocalVideo" autoplay playsinline muted></video>'+
+        '<div class="call-pip-off" id="callPipOff" hidden>카메라 꺼짐</div>'+
+      '</div>'+
       '<div class="call-acts" id="callActs"></div>'+
       '<audio id="callAudio" autoplay playsinline></audio>';
     document.body.appendChild(el);
     this.root=el; this.audioEl=el.querySelector('#callAudio');
+    this.remoteVideoEl=el.querySelector('#callRemoteVideo');
+    this.localVideoEl=el.querySelector('#callLocalVideo');
+    this.pipEl=el.querySelector('#callPip');
     var self=this;
     el.addEventListener('click', function(ev){
       var b=ev.target && ev.target.closest ? ev.target.closest('[data-callact]') : null;
@@ -6783,10 +6975,13 @@ var CloudCall={
       if(InputLock.shielded()) return;
       var act=b.getAttribute('data-callact');
       if(act==='accept') self.accept();
+      else if(act==='acceptAudio') self.accept(true);
       else if(act==='reject') self.reject();
       else if(act==='hangup') self.hangup();
       else if(act==='mute') self.toggleMute();
       else if(act==='speaker') self.toggleSpeaker();
+      else if(act==='cam') self.toggleCam();
+      else if(act==='flip') self.flipCamera();
     });
     return el;
   },
@@ -6794,7 +6989,7 @@ var CloudCall={
     var el=this.ensureUI();
     this.stopTimer('ui');
     el.hidden=false;
-    this.renderPeer(); this.renderState(); this.renderActs();
+    this.renderPeer(); this.renderState(); this.renderActs(); this.renderMedia();
   },
   hideUI:function(){ if(this.root) this.root.hidden=true; },
   showResult:function(msg){
@@ -6820,24 +7015,105 @@ var CloudCall={
   renderState:function(){
     if(!this.root) return;
     var tm=this.root.querySelector('#callTime');
-    if(this.state==='incoming'){ this.setStateText('수신 통화'); if(tm) tm.hidden=true; }
-    else if(this.state==='connecting'){ this.setStateText('연결 중…'); if(tm) tm.hidden=true; }
+    var vid=(this.callType==='video');
+    if(this.state==='incoming'){ this.setStateText(vid?'영상통화 수신 중':'수신 통화'); if(tm) tm.hidden=true; }
+    else if(this.state==='connecting'){ this.setStateText(vid?'영상 통화 연결 중…':'연결 중…'); if(tm) tm.hidden=true; }
     else if(this.state==='outgoing'){ this.setStateText('연결 중…'); if(tm) tm.hidden=true; }
-    else if(this.state==='incall'){ this.setStateText('통화 중'); if(tm) tm.hidden=false; }
+    else if(this.state==='incall'){ this.setStateText(vid?(this.remoteCamOff?'상대방 카메라가 꺼져 있습니다':'영상 통화 중'):'통화 중'); if(tm) tm.hidden=false; }
+    this.renderMedia();
   },
   renderActs:function(){
     if(!this.root) return;
     var box=this.root.querySelector('#callActs'); if(!box) return;
+    var vid=(this.callType==='video');
     if(this.state==='incoming'){
+      if(vid){
+        box.innerHTML=
+          '<div class="call-act"><button type="button" class="call-btn hangup pressable" id="callReject" data-callact="reject" aria-label="거절">'+ico('phoneOff',26)+'</button><span>거절</span></div>'+
+          '<div class="call-act"><button type="button" class="call-btn pressable" id="callAcceptAudio" data-callact="acceptAudio" aria-label="음성으로 받기">'+ico('phone',24)+'</button><span>음성으로 받기</span></div>'+
+          '<div class="call-act"><button type="button" class="call-btn accept pressable" id="callAccept" data-callact="accept" aria-label="받기">'+ico('video',26)+'</button><span>받기</span></div>';
+      } else {
+        box.innerHTML=
+          '<div class="call-act"><button type="button" class="call-btn hangup pressable" id="callReject" data-callact="reject" aria-label="거절">'+ico('phoneOff',26)+'</button><span>거절</span></div>'+
+          '<div class="call-act"><button type="button" class="call-btn accept pressable" id="callAccept" data-callact="accept" aria-label="받기">'+ico('phone',26)+'</button><span>받기</span></div>';
+      }
+      return;
+    }
+    if(vid){
       box.innerHTML=
-        '<div class="call-act"><button type="button" class="call-btn hangup pressable" id="callReject" data-callact="reject" aria-label="거절">'+ico('phoneOff',26)+'</button><span>거절</span></div>'+
-        '<div class="call-act"><button type="button" class="call-btn accept pressable" id="callAccept" data-callact="accept" aria-label="받기">'+ico('phone',26)+'</button><span>받기</span></div>';
+        '<div class="call-act"><button type="button" class="call-btn'+(this.muted?' on':'')+'" id="callMute" data-callact="mute" aria-label="음소거" aria-pressed="'+(this.muted?'true':'false')+'">'+ico(this.muted?'micOff':'mic',24)+'</button><span>음소거</span></div>'+
+        '<div class="call-act"><button type="button" class="call-btn'+(this.camOff?' on':'')+'" id="callCam" data-callact="cam" aria-label="'+(this.camOff?'카메라 켜기':'카메라 끄기')+'" aria-pressed="'+(this.camOff?'true':'false')+'">'+ico(this.camOff?'videoOff':'video',24)+'</button><span>'+(this.camOff?'카메라 켜기':'카메라 끄기')+'</span></div>'+
+        '<div class="call-act"><button type="button" class="call-btn" id="callFlip" data-callact="flip" aria-label="전후면 카메라 전환">'+ico('flip',24)+'</button><span>전환</span></div>'+
+        '<div class="call-act"><button type="button" class="call-btn'+(this.speakerOn?' on':'')+'" id="callSpeaker" data-callact="speaker" aria-label="스피커" aria-pressed="'+(this.speakerOn?'true':'false')+'">'+ico(this.speakerOn?'speaker':'speakerOff',24)+'</button><span>스피커</span></div>'+
+        '<div class="call-act"><button type="button" class="call-btn hangup pressable" id="callHangup" data-callact="hangup" aria-label="끊기">'+ico('phoneOff',26)+'</button><span>끊기</span></div>';
       return;
     }
     box.innerHTML=
       '<div class="call-act"><button type="button" class="call-btn'+(this.muted?' on':'')+'" id="callMute" data-callact="mute" aria-label="음소거" aria-pressed="'+(this.muted?'true':'false')+'">'+ico(this.muted?'micOff':'mic',24)+'</button><span>음소거</span></div>'+
       '<div class="call-act"><button type="button" class="call-btn'+(this.speakerOn?' on':'')+'" id="callSpeaker" data-callact="speaker" aria-label="스피커" aria-pressed="'+(this.speakerOn?'true':'false')+'">'+ico(this.speakerOn?'speaker':'speakerOff',24)+'</button><span>스피커</span></div>'+
       '<div class="call-act"><button type="button" class="call-btn hangup pressable" id="callHangup" data-callact="hangup" aria-label="끊기">'+ico('phoneOff',26)+'</button><span>끊기</span></div>';
+  },
+  /* 2.8.1: 영상통화 — 카메라 끄기/켜기 · 전/후면 전환 · 음성 통화로 전환 */
+  toggleCam:function(){
+    if(this.state==='idle' || this.callType!=='video') return;
+    var vt=null; try{ vt=this.localStream && this.localStream.getVideoTracks()[0]; }catch(e){}
+    if(!vt){ toast('카메라를 사용할 수 없습니다'); return; }
+    this.camOff=!this.camOff;
+    try{ vt.enabled=!this.camOff; }catch(e){}
+    try{ Sfx.play('tap'); }catch(e){}
+    if(this.callId && (this.state==='connecting' || this.state==='incall')){
+      try{ this.patchCall(this.callId, {videoOff:this.bv(this.camOff)}, ['videoOff']); }catch(e){}
+    }
+    this.renderActs(); this.renderMedia();
+  },
+  flipCamera:async function(){
+    if(this.state==='idle' || this.callType!=='video' || this._flipBusy) return;
+    var oldTrack=null; try{ oldTrack=this.localStream && this.localStream.getVideoTracks()[0]; }catch(e){}
+    if(!oldTrack){ toast('카메라를 사용할 수 없습니다'); return; }
+    this._flipBusy=true;
+    var next=(this.cameraFacing==='user') ? 'environment' : 'user';
+    try{ Sfx.play('tap'); }catch(e){}
+    var fresh=null;
+    try{
+      fresh=await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:next}, width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:24, max:30}}});
+    }catch(e){
+      try{ fresh=await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:next}}}); }catch(e2){ fresh=null; }
+    }
+    if(!fresh || !fresh.getVideoTracks().length || this.state==='idle'){
+      try{ if(fresh) fresh.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); }catch(e){}
+      if(this.state!=='idle') toast('카메라를 전환하지 못했습니다');
+      this._flipBusy=false; return;
+    }
+    var nt=fresh.getVideoTracks()[0];
+    try{ nt.enabled=!this.camOff; }catch(e){}
+    try{
+      if(this.pc && this.pc.getSenders){
+        var sender=null;
+        this.pc.getSenders().forEach(function(sn){ if(!sender && sn.track && sn.track.kind==='video') sender=sn; });
+        if(sender && typeof sender.replaceTrack==='function') await sender.replaceTrack(nt);
+      }
+    }catch(e){}
+    try{ if(this.localStream){ try{ this.localStream.removeTrack(oldTrack); }catch(e){} this.localStream.addTrack(nt); } }catch(e){}
+    try{ oldTrack.stop(); }catch(e){}
+    this.cameraFacing=next;
+    try{
+      if(this.localVideoEl){ this.localVideoEl.srcObject=null; this.localVideoEl.srcObject=this.localStream; var p=this.localVideoEl.play(); if(p && p.catch) p.catch(function(){}); }
+    }catch(e){}
+    this.renderMedia();
+    this._flipBusy=false;
+  },
+  downgradeToAudio:function(){
+    this.callType='audio'; this.camOff=false; this.remoteCamOff=false;
+    try{
+      if(this.localStream){
+        var ls=this.localStream;
+        ls.getVideoTracks().slice().forEach(function(t){ try{ ls.removeTrack(t); }catch(e){} try{ t.stop(); }catch(e){} });
+      }
+    }catch(e){}
+    try{ if(this.localVideoEl){ this.localVideoEl.pause(); this.localVideoEl.srcObject=null; } }catch(e){}
+    try{ if(this.remoteVideoEl){ this.remoteVideoEl.pause(); this.remoteVideoEl.srcObject=null; } }catch(e){}
+    if(this.pipEl) this.pipEl.hidden=true;
+    this.renderState(); this.renderActs(); this.renderMedia();
   },
   toggleMute:function(){
     if(this.state==='idle') return;
@@ -7174,6 +7450,26 @@ window.__carrotPushOpen=function(ev){
   try{ if(typeof Push!=='undefined') Push.openFromIntent(ev||{}); }catch(e){}
 };
 
+/* 2.8.1: 당근톡 메시지 — 먼저 esc로 안전하게 바꾸고 http/https 주소만 링크로 만든다 (javascript: 등 금지) */
+function talkLinkify(text){
+  var s=String(text==null?'':text);
+  var re=/https?:\/\/[^\s<>"']+/gi;
+  var out='', last=0, m;
+  while((m=re.exec(s))){
+    out+=esc(s.slice(last, m.index));
+    var raw=m[0], url=raw, tail='';
+    var tm=/[.,!?;:)\]}]+$/.exec(url);
+    if(tm){ tail=tm[0]; url=url.slice(0, url.length-tail.length); }
+    if(/^https?:\/\/[^\s]+$/i.test(url) && url.length>8){
+      out+='<a class="ms-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>'+esc(tail);
+    } else {
+      out+=esc(raw);
+    }
+    last=m.index+raw.length;
+  }
+  out+=esc(s.slice(last));
+  return out;
+}
 function mountTalk(body, w){
   var inst={ alive:true, timer:0, view:'list', curChatId:null };
   var root=null, pollBusy=false;
@@ -7307,14 +7603,15 @@ function mountTalk(body, w){
     msgs.forEach(function(m,i){ if(s && m.senderId===s.uid) lastMine=i; });
     msgs.forEach(function(m,i){
       var mine=s && m.senderId===s.uid;
-      log+= mine ? '<div class="tk-row me">'+(i===lastMine && peerUn>0 ? '<span class="tk-mark">1</span>' : '')+'<div class="ms-bub me">'+esc(m.text)+'<time>'+esc(fmtTime(m.at))+'</time></div></div>'
-                 : '<div class="tk-row"><div class="ms-bub">'+esc(m.text)+'<time>'+esc(fmtTime(m.at))+'</time></div></div>';
+      log+= mine ? '<div class="tk-row me">'+(i===lastMine && peerUn>0 ? '<span class="tk-mark">1</span>' : '')+'<div class="ms-bub me">'+talkLinkify(m.text)+'<time>'+esc(fmtTime(m.at))+'</time></div></div>'
+                 : '<div class="tk-row"><div class="ms-bub">'+talkLinkify(m.text)+'<time>'+esc(fmtTime(m.at))+'</time></div></div>';
     });
     chatEl.innerHTML='<div class="ms-chead">'+
         '<button type="button" class="ms-back pressable" id="tkBack" aria-label="목록">'+ico('back',20)+'</button>'+
         '<span class="tk-chead-ava" style="background:'+paletteFor(peer.uid)+'">'+esc(initial(peer.displayName))+'</span>'+
         '<div class="ms-to">'+esc(peer.displayName)+(peer.username?('<small>@'+esc(peer.username)+'</small>'):'')+'</div>'+
         '<button type="button" class="tk-call pressable" id="tkCall" aria-label="음성 통화" title="음성 통화">'+ico('phone',20)+'</button>'+
+        '<button type="button" class="tk-call pressable" id="tkVideoCall" aria-label="영상 통화" title="영상 통화">'+ico('video',20)+'</button>'+
       '</div>'+
       '<div class="ms-log" id="tkLog">'+(log||'<div class="ms-empty">첫 메시지를 보내 보세요.</div>')+'</div>'+
       '<div class="ms-compose"><textarea class="ms-inp" id="tkText" rows="1" placeholder="메시지 입력" aria-label="메시지 내용"></textarea>'+
@@ -7346,6 +7643,14 @@ function mountTalk(body, w){
       Sfx.play('tap');
       var p=peerOf(openChat);
       if(typeof CloudCall!=='undefined') CloudCall.startCall(p);
+    });
+    /* 2.8.1: 영상통화 버튼 */
+    var tkVid=$('#tkVideoCall', chatEl);
+    if(tkVid) tkVid.addEventListener('click', function(){
+      if(InputLock.shielded()) return;
+      Sfx.play('tap');
+      var p=peerOf(openChat);
+      if(typeof CloudCall!=='undefined') CloudCall.startCall(p, {callType:'video'});
     });
     if(scrollBottom){ var logEl=$('#tkLog', chatEl); if(logEl) logEl.scrollTop=logEl.scrollHeight; }
   }
@@ -10988,7 +11293,8 @@ function closeAppsDrawer(){
 function camVideoMime(){
   try{
     if(typeof MediaRecorder==='undefined' || !MediaRecorder.isTypeSupported) return '';
-    var list=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+    /* 2.8.1: 하드웨어 인코딩이 가볍고 잘 도는 순서 — mp4(h264) → webm(h264) → vp8 → vp9 */
+    var list=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=h264,opus','video/webm;codecs=h264','video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm;codecs=vp9,opus','video/webm;codecs=vp9','video/webm'];
     for(var i=0;i<list.length;i++){ if(MediaRecorder.isTypeSupported(list[i])) return list[i]; }
   }catch(e){}
   return '';
@@ -11083,18 +11389,39 @@ function mountCamera(body, w, opts){
         if(!micOk){ needAudio=false; audioSkipped=true; }
       }
     }
-    var constraints={ video:{ facingMode: facing==='user' ? { ideal:'user' } : { ideal:'environment' }, width:{ ideal:1920 }, height:{ ideal:1080 } }, audio: !!needAudio };
-    try{
-      var s=await navigator.mediaDevices.getUserMedia(constraints);
-      return { stream:s, audioSkipped:audioSkipped };
-    }catch(err){
-      if(needAudio && err && (err.name==='NotFoundError' || err.name==='NotAllowedError' || err.name==='NotReadableError' || err.name==='OverconstrainedError')){
-        constraints.audio=false;
-        var s2=await navigator.mediaDevices.getUserMedia(constraints);
-        return { stream:s2, audioSkipped:true };
-      }
-      throw err;
+    var facingC=(facing==='user') ? { ideal:'user' } : { ideal:'environment' };
+    /* 2.8.1: 동영상은 720p30으로 요청(보급형 WebView에서도 프레임이 부드럽게), 사진·스캔은 기존 1080p 유지 */
+    var levels;
+    if(mode==='video'){
+      levels=[
+        { facingMode:facingC, width:{ ideal:1280 }, height:{ ideal:720 }, frameRate:{ ideal:30, min:24 } },
+        { facingMode:facingC, width:{ ideal:1280 }, height:{ ideal:720 }, frameRate:{ ideal:30 } },
+        { facingMode:facingC, width:{ ideal:1280 }, height:{ ideal:720 } },
+        { facingMode:facingC }
+      ];
+    } else {
+      levels=[ { facingMode:facingC, width:{ ideal:1920 }, height:{ ideal:1080 } } ];
     }
+    var lastErr=null;
+    for(var li=0; li<levels.length; li++){
+      var withAudio=!!needAudio;
+      for(var pass=0; pass<2; pass++){
+        if(pass===1 && !withAudio) break;   /* pass 1은 마이크 없이 같은 화상 제약으로 재시도 */
+        try{
+          var s=await navigator.mediaDevices.getUserMedia({ video:levels[li], audio:withAudio });
+          return { stream:s, audioSkipped:(audioSkipped || !withAudio) };
+        }catch(err){
+          lastErr=err;
+          var en=(err && err.name)||'';
+          if(en==='OverconstrainedError' || en==='ConstraintNotSatisfiedError' || en==='TypeError') break;   /* 더 느슨한 제약으로 */
+          if(withAudio && (en==='NotFoundError' || en==='DevicesNotFoundError' || en==='NotAllowedError' || en==='PermissionDeniedError' || en==='NotReadableError' || en==='TrackStartError')){
+            needAudio=false; audioSkipped=true; withAudio=false; continue;   /* 마이크만 막히면 소리 없이 */
+          }
+          throw err;
+        }
+      }
+    }
+    throw lastErr || { name:'NotReadableError' };
   }
   async function openStream(){
     var gen=++streamGen;
@@ -11222,7 +11549,7 @@ function mountCamera(body, w, opts){
     if(typeof MediaRecorder==='undefined'){ toast('이 기기에서는 동영상 녹화를 지원하지 않습니다'); return; }
     if(!stream || fallbackActive){ toast('카메라가 준비되지 않았습니다'); return; }
     var mime=camVideoMime();
-    try{ mr = mime ? new MediaRecorder(stream, { mimeType:mime, videoBitsPerSecond:6*1024*1024 }) : new MediaRecorder(stream); }
+    try{ mr = mime ? new MediaRecorder(stream, { mimeType:mime, videoBitsPerSecond:3*1024*1024 }) : new MediaRecorder(stream); }   /* 2.8.1: 720p30 기준 3Mbps */
     catch(e){ try{ mr=new MediaRecorder(stream); }catch(e2){ toast('동영상 녹화를 시작하지 못했습니다'); mr=null; return; } }
     mrMime=mr.mimeType || mime || 'video/webm';
     chunks=[]; recT0=Date.now(); recPausedAt=0; recPausedTotal=0; recStopSave=true;
@@ -12561,7 +12888,7 @@ window.CarrotOS={
   Store:{ catalog:STORE_CATALOG, data:storeData, installed:storeIsInstalled, all:storeCatalogAll, remote:function(){ return STORE_REMOTE_APPS.slice(); }, loadRemote:loadStoreRemoteCatalog },
   TalkStore:TalkStore, TimerStore:TimerStore, CalcPlus:CalcPlus, AccountStore:AccountStore, CloudAuth:CloudAuth,
   CloudTalk:CloudTalk, Notif:Notif, Invite:Invite, CasApps:CasApps, CawTracks:CawTracks, GlobalTalkWatch:GlobalTalkWatch,
-  CloudCall:CloudCall, GlobalCallWatch:GlobalCallWatch, Ringtone:Ringtone, Push:Push,
+  CloudCall:CloudCall, GlobalCallWatch:GlobalCallWatch, Ringtone:Ringtone, Push:Push, talkLinkify:talkLinkify,
   MediaStore:MediaStore, MediaPerm:MediaPerm, importMediaFiles:importMediaFiles, copyText:copyText,
   openAppsDrawer:openAppsDrawer, closeAppsDrawer:closeAppsDrawer, renderAppsDrawer:renderAppsDrawer,
   openWidgetSheet:openWidgetSheet, homeWidgetCatalog:homeWidgetCatalog, renderCasWidgets:renderCasWidgets,
