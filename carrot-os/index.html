@@ -344,6 +344,10 @@ input[type=range].rng{-webkit-appearance:none;appearance:none;flex:1;height:28px
 .set-badge{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
 .set-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .set-val{font-size:13px;font-weight:500;color:var(--muted);max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 2.8.0: 소프트웨어 업데이트 알림 배지 */
+.set-badge{position:relative}
+.set-dot{position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:#ef4444;border:2px solid var(--surface);box-sizing:border-box}
+.set-row.upd-new .set-val{color:var(--accent);font-weight:700}
 .set-chev{color:var(--muted);opacity:.55}
 .set-div{height:1px;background:var(--line2);margin-left:64px}
 .set-sec{font-size:12.5px;font-weight:650;color:var(--muted);margin:16px 8px 8px}
@@ -1459,10 +1463,10 @@ body.no-anim .rec-state.rec i{animation:none}
 (function(){
 'use strict';
 /* ============================================================
-   Carrot OS 2.7.0
+   Carrot OS 2.8.0
    ============================================================ */
-var APP_VERSION='2.7.0';
-var APP_BUILD='2027-01-01';
+var APP_VERSION='2.8.0';
+var APP_BUILD='2027-01-02';
 var UPDATE_SERVER_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/version.json';
 /* 2.4.4: 초대 문구에 넣는 설치 파일 주소 — USB 열쇠 없이 바로 설치하는 표준(배포)판 APK (화면에는 날것으로 보여 주지 않는다) */
 var INVITE_APK_URL='https://raw.githubusercontent.com/songgnpickle/keycap-clicker/main/carrot-os/carrot-os-public.apk';
@@ -1485,7 +1489,8 @@ var SFX_PROFILES=[
 ];
 /* 2.5.0: 수신 전화 벨소리 3종 (설정 → 소리 및 진동에서 고름, Web Audio로 생성) */
 var RINGTONE_KINDS=[
-  { id:'melody', name:'기본 멜로디', desc:'밝은 두 음이 반복되는 기본 벨소리' },
+  { id:'marimba', name:'모던 마림바', desc:'나무 건반이 또렷하게 울리는 산뜻한 기본 벨소리', src:'ringtones/marimba.mp3' },
+  { id:'kalimba', name:'칼림바 차임', desc:'맑은 금속 건반이 잔잔하게 이어지는 벨소리', src:'ringtones/kalimba.mp3' },
   { id:'classic', name:'클래식 벨', desc:'두 음이 빠르게 엮이는 전화벨 소리' },
   { id:'chime', name:'부드러운 차임', desc:'낮고 포근하게 내려앉는 차임 소리' }
 ];
@@ -1529,7 +1534,7 @@ var DEF_SETTINGS={
   name:'', homeCols:4, wgClock:true, wgMusic:true,
   contrast:false, clock24:true, showSeconds:false, dateFmt:'ko', bio:false,
   ease:'easeOutCubic', sfxProfile:'tick', protectRecents:true, blurRecents:true,
-  gesturePull:true, usbAutoClose:true, storeTheme:'', allowScreenshot:false, bioGrace:'1m', ringtone:'melody',
+  gesturePull:true, usbAutoClose:true, storeTheme:'', allowScreenshot:false, bioGrace:'1m', ringtone:'marimba',
   push:true, pushSupported:false, usbCallPolicy:'call_screen'
 };
 var settings=Object.assign({}, DEF_SETTINGS, LS.get('settings', {})||{});
@@ -1552,8 +1557,8 @@ settings.theme=themeById(settings.theme).id;
 function easeById(id){ for(var i=0;i<EASES.length;i++){ if(EASES[i].id===id) return EASES[i]; } return EASES[1]; }
 if(!settings.ease || !easeById(settings.ease) || !EASES.some(function(e){ return e.id===settings.ease; })) settings.ease='easeOutCubic';
 if(!SFX_PROFILES.some(function(p){ return p.id===settings.sfxProfile; })) settings.sfxProfile='tick';
-/* 2.5.0: 벨소리 값 확인 */
-if(!RINGTONE_KINDS.some(function(r){ return r.id===settings.ringtone; })) settings.ringtone='melody';
+/* 2.5.0: 벨소리 값 확인 · 2.8.0: 예전 기본값(melody)은 새 기본값(marimba)으로 */
+if(!RINGTONE_KINDS.some(function(r){ return r.id===settings.ringtone; })) settings.ringtone='marimba';
 function easeActive(){ return easeById(settings.ease).css; }
 function canAnim(){ return !!settings.anim && settings.ease!=='off' && !document.body.classList.contains('no-anim'); }
 function animOn(){ return canAnim(); }
@@ -3406,7 +3411,7 @@ var FS_DATA={
   '문서':[
     { icon:'seed', name:'메모 패드.cas', kind:'cas', text:CAS_SAMPLE_MEMO_TEXT },
     { icon:'doc', name:'사용설명서.txt', kind:'text', text:
-'Carrot OS 2.7.0 — 사용설명서\n\n'+
+'Carrot OS 2.8.0 — 사용설명서\n\n'+
 '1. 바탕 화면 아이콘을 누르면 앱이 열립니다.\n'+
 '2. 아이콘을 길게 눌러 끌면 격자에 맞춰 이동합니다. 다른 아이콘 위에 놓으면 자리를 바꿉니다.\n'+
 '3. 화면 맨 위에서 아래로 당기면 빠른 설정이 열립니다.\n'+
@@ -3429,6 +3434,7 @@ var FS_DATA={
 '20. [갤러리]에서 사진과 동영상을 함께 보고, 사진은 회전 · 반전 · 자르기 · 밝기 · 대비 · 채도 · 필터로 편집해 사본으로 저장하거나 덮어쓸 수 있습니다. [불러오기]로 기기의 사진과 동영상을 가져옵니다.\n\n'+
 '21. [녹음]은 마이크로 소리를 녹음해 파형과 함께 저장하고, 목록에서 재생 · 일시정지 · 이름 변경 · 내보내기 · 삭제를 할 수 있습니다.\n\n'+
 '22. 홈 화면 빈 공간을 길게 누르거나 [설정 → 홈 화면 → 위젯 추가]를 누르면 위젯을 홈에 추가하거나 뺄 수 있습니다. 위젯 정보가 들어 있는 앱만 목록에 표시됩니다. .cas 앱은 파일 안에 widget(또는 widgets) 항목에 id · title · size(small/medium/wide) · html을 적으면 위젯을 만들 수 있고, html은 다른 .cas 앱처럼 sandbox="allow-scripts"로 실행됩니다.\n\n'+
+'23. 새 버전이 나오면 소프트웨어 업데이트 알림이 옵니다. 알림을 누르면 바로 [설정 → 소프트웨어 업데이트] 화면이 열리고 새 버전을 확인합니다. 앱을 쓰는 중에 알림이 오면 설정의 소프트웨어 업데이트 항목에 표시가 붙습니다.\n\n'+
 '— Carrot OS'},
     { icon:'doc', name:'작전_메모.txt', kind:'text', text:
 '비밀 작전 메모\n\n'+
@@ -6098,12 +6104,14 @@ var GlobalTalkWatch={
 };
 
 /* ============================================================
-   2.5.0: 수신 전화 벨소리 (Ringtone) — Web Audio로 만드는 3가지 벨소리
+   2.5.0: 수신 전화 벨소리 (Ringtone) — Web Audio로 만드는 벨소리
+   2.8.0: 실제 악기 벨소리 2종(모던 마림바 · 칼림바 차임)은 <audio loop>로 재생하고,
+          파일을 못 읽거나 재생이 막히면 기존 Web Audio 소리로 대신한다.
    - 설정 → 소리 및 진동에서 고른 벨소리(settings.ringtone)를 수신 전화 때 재생
    - 소리: 효과음 볼륨(settings.vol)을 따르고 '진동만(무음)'이면 소리 없이 진동만
    ============================================================ */
 var Ringtone=(function(){
-  var ctx=null, master=null, timer=0, cur='';
+  var ctx=null, master=null, timer=0, cur='', audio=null, usingFile=false, fileTok=0, fileMode='', prevTimer=0;
   function ensure(){
     try{
       var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
@@ -6163,24 +6171,77 @@ var Ringtone=(function(){
       }
     }
   }
+  /* 2.8.0: 파일 벨소리 재생 도우미 */
+  function fileSrc(kind){
+    for(var i=0;i<RINGTONE_KINDS.length;i++){ if(RINGTONE_KINDS[i].id===kind) return RINGTONE_KINDS[i].src||''; }
+    return '';
+  }
+  function ensureAudio(){
+    if(audio) return audio;
+    try{
+      audio=new Audio();
+      audio.loop=true; audio.preload='auto';
+      try{ audio.setAttribute('playsinline',''); }catch(e){}
+      audio.addEventListener('error', function(){ if(usingFile && cur) fallbackFromFile(cur, fileMode); });
+    }catch(e){ audio=null; }
+    return audio;
+  }
+  function fallbackFromFile(kind, mode){
+    if(!usingFile) return;
+    usingFile=false;
+    if(prevTimer){ clearTimeout(prevTimer); prevTimer=0; }
+    try{ if(audio) audio.pause(); }catch(e){}
+    playOnce(kind);
+    if(mode==='start' && !timer){ timer=setInterval(function(){ playOnce(kind); }, 3900); }
+  }
+  function playFile(kind, mode){
+    var src=fileSrc(kind); if(!src) return false;
+    var a=ensureAudio(); if(!a) return false;
+    fileMode=mode;
+    var tok=++fileTok; usingFile=true;
+    try{
+      if(a.getAttribute('data-kind')!==kind){ a.setAttribute('data-kind', kind); a.src=src; }
+      a.loop=true; a.volume=clamp(Number(settings.vol)||0,0,100)/100;
+      try{ a.currentTime=0; }catch(e){}
+      var p=a.play();
+      if(p && p.then){ p.then(function(){}, function(){ if(tok===fileTok && usingFile && cur===kind) fallbackFromFile(kind, mode); }); }
+      if(mode==='preview'){
+        if(prevTimer){ clearTimeout(prevTimer); prevTimer=0; }
+        prevTimer=setTimeout(function(){
+          prevTimer=0;
+          if(tok===fileTok && cur===kind){ fileTok++; usingFile=false; try{ a.pause(); a.currentTime=0; }catch(e){} cur=''; }
+        }, 16500);
+      }
+      return true;
+    }catch(e){ usingFile=false; return false; }
+  }
+  function stopAll(){
+    fileTok++; usingFile=false;
+    if(timer){ clearInterval(timer); timer=0; }
+    if(prevTimer){ clearTimeout(prevTimer); prevTimer=0; }
+    if(audio){ try{ audio.pause(); audio.currentTime=0; }catch(e){} }
+    cur='';
+  }
   return {
     kinds:RINGTONE_KINDS,
     soundOn:function(){ return (Number(settings.vol)||0)>0 && settings.sfxProfile!=='vibrate'; },
     /* 수신 전화는 항상 진동으로도 알린다 (전화벨처럼) — '진동만 (무음)'이면 소리 없이 진동만 */
     vibOn:function(){ return true; },
     start:function(kind){
-      this.stop();
-      cur=(kind && RINGTONE_KINDS.some(function(x){ return x.id===kind; })) ? kind : 'melody';
+      stopAll();
+      cur=(kind && RINGTONE_KINDS.some(function(x){ return x.id===kind; })) ? kind : 'marimba';
       if(!this.soundOn()) return;
+      if(playFile(cur, 'start')) return;
       playOnce(cur);
       timer=setInterval(function(){ playOnce(cur); }, 3900);
     },
-    stop:function(){ if(timer){ clearInterval(timer); timer=0; } cur=''; },
-    /* 미리 듣기: 한 번 재생 ('진동만' 설정과 관계없이 버튼으로 직접 부를 때는 소리를 냅니다) */
+    stop:function(){ stopAll(); },
+    /* 미리 듣기: 실제 악기 벨소리는 한 곡을 다 들려주고 멈춘다 ('진동만' 설정과 관계없이 버튼으로 직접 부를 때는 소리를 냅니다) */
     preview:function(kind){
-      try{ this.stop(); }catch(e){}
-      cur=(kind && RINGTONE_KINDS.some(function(x){ return x.id===kind; })) ? kind : 'melody';
+      stopAll();
+      cur=(kind && RINGTONE_KINDS.some(function(x){ return x.id===kind; })) ? kind : 'marimba';
       if((Number(settings.vol)||0)<=0) return false;
+      if(playFile(cur, 'preview')) return true;
       playOnce(cur);
       return true;
     },
@@ -6308,6 +6369,7 @@ var CloudCall={
   enterCall:function(){
     if(this.state==='incall') return;
     this.state='incall';
+    this.stopRingback();
     this.stopTimer('connto'); this.stopTimer('ringto');
     this.startedAt=Date.now();
     this.renderState(); this.renderActs();
@@ -6432,6 +6494,7 @@ var CloudCall={
     this.peer={uid:String(peer.uid), username:String(peer.username||''), displayName:String(peer.displayName||peer.username||'친구')};
     this.muted=false; this.speakerOn=false; this.seenCands={}; this.pendingRemote=[]; this.callDoc=null;
     this.showUI();
+    this.startRingback();   /* 2.8.0: 발신 중 연결음(링백 톤) */
     try{ Sfx.play('tap'); }catch(e){}
     var ok=await this.ensureMic();
     if(tok!==this._tok || this.state!=='outgoing') return false;
@@ -6486,6 +6549,7 @@ var CloudCall={
   onAccepted:async function(d){
     if(this.state!=='outgoing' || !this.pc) return;
     this.state='connecting';
+    this.stopRingback();   /* 2.8.0: 상대가 받으면 연결음 즉시 정지 */
     this.renderState();
     this.callAudio('call');
     try{
@@ -6598,6 +6662,7 @@ var CloudCall={
   /* ---------- 정리 ---------- */
   cleanup:function(){
     this.stopRing();
+    this.stopRingback();
     this.stopTimer('poll'); this.stopTimer('cand'); this.stopTimer('dur'); this.stopTimer('ringto'); this.stopTimer('connto'); this.stopTimer('vib');
     try{ if(this.pc){ this.pc.onicecandidate=null; this.pc.onconnectionstatechange=null; this.pc.ontrack=null; try{ this.pc.close(); }catch(e){} } }catch(e){}
     this.pc=null;
@@ -6619,6 +6684,63 @@ var CloudCall={
     if(wasActive && msg) this.showResult(msg);
     else if(!msg) this.hideUI();
     return true;
+  },
+
+  /* ---------- 발신 연결음 (2.8.0) ----------
+     상대가 받기 전까지 440Hz + 480Hz 사인파를 낮은 볼륨으로 1초 울리고 2초 쉬는 패턴을 반복한다.
+     AudioContext가 막혀 있거나 실패하면 조용히 무시하고 통화 자체에는 영향을 주지 않는다. */
+  _rb:null,
+  ringbackEnsure:function(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+      if(!this._rb) this._rb={ ctx:null, timer:0, oscs:[] };
+      var rb=this._rb;
+      if(!rb.ctx) rb.ctx=new AC();
+      if(rb.ctx.state==='suspended'){ try{ rb.ctx.resume(); }catch(e){} }
+      return rb;
+    }catch(e){ return null; }
+  },
+  ringbackBurst:function(){
+    try{
+      var rb=this.ringbackEnsure(); if(!rb || !rb.ctx) return;
+      var vol=clamp(Number(settings.vol)||0,0,100)/100; if(vol<=0) return;
+      var amp=0.075*vol, c=rb.ctx, t=c.currentTime+0.02;
+      [440,480].forEach(function(f){
+        var o=c.createOscillator(), g=c.createGain();
+        o.type='sine'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t+0.035);
+        g.gain.setValueAtTime(amp, t+0.9);
+        g.gain.exponentialRampToValueAtTime(0.0001, t+1.0);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t+1.05);
+        rb.oscs.push(o);
+        o.onended=function(){ try{ var i=rb.oscs.indexOf(o); if(i>=0) rb.oscs.splice(i,1); }catch(e){} try{ g.disconnect(); }catch(e){} };
+      });
+    }catch(e){}
+  },
+  startRingback:function(){
+    var self=this;
+    try{
+      this.stopRingback();
+      if(this.state!=='outgoing') return;
+      if(!((Number(settings.vol)||0)>0)) return;
+      if(!this.ringbackEnsure()) return;
+      var rb=this._rb;
+      this.ringbackBurst();
+      rb.timer=setInterval(function(){
+        if(self.state!=='outgoing'){ self.stopRingback(); return; }
+        self.ringbackBurst();
+      }, 3000);
+    }catch(e){}
+  },
+  stopRingback:function(){
+    try{
+      var rb=this._rb; if(!rb) return;
+      if(rb.timer){ clearInterval(rb.timer); rb.timer=0; }
+      var q=rb.oscs||[]; rb.oscs=[];
+      for(var i=0;i<q.length;i++){ try{ q[i].stop(); }catch(e){} try{ q[i].disconnect(); }catch(e){} }
+    }catch(e){}
   },
 
   /* ---------- 벨소리 · 진동 ---------- */
@@ -6953,7 +7075,29 @@ var Push={
       else if(typeof CarrotNative.clearAuthToken==='function') CarrotNative.clearAuthToken();
     }catch(e){}
   },
-  /* 알림 탭으로 열린 화면 처리: {open:'talk', chatId} | {open:'call', callId, action, callerName} */
+  /* 2.8.0: 소프트웨어 업데이트 알림 — 앱 밖 알림 탭과 앱 안 알림이 같은 표시를 쓴다 */
+  updateNotice:function(){ try{ var n=LS.get('updateNotice', null); return (n && typeof n==='object' && (n.version || n.title)) ? n : null; }catch(e){ return null; } },
+  hasUpdateNotice:function(){ return !!this.updateNotice(); },
+  setUpdateNotice:function(d){
+    d=d||{};
+    var n={version:String(d.version||'').trim(), title:String(d.title||'').trim(), body:String(d.body||'').trim(), at:Date.now()};
+    try{ LS.set('updateNotice', n); }catch(e){}
+    try{ if(typeof SettingsApp!=='undefined' && SettingsApp.isOpen()) SettingsApp.render(); }catch(e){}
+    return n;
+  },
+  clearUpdateNotice:function(){
+    try{ var had=!!LS.get('updateNotice', null); if(had) LS.del('updateNotice'); return had; }catch(e){ return false; }
+  },
+  onUpdatePush:function(data){
+    data=data||{};
+    var version=String(data.version||'').trim(), title=String(data.title||'').trim();
+    var n=this.setUpdateNotice({version:version, title:title, body:String(data.body||'')});
+    var msg=title || ('소프트웨어 업데이트' + (version?(' '+version):''));
+    if(title && version && title.indexOf(version)<0) msg=title+' '+version;
+    try{ toast(msg); }catch(e){}
+    return n;
+  },
+  /* 알림 탭으로 열린 화면 처리: {open:'talk', chatId} | {open:'call', callId, action, callerName} | {open:'update', version} */
   pendingChat:'',
   takePendingChat:function(){ var c=this.pendingChat||''; this.pendingChat=''; return c; },
   openFromIntent:function(ev){
@@ -6972,6 +7116,15 @@ var Push={
     if(ev.open==='call' && ev.callId){
       try{ InputLock._internal=true; openApp('talk'); }catch(e){} finally { try{ InputLock._internal=false; }catch(e){} }
       this.handleCallIntent(ev);
+      return true;
+    }
+    if(ev.open==='update'){
+      /* 2.8.0: 알림 탭 → 설정 → 소프트웨어 업데이트 화면을 바로 열고 업데이트 확인을 한 번 실행 */
+      var ver=String(ev.version||'').trim();
+      this.clearUpdateNotice();
+      try{ InputLock._internal=true; openApp('settings', {page:'update'}); }catch(e){} finally { try{ InputLock._internal=false; }catch(e){} }
+      if(ver){ try{ LS.set('lastUpdatePush', {version:ver, at:Date.now()}); }catch(e){} }
+      setTimeout(function(){ try{ checkForUpdate(); }catch(e){} }, 360);
       return true;
     }
     return false;
@@ -6998,6 +7151,7 @@ var Push={
   onPushData:function(data){
     data=data||{};
     var type=String(data.type||'');
+    if(type==='update' || type==='software_update'){ this.onUpdatePush(data); return; }
     if(type==='call' || type==='incoming_call'){
       if(String(data.callId||'') && CloudCall.state==='idle') this.handleCallIntent({open:'call', callId:String(data.callId), callerName:String(data.callerName||'')});
       return;
@@ -8473,7 +8627,7 @@ var SettingsApp={
   refreshValues:function(){
     var b=this.body; if(!b || !document.body.contains(b)) return;
     $$('[data-tog]', b).forEach(function(t){ var on=switchOn(t.getAttribute('data-tog')); t.classList.toggle('on', on); t.setAttribute('aria-checked', on?'true':'false'); });
-    $$('.set-row[data-page]', b).forEach(function(r){ var v=$('.set-val', r); if(v) v.textContent=setVal(r.getAttribute('data-page')); });
+    $$('.set-row[data-page]', b).forEach(function(r){ var v=$('.set-val', r); var p=r.getAttribute('data-page'); if(v) v.textContent=(p==='update' && typeof Push!=='undefined' && Push.hasUpdateNotice && Push.hasUpdateNotice())?'새 버전':setVal(p); });
     var nm=$('.sp-info b', b); if(nm) nm.textContent=displayName();
     var ac=AccountStore.current(); var sp=$('.sp-info span', b); if(sp) sp.textContent=ac?('@'+ac.username):'로그인하지 않음';
   },
@@ -8491,10 +8645,11 @@ var SettingsApp={
       out+='<div class="set-group">';
       items.forEach(function(it, i){
         if(i>0) out+='<div class="set-div"></div>';
-        out+='<button type="button" class="set-row pressable" data-page="'+it.id+'">'+
-          '<span class="set-badge" style="background:'+it.color+'">'+ico(it.icon,18)+'</span>'+
+        var updNew=(it.id==='update' && typeof Push!=='undefined' && Push.hasUpdateNotice && Push.hasUpdateNotice());
+        out+='<button type="button" class="set-row pressable'+(updNew?' upd-new':'')+'" data-page="'+it.id+'">'+
+          '<span class="set-badge" style="background:'+it.color+'">'+ico(it.icon,18)+(updNew?'<i class="set-dot"></i>':'')+'</span>'+
           '<span class="set-label">'+esc(it.label)+'</span>'+
-          '<span class="set-val">'+esc(setVal(it.id))+'</span>'+
+          '<span class="set-val">'+esc(updNew?'새 버전':setVal(it.id))+'</span>'+
           ico('chev',16,'set-chev')+'</button>';
       });
       out+='</div>';
@@ -9217,6 +9372,7 @@ var SettingsApp={
   },
   renderUpdate:function(){
     var b=this.body;
+    try{ if(typeof Push!=='undefined' && Push.clearUpdateNotice) Push.clearUpdateNotice(); }catch(e){}
     b.innerHTML=
       '<div class="upd" id="updRoot">'+
         '<div class="set-topbar">'+
@@ -9228,7 +9384,7 @@ var SettingsApp={
             '<div class="upd-art" id="updArt">'+updArt()+'</div>'+
             '<div class="upd-failmsg" id="updFailMsg">업데이트를 불러오지 못했어요.</div>'+
             '<div class="upd-donemsg" id="updDoneMsg">최신 버전입니다.</div>'+
-            '<div class="upd-title">Carrot <b>OS</b> 2.7</div>'+
+            '<div class="upd-title">Carrot <b>OS</b> 2.8</div>'+
             '<div class="upd-ver">현재 버전 '+APP_VERSION+'</div>'+
           '</div>'+
           '<div class="upd-result" id="updResult"></div>'+
